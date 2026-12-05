@@ -211,6 +211,25 @@ A1 대비 paired 상대 감소는 `0.25907050478496674`,
 C1은 사전등록 가설이나 전역 최적성 주장이 아니라, A1이 실용적 등급형
 정책이지만 최적화 여지가 있음을 보이는 추가 비교군이다.
 
+## 6. IO 가정 민감도
+
+기본 M2의 IO 속도 `5000000` bytes/s는 실측값이 아닌 가정이다. 같은
+30개 seed에서 IO 속도를 `1`, `5`, `50`, `500` MB/s로 바꾸고 Q-day
+`2033`, KMS `200` QPS, 워커 `1`을 고정했다.
+
+| 가정 IO 속도 (MB/s) | A1 E_w | A2 E_w | A3 E_w | C1 E_w | A3 IO 이용률 (%) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0003612718205114781 | 0.00011211319751949828 | 0.00012328102177990716 | 0.000267676234802332 | 43.63004789174114 |
+| 5 | 0.000331854372659717 | 0.00010298410425988334 | 9.139264448687126e-05 | 0.000245880038056895 | 13.406519240576317 |
+| 50 | 0.0003252354468931039 | 0.00010093005827646792 | 8.421775959593842e-05 | 0.00024097589378918976 | 1.5246946269121022 |
+| 500 | 0.00032457355431644565 | 0.0001007246536781255 | 8.35002711068453e-05 | 0.0002404854793624154 | 0.15459180855292717 |
+
+핵심 결과는 조건부이다. 5 MB/s에서는 A3가 A2보다 낮지만, 1 MB/s에서는
+payload 재작성 부담 때문에 A3가 A2보다 높다. 따라서 A3는 항상 우월한
+정책이 아니라 저장장치 처리량에 의존하는 최적화다. A1·A2·C1의 상대
+순서는 네 IO 시나리오에서 유지됐다. 전체 구간은
+`m2_io_sensitivity_summary.csv`에 기록했다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -239,7 +258,7 @@ E_w가 낮다는 뜻이다.
 `rho`가 커질수록 제외의 이점은 줄어들며, 이는 A2가 암호학적 안전성이나
 법적 판단이 아님을 보여준다.
 
-## 6. 검증된 표준과 연구 위치
+## 7. 검증된 표준과 연구 위치
 
 NIST IR 8547은 양자 취약 공개키 체계에서 PQC 체계로의 이행을 알고리즘
 교체 하나가 아닌 조직·시스템 이행 문제로 다룬다. 본 연구는 그 이행
@@ -266,7 +285,7 @@ benchmark와 Razzaq의 엔터프라이즈 PQC 모델은 각각 저장·처리 �
 검증하는 자료는 아니다. 세부 서지는 `paper/references_verified.md`와
 영문 원고의 References에 기록했다.
 
-## 7. 사전등록 가설 판정
+## 8. 사전등록 가설 판정
 
 `hypotheses.json`의 artifact-derived 판정은 H1–H5 모두 `accepted=true`이다.
 H1의 DEK-only rewrite ratio는 `1.0`, `2N/K` 기준 대비 makespan ratio는
@@ -282,7 +301,7 @@ H1의 DEK-only rewrite ratio는 `1.0`, `2N/K` 기준 대비 makespan ratio는
 아니다. H2·H3는 합성 원장과 정책 모형에, H4는 로컬 Anvil 실행에,
 H5는 native M1 측정 행에 조건부이다.
 
-## 8. 결론과 한계
+## 9. 결론과 한계
 
 이번 artifacts는 세 가지 제한된 결론을 지지한다.
 
@@ -318,6 +337,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_robustness_effects.json`, `m2_continuous_baseline_runs.csv`,
   `m2_continuous_baseline_summary.csv`, `m2_continuous_baseline_summary.json`,
   `m2_continuous_baseline_effects.csv`, `m2_continuous_baseline_effects.json`,
+  `m2_io_sensitivity_runs.csv`, `m2_io_sensitivity_summary.csv`,
+  `m2_io_sensitivity_summary.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`

@@ -237,8 +237,10 @@ parameters and was not used to change the pre-registered five-seed decision
 criteria. Paired effects use within-seed differences and the same normal
 approximation. A separate C1 baseline orders every eligible record by
 descending continuous remaining retention, without expiry exclusion or
-payload rotation. M3 used a local Anvil chain with chain ID `31337` and
-record levels `1`, `100`, and `1000`.
+payload rotation. The assumed IO rate was varied over `1`, `5`, `50`, and
+`500` MB/s in a separate 30-seed sensitivity run; these are model scenarios,
+not storage measurements. M3 used a local Anvil chain with chain ID `31337`
+and record levels `1`, `100`, and `1000`.
 
 ### 3.2 M1 envelope benchmark
 
@@ -522,6 +524,27 @@ shrinks; at `rho=1`, excluded records retain their full modeled exposure.
 This sensitivity prevents the A2 result from being read as a cryptographic
 or legal conclusion.
 
+### 4.8 IO-parameter sensitivity
+
+The default M2 IO rate is an assumed model parameter. To test whether the
+policy ranking depended on that assumption, the same 30 seeds were evaluated
+at four IO rates while holding Q-day `2033`, KMS `200` QPS, and one worker
+constant. Values below are 30-seed means; the full intervals are in
+`m2_io_sensitivity_summary.csv`.
+
+| Assumed IO rate (MB/s) | A1 E_w | A2 E_w | A3 E_w | C1 E_w | A3 IO utilization (%) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0003612718205114781 | 0.00011211319751949828 | 0.00012328102177990716 | 0.000267676234802332 | 43.63004789174114 |
+| 5 | 0.000331854372659717 | 0.00010298410425988334 | 9.139264448687126e-05 | 0.000245880038056895 | 13.406519240576317 |
+| 50 | 0.0003252354468931039 | 0.00010093005827646792 | 8.421775959593842e-05 | 0.00024097589378918976 | 1.5246946269121022 |
+| 500 | 0.00032457355431644565 | 0.0001007246536781255 | 8.35002711068453e-05 | 0.0002404854793624154 | 0.15459180855292717 |
+
+The main qualitative result is conditional: A3 is below A2 at `5` MB/s and
+above A2 at `1` MB/s because payload rewriting becomes more costly under the
+slower assumed storage rate. A1, A2, and C1 preserve their relative ordering
+across all four scenarios. Thus A3 is a storage-dependent optimization, not
+a uniformly superior policy.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -561,7 +584,10 @@ can produce a lower `E_w` in the selected scenario, but its payload
 rewrite bytes and modeled IO utilization increase. The M2 result is useful
 as a resource decomposition, not as a vendor or hardware benchmark, because
 the IO rate is an assumed model parameter and CPU service is drawn from M1
-measurements.
+measurements. The IO sensitivity makes the tradeoff explicit: at the lowest
+assumed rate, A3 loses its advantage over A2. A deployment decision therefore
+requires a storage-throughput estimate rather than treating payload rotation
+as universally beneficial.
 
 ### 5.4 Crypto-shredding evidence
 
@@ -577,9 +603,10 @@ snapshots, or memory captures are outside the contract's control.
 First, the ledger is synthetic and the retention classes are a policy model,
 not evidence of a particular insurer's legal obligations. Second, M2 is a
 deterministic scheduler simulation driven by an independent native rewrap
-calibration and an assumed IO rate; it is not an end-to-end KMS or storage
-deployment. Third, five seeds provide a reproducibility interval, not a
-population-level statistical guarantee. Fourth, the M1 native and
+calibration and assumed IO rates; it is not an end-to-end KMS or storage
+deployment. Third, the 30-seed robustness and IO sensitivity runs provide
+model robustness, not a population-level statistical guarantee. Fourth, the
+M1 native and
 pure-Python latency paths must not be interpreted as an algorithm-only
 comparison. Fifth, local Anvil gas is sensitive to compiler, optimizer, and
 execution configuration and is not a mainnet gas forecast. Finally, the
@@ -624,6 +651,8 @@ committed artifacts:
   `m2_robustness_effects.json`, `m2_continuous_baseline_runs.csv`,
   `m2_continuous_baseline_summary.csv`, `m2_continuous_baseline_summary.json`,
   `m2_continuous_baseline_effects.csv`, `m2_continuous_baseline_effects.json`,
+  `m2_io_sensitivity_runs.csv`, `m2_io_sensitivity_summary.csv`,
+  `m2_io_sensitivity_summary.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

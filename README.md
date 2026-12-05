@@ -135,6 +135,7 @@ python -m simulator.repeat --out paper/artifacts --seeds 42,43,44,45,46,47,48,49
 python -m simulator.effects --input paper/artifacts/m2_robustness_runs.csv --out paper/artifacts/m2_robustness_effects.csv
 python -m simulator.continuous_baseline --out paper/artifacts
 python -m simulator.effects --input paper/artifacts/m2_continuous_baseline_runs.csv --out paper/artifacts/m2_continuous_baseline_effects.csv --comparisons C1:A1
+python -m simulator.io_sensitivity --out paper/artifacts
 python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
 ```
 
