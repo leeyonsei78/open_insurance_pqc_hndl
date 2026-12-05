@@ -295,6 +295,17 @@ E_w가 낮다는 뜻이다.
 이는 paired seed 차이에 대한 정규근사 구간이며, 운영 보험사 모집단에 대한
 유의성 검정이 아니다.
 
+같은 30개 seed 쌍을 복원추출해 10,000회 재표본화하는 percentile bootstrap도
+수행했다. `E_w` 상대 감소의 bootstrap 95% 구간은 A1 대 A0
+`0.4448850154764386`–`0.44787505450827264`, A2 대 A1
+`0.6890383582214253`–`0.6902564189932289`, A3 대 A1
+`0.7237566654630812`–`0.7254087983225289`, B1 대 A0
+`-0.5944094973569994`–`-0.5866846063303253`였다. C1 대 A1 구간은
+`0.25840907820658887`–`0.25975027886239205`였다. 이는 정규근사 결과의
+방향을 유지하지만, 결정론적 합성 seed 쌍에 대한 robustness 구간이지
+모집단 추론이나 p-value가 아니다. bootstrap seed는 `20261205`이며 전체
+metric 결과는 `m2_bootstrap_effects.csv`에 있다.
+
 `rho`는 A2/A3에서 제외한 레코드의 노출이 어느 정도 남는지를 나타내는
 잔여 기밀성 비율이다. seed `42`, Q-day `2033`, KMS `200` QPS, 워커
 `1`의 민감도는 다음과 같다.
@@ -394,6 +405,7 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m1_storage_calibration.csv`, `m1_storage_calibration.json`,
   `m2_exact_oracle_runs.csv`, `m2_exact_oracle_summary.csv`,
   `m2_exact_oracle_summary.json`,
+  `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`

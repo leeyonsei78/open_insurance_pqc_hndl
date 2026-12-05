@@ -144,6 +144,7 @@ python -m simulator.effects --input paper/artifacts/m2_continuous_baseline_runs.
 python -m simulator.io_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
 python -m simulator.exact_oracle --out paper/artifacts
+python -m simulator.bootstrap_effects --out paper/artifacts
 python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
 ```
 

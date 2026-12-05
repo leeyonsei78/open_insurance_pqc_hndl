@@ -1,0 +1,16 @@
+source,comparison,comparison_arm,reference_arm,metric,n_pairs,bootstrap_replicates,bootstrap_seed,mean_difference,difference_ci95_low,difference_ci95_high,mean_relative_reduction,relative_reduction_ci95_low,relative_reduction_ci95_high,ci_method
+m2_robustness,A1_minus_A0,A1,A0,E_w_days,30,10000,20261205,-0.0002675866399944479,-0.0002690250657480018,-0.00026608314949062774,0.44637011855989844,0.4448850154764386,0.44787505450827264,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A1_minus_A0,A1,A0,p95_completion_day,30,10000,20261205,0.0,0.0,0.0,0.0,0.0,0.0,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A1_minus_A0,A1,A0,makespan_days,30,10000,20261205,0.0,0.0,0.0,0.0,0.0,0.0,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A2_minus_A1,A2,A1,E_w_days,30,10000,20261205,-0.0002288702683998337,-0.00022934488287480783,-0.00022837906342099902,0.6896664414561678,0.6890383582214253,0.6902564189932289,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A2_minus_A1,A2,A1,p95_completion_day,30,10000,20261205,-0.0009133615810757656,-0.000914013199925592,-0.0009127340444438214,0.8017817450082375,0.8012308707145931,0.8023606893295835,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A2_minus_A1,A2,A1,makespan_days,30,10000,20261205,-0.0009133615810756836,-0.0009140291881199543,-0.0009127420385409614,0.7616966666665174,0.761169916666517,0.7622566666665176,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A3_minus_A1,A3,A1,E_w_days,30,10000,20261205,-0.0002404617281728458,-0.0002410213912094155,-0.00023987052994137146,0.7245936211100769,0.7237566654630812,0.7254087983225289,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A3_minus_A1,A3,A1,p95_completion_day,30,10000,20261205,-0.0008937032081051007,-0.0008944216352210344,-0.0008930140304530948,0.7845249160469425,0.7839198384943474,0.785154752225601,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,A3_minus_A1,A3,A1,makespan_days,30,10000,20261205,-0.0008764328193473072,-0.0008772049033885881,-0.0008757518643366978,0.7308999753063455,0.7303390170371588,0.7315424115029996,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,B1_minus_A0,B1,A0,E_w_days,30,10000,20261205,0.0003539134440802002,0.0003524126471707074,0.000355420557446946,-0.5904777808824426,-0.5944094973569994,-0.5866846063303253,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,B1_minus_A0,B1,A0,p95_completion_day,30,10000,20261205,0.0,0.0,0.0,0.0,0.0,0.0,paired percentile bootstrap over synthetic seed pairs
+m2_robustness,B1_minus_A0,B1,A0,makespan_days,30,10000,20261205,0.0,0.0,0.0,0.0,0.0,0.0,paired percentile bootstrap over synthetic seed pairs
+m2_continuous_baseline,C1_minus_A1,C1,A1,E_w_days,30,10000,20261205,-8.597433460282204e-05,-8.625167487029162e-05,-8.569079063512959e-05,0.25907050478496674,0.25840907820658887,0.25975027886239205,paired percentile bootstrap over synthetic seed pairs
+m2_continuous_baseline,C1_minus_A1,C1,A1,p95_completion_day,30,10000,20261205,0.0,0.0,0.0,0.0,0.0,0.0,paired percentile bootstrap over synthetic seed pairs
+m2_continuous_baseline,C1_minus_A1,C1,A1,makespan_days,30,10000,20261205,0.0,0.0,0.0,0.0,0.0,0.0,paired percentile bootstrap over synthetic seed pairs

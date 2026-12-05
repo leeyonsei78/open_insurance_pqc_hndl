@@ -512,6 +512,18 @@ These intervals use normal approximation over paired seed differences. They
 describe robustness of this synthetic experiment, not a significance claim
 for production insurers or a randomly sampled population.
 
+As a distribution-free sensitivity check, the same paired effects were
+resampled 10,000 times with replacement over the 30 seed pairs. For `E_w`,
+the percentile-bootstrap intervals were `0.4448850154764386`--`0.44787505450827264`
+for A1 versus A0, `0.6890383582214253`--`0.6902564189932289` for A2 versus
+A1, `0.7237566654630812`--`0.7254087983225289` for A3 versus A1, and
+`-0.5944094973569994`--`-0.5866846063303253` for B1 versus A0. The C1 versus
+A1 interval was `0.25840907820658887`--`0.25975027886239205`. These intervals
+are robustness intervals over deterministic synthetic seed pairs, not
+population inference or p-values; they preserve the direction of the
+normal-approximation results. The bootstrap seed was `20261205`, and the
+complete multi-metric artifact is `m2_bootstrap_effects.csv`.
+
 The separate continuous-priority baseline C1 had a 30-seed mean `E_w` of
 `0.000245880038056895` with a 95% interval of
 `0.00024550923559592605`--`0.00024625084051786396`. Relative to A1, its
@@ -721,6 +733,7 @@ committed artifacts:
   `m1_storage_calibration.csv`, `m1_storage_calibration.json`,
   `m2_exact_oracle_runs.csv`, `m2_exact_oracle_summary.csv`,
   `m2_exact_oracle_summary.json`,
+  `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;
