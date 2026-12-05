@@ -203,6 +203,14 @@ Anvil gas 실측은 다음과 같다.
 모든 seed가 같은 원장 생성모형·호스트를 공유하므로 외부 일반화의 증거가
 아닌 강건성 확인으로 해석한다.
 
+별도 연속형 baseline C1은 모든 레코드를 잔여 보존기간 내림차순으로
+정렬한다. C1의 30-seed 평균 `E_w`는 `0.000245880038056895`,
+95% 구간은 `0.00024550923559592605`–`0.00024625084051786396`였다.
+A1 대비 paired 상대 감소는 `0.25907050478496674`,
+95% 구간은 `0.25838718715976794`–`0.25975382241016554`였다.
+C1은 사전등록 가설이나 전역 최적성 주장이 아니라, A1이 실용적 등급형
+정책이지만 최적화 여지가 있음을 보이는 추가 비교군이다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -307,7 +315,10 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_rewrap_calibration.json`, `m2_robustness_runs.csv`,
   `m2_robustness_summary.csv`, `m2_robustness_summary.json`,
   `m2_robustness_rho_sensitivity.csv`, `m2_robustness_effects.csv`,
-  `m2_robustness_effects.json`, `fig_exposure.svg`
+  `m2_robustness_effects.json`, `m2_continuous_baseline_runs.csv`,
+  `m2_continuous_baseline_summary.csv`, `m2_continuous_baseline_summary.json`,
+  `m2_continuous_baseline_effects.csv`, `m2_continuous_baseline_effects.json`,
+  `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`
 - 실행 provenance: `run_manifest.json`

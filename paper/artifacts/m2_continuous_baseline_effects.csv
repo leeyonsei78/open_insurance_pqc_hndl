@@ -1,0 +1,4 @@
+comparison,comparison_arm,reference_arm,metric,n_pairs,mean_difference,stddev_difference,ci95_low,ci95_high,mean_relative_reduction,stddev_relative_reduction,relative_reduction_ci95_low,relative_reduction_ci95_high,ci_method
+C1_minus_A1,C1,A1,E_w_days,30,-8.597433460282204e-05,8.000119986642472e-07,-8.626061521987826e-05,-8.568805398576582e-05,0.25907050478496674,0.001909533047256341,0.25838718715976794,0.25975382241016554,normal approximation over paired seed differences
+C1_minus_A1,C1,A1,p95_completion_day,30,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,normal approximation over paired seed differences
+C1_minus_A1,C1,A1,makespan_days,30,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,normal approximation over paired seed differences

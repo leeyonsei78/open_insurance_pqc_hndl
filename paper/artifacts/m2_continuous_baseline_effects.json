@@ -1,0 +1,61 @@
+{
+  "run_id": "20261205T100444Z-M2-paired-effects",
+  "git_commit": "62e6d62b9772fa30cb5b41171b627f63a2aeb45d",
+  "dirty": false,
+  "measurement_type": "paired_seed_effect_analysis",
+  "started_at": "2026-12-05T10:04:44.583034Z",
+  "finished_at": "2026-12-05T10:04:44.583048Z",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel"
+  },
+  "params": {
+    "source": "paper\\artifacts\\m2_continuous_baseline_runs.csv",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "comparisons": [
+      [
+        "C1",
+        "A1"
+      ]
+    ],
+    "metrics": [
+      "E_w_days",
+      "p95_completion_day",
+      "makespan_days"
+    ],
+    "ci_z": 1.96
+  },
+  "source_sha256": "42015d5f92d0480113af9744c46938347fe7533484537a04404cb3e307e4aaea",
+  "artifact": "paper\\artifacts\\m2_continuous_baseline_effects.csv"
+}

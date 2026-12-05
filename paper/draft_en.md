@@ -71,7 +71,8 @@ This work makes four bounded contributions:
   pure-Python ML-KEM-768, and the local hybrid construction;
 - a deterministic M2 synthetic-ledger scheduler comparing FIFO, EDF,
   retention ordering, expiry exclusion, and adaptive rotation, with repeated
-  seeds and residual-confidentiality sensitivity;
+  seeds and residual-confidentiality sensitivity, plus a continuous
+  retention-priority robustness baseline;
 - an M3 local Anvil registry that stores salted/HMAC-style ciphertext
   commitments rather than plaintext or keys and records migration and
   shredding transitions;
@@ -234,8 +235,10 @@ seeds; exclusion rates use a pooled Wilson 95% interval over synthetic
 records. A separate robustness run used seeds `42`--`71` with the same
 parameters and was not used to change the pre-registered five-seed decision
 criteria. Paired effects use within-seed differences and the same normal
-approximation. M3 used a local Anvil chain with chain ID `31337` and record
-levels `1`, `100`, and `1000`.
+approximation. A separate C1 baseline orders every eligible record by
+descending continuous remaining retention, without expiry exclusion or
+payload rotation. M3 used a local Anvil chain with chain ID `31337` and
+record levels `1`, `100`, and `1000`.
 
 ### 3.2 M1 envelope benchmark
 
@@ -493,6 +496,15 @@ These intervals use normal approximation over paired seed differences. They
 describe robustness of this synthetic experiment, not a significance claim
 for production insurers or a randomly sampled population.
 
+The separate continuous-priority baseline C1 had a 30-seed mean `E_w` of
+`0.000245880038056895` with a 95% interval of
+`0.00024550923559592605`--`0.00024625084051786396`. Relative to A1, its
+paired mean reduction was `0.25907050478496674`, with a 95% interval of
+`0.25838718715976794`--`0.25975382241016554`. C1 is not a new
+pre-registered hypothesis or a claim of global optimality; it is a stronger
+continuous-risk comparator showing that the practical class-tiered A1 policy
+leaves room for further scheduling optimization.
+
 The residual-confidentiality sensitivity is reported separately because it
 changes the policy interpretation rather than the scheduler's service time.
 For seed `42`, Q-day `2033`, KMS `200` QPS, and one worker:
@@ -525,7 +537,11 @@ The B1 result qualifies the scheduling claim. Earliest expiry is not a
 universally good proxy for HNDL risk: without retention-class ordering, it
 performed worse than FIFO in this synthetic ledger. The relevant design
 choice is therefore not simply “sort by date,” but to define the risk weight
-and the policy-eligible set explicitly.
+and the policy-eligible set explicitly. The C1 comparator further shows that
+the discrete P30/P10/P5 policy is a practical heuristic rather than an
+optimality result: a continuous remaining-retention order performed better in
+the same synthetic workload. This observation motivates optimization and
+domain-specific constraints as future work.
 
 ### 5.2 The cost of policy exclusion
 
@@ -582,6 +598,8 @@ while expiry exclusion adds a larger conditional reduction only under its
 explicit policy assumption. Third, a local registry can record migration and
 controlled shredding transitions at approximately stable gas across the
 tested record levels, while preserving a commitment for audit verification.
+The continuous C1 check indicates that A1 should be interpreted as a
+transparent policy heuristic, not an optimal scheduler.
 
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, production KMS performance,
@@ -603,7 +621,10 @@ committed artifacts:
   `m2_rewrap_calibration.json`, `m2_robustness_runs.csv`,
   `m2_robustness_summary.csv`, `m2_robustness_summary.json`,
   `m2_robustness_rho_sensitivity.csv`, `m2_robustness_effects.csv`,
-  `m2_robustness_effects.json`, `fig_exposure.svg`;
+  `m2_robustness_effects.json`, `m2_continuous_baseline_runs.csv`,
+  `m2_continuous_baseline_summary.csv`, `m2_continuous_baseline_summary.json`,
+  `m2_continuous_baseline_effects.csv`, `m2_continuous_baseline_effects.json`,
+  `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;
 - execution provenance: `run_manifest.json`.
