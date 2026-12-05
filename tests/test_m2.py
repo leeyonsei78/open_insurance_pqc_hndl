@@ -27,7 +27,7 @@ def test_workload_profiles_are_deterministic_and_independent() -> None:
     short = generate_workload(1000, 42, "short_retention_heavy")
     long = generate_workload(1000, 42, "long_retention_heavy")
     payload_heavy = generate_workload(1000, 42, "payload_heavy")
-    near_horizon = generate_workload(1000, 42, "near_class_horizon")
+    recent = generate_workload(1000, 42, "recent_records")
     assert short == generate_workload(1000, 42, "short_retention_heavy")
     assert sum(item.retention_class == "P5" for item in short) > sum(
         item.retention_class == "P5" for item in baseline
@@ -38,7 +38,7 @@ def test_workload_profiles_are_deterministic_and_independent() -> None:
     assert sum(item.payload_bytes for item in payload_heavy) / len(payload_heavy) > sum(
         item.payload_bytes for item in baseline
     ) / len(baseline)
-    assert max(item.expires_at for item in near_horizon) != max(
+    assert max(item.expires_at for item in recent) != max(
         item.expires_at for item in baseline
     )
 

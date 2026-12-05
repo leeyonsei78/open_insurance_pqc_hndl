@@ -68,13 +68,13 @@ WORKLOAD_SPECS = {
         "baseline",
         "larger and less dispersed payloads",
     ),
-    "near_class_horizon": WorkloadSpec(
-        "near_class_horizon",
+    "recent_records": WorkloadSpec(
+        "recent_records",
         (("P5", 0.4), ("P10", 0.4), ("P30", 0.2)),
         MEDIAN_PAYLOAD_BYTES,
         1.0,
-        "near_class_horizon",
-        "records concentrated near each class retention horizon",
+        "recent_records",
+        "recent records with near-full remaining retention",
     ),
 }
 
@@ -157,11 +157,8 @@ def generate_workload(
         retention_years = CLASS_RETENTION[retention_class]
         if retention_class == "P30":
             retention_years = rng.uniform(30.0, 50.0)
-        if spec.expiry_mode == "near_class_horizon":
-            remaining_years = rng.uniform(
-                0.05, 1.5 if retention_class != "P30" else 2.0
-            )
-            elapsed_years = retention_years - remaining_years
+        if spec.expiry_mode == "recent_records":
+            elapsed_years = rng.uniform(0.05, 0.5)
         else:
             if retention_class == "P30":
                 elapsed_years = rng.uniform(0.05, 20.0)
