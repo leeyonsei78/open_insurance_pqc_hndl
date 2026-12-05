@@ -3,9 +3,9 @@
 **Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against Harvest-Now-Decrypt-Later (HNDL) Threats**
 장기 보험 기록의 HNDL(수확 후 복호화) 위협에 대응하는 보존기한 우선순위 재래핑과 온체인 키 파기 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M0--scaffold-blue)](#-현재-상태)
-[![data](https://img.shields.io/badge/data-100%25%20synthetic-brightgreen)](#-0원합성-데이터-원칙)
-[![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원합성-데이터-원칙)
+[![status](https://img.shields.io/badge/status-M0--scaffold-blue)](#8-현재-상태-status)
+[![data](https://img.shields.io/badge/data-100%25%20synthetic-brightgreen)](#4-0원합성-데이터-원칙)
+[![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#4-0원합성-데이터-원칙)
 
 > **한 줄 요지** — 지금 훔쳐 두고(harvest) 양자컴퓨터가 나온 뒤 복호화(decrypt later)하는 위협은
 > 보험 기록처럼 **30년 넘게 보존해야 하는 데이터**에서 가장 오래 노출된다. 이 저장소는

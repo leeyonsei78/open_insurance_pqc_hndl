@@ -14,7 +14,7 @@
 - 논문 주제: *Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against HNDL Threats*
 - 저자: 이종재 (연세대 AI 핀테크 박사과정) · 저장소: `leeyonsei78/open_insurance_pqc_hndl` (private)
 - 선행 저장소: `open_x402_insurance_guard` → `open_x402_pqc_bottleneck` (컨트랙트·시뮬레이터 형태를 이어받는다)
-- 시리즈 위치: ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ x402 PQC 서명·가스 병목 → **④ PQC 데이터 보존·파기(본 저장소, 실무 트랙)**
+- 시리즈 위치: 순환담보 → 보험 업무 상태 기반 x402(`open_x402_insurance_guard`) → x402 PQC 서명·가스 병목(`open_x402_pqc_bottleneck`)에 이어지는 **PQC 데이터 보존·파기(본 저장소, 실무 트랙)**
 
 ## 1. 최우선 5원칙 (Non-negotiable)
 
