@@ -13,7 +13,7 @@
       "accepted": true,
       "observed": {
         "rewrite_ratio_to_N_times_wrapped_dek": 1.0,
-        "makespan_ratio_to_2N_over_K": 1.03236499999973
+        "makespan_ratio_to_2N_over_K": 1.0360349999994032
       },
       "criterion": "rewrite ±10%; makespan <= 1.20 × 2N/K"
     },
@@ -22,7 +22,7 @@
       "statement": "A1 tier ordering reduces retention-weighted exposure",
       "accepted": true,
       "observed": {
-        "relative_E_w_reduction": 0.44615123110882327
+        "relative_E_w_reduction": 0.4461512311087882
       },
       "criterion": "A0-relative E_w reduction >= 25%"
     },
@@ -31,7 +31,7 @@
       "statement": "A2 expiry exclusion provides additional savings",
       "accepted": true,
       "observed": {
-        "relative_E_w_reduction_from_A1": 0.690868096731865,
+        "relative_E_w_reduction_from_A1": 0.6908680967318104,
         "A2_exclusion_rate": 0.7634
       },
       "criterion": "A1-relative E_w reduction >= 20%; exclusion is reported"

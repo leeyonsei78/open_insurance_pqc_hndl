@@ -12,23 +12,25 @@ synthetic ledger and local cryptographic implementations.
 
 On the M1 host, the native `cryptography` ML-KEM-768 path completed a measured
 rewrap at a p50 of `92.8` microseconds and a p95 of
-`167.10999999999999` microseconds. Its wrapped DEK was `1148` bytes and its
+`167.10999999999999` microseconds. An independent native rewrap calibration
+with `1000` observations and `50` warm-ups measured a p50 of `130.75`
+microseconds; this calibration, rather than the original M1 rewrap row, was
+used as the M2 CPU service input. Its wrapped DEK was `1148` bytes and its
 complete test envelope was `5280` bytes for a `4104`-byte plaintext. The
 hybrid X25519+ML-KEM-768 construction used `1180` wrapped-DEK bytes and
-`5312` total envelope bytes. In the M2 synthetic schedule at Q-day `2033`,
-KMS capacity `200` QPS, and one worker, the A0 FIFO arm had
-`E_w = 0.0005983028055110026` days. A1 reduced this to
-`0.00033136927225640593`, while A2 reduced it to
-`0.00010243681381719955` after excluding `7634` of `10000` records under the
-expiry policy assumption. A3 combined adaptive risk-per-rewrite-byte
-ordering with payload rotation and produced
-`E_w = 8.993553499035438e-05` days, but rewrote
-`18447110` bytes instead of A2's `2716168` bytes. On local Anvil, the
-representative gas measurements were `72882` for registration, `52120` for
-recording migration, and `31634` for shredding. The shredding experiment
-confirmed the expected state transition and a controlled off-chain
-decryption failure, but it does not prove that every backup or external DEK
-copy has been destroyed.
+`5312` total envelope bytes. Across five M2 synthetic seeds (`42`--`46`) at
+Q-day `2033`, KMS capacity `200` QPS, and one worker, mean retention-weighted
+exposure was `0.0005995880047237432` days for A0, `0.0003312187126188771`
+for A1, `0.00010291275535068542` for A2, and
+`9.153272493178611e-05` for A3. The A2/A3 exclusion rate was `0.76238`
+pooled over the repeated ledgers, with a Wilson 95% interval of
+`0.7586291626281993`--`0.7660905221089829`. The EDF baseline B1 was
+`0.0009540183561140567` days and therefore did not improve on A0 in this
+model. On local Anvil, the representative gas measurements were `72882` for
+registration, `52120` for recording migration, and `31634` for shredding.
+The shredding experiment confirmed the expected state transition and a
+controlled off-chain decryption failure, but it does not prove that every
+backup or external DEK copy has been destroyed.
 
 The results support retention-aware ordering and DEK-only migration as
 engineering mechanisms for narrowing the *future* exposure window. They do
@@ -65,8 +67,9 @@ This work makes four bounded contributions:
 
 - a five-suite M1 envelope microbenchmark covering RSA-OAEP, native and
   pure-Python ML-KEM-768, and the local hybrid construction;
-- a deterministic M2 synthetic-ledger scheduler comparing FIFO, retention
-  ordering, expiry exclusion, and adaptive rotation;
+- a deterministic M2 synthetic-ledger scheduler comparing FIFO, EDF,
+  retention ordering, expiry exclusion, and adaptive rotation, with repeated
+  seeds and residual-confidentiality sensitivity;
 - an M3 local Anvil registry that stores salted/HMAC-style ciphertext
   commitments rather than plaintext or keys and records migration and
   shredding transitions;
@@ -100,7 +103,7 @@ the expiry-exclusion arm.
 
 ### 2.2 Arms
 
-The four M2 arms are:
+The five M2 arms are:
 
 - **A0:** FIFO over the deterministic shuffled synthetic ledger;
 - **A1:** P30, then P10, then P5, with earliest expiry first within a class;
@@ -109,6 +112,8 @@ The four M2 arms are:
 - **A3:** A2's eligible set, selected adaptively by
   retention-risk per rewrite-byte pressure, with DEK rotation and payload
   rewriting.
+- **B1:** earliest-expiry-first (EDF) over all records, included as an
+  ordering baseline that does not use retention classes or expiry exclusion.
 
 A2 relies on a policy assumption: once the retention period ends, the
 confidentiality obligation also ends, unless a legal hold or another
@@ -117,7 +122,26 @@ fact. If the obligation continues after expiry, the A2 exclusion benefit is
 not valid. The contract separately models legal hold as a reason to reject
 shredding.
 
-### 2.3 Crypto-shredding boundary
+### 2.3 Related standards and research position
+
+NIST's transition guidance treats migration from quantum-vulnerable
+public-key systems as an organizational and engineering transition rather
+than a one-time algorithm substitution [4]. FIPS 203 standardizes ML-KEM and
+defines ML-KEM-768 as one of its parameter sets [1]. The payload layer follows
+the authenticated-encryption model in NIST SP 800-38D [2], and the hybrid
+component uses X25519 as specified by RFC 7748 [3]. These sources establish
+the cryptographic building blocks; they do not prescribe a retention-aware
+DEK migration scheduler or an on-chain audit boundary.
+
+The contribution claimed here is consequently systems-oriented and
+empirical: a synthetic long-retention ledger, explicit exposure-window
+metrics, an EDF and policy-aware comparison, a measured rewrap calibration,
+and a crypto-shredding audit experiment with its evidence boundary. This
+paper does not claim a new KEM, a new hybrid standard, a legal interpretation
+of retention, or a proof of universal deletion. The hybrid combination is
+treated as a local research construction, not as a standardized protocol.
+
+### 2.4 Crypto-shredding boundary
 
 The M3 registry stores a ciphertext commitment described as
 `HMAC-SHA256(salt, ciphertext)`, calculated off-chain. It stores neither the
@@ -147,22 +171,30 @@ passed.
 
 The M1 run used native and pure-Python ML-KEM where available. The M2
 scheduler used the measured native ML-KEM p50 values of `39.0` microseconds
-for wrap and `55.05` microseconds for unwrap, and the measured native
-wrapped-DEK size of `1148` bytes. The M2 IO rate of `5000000` bytes per
-second is explicitly recorded as an **assumed model parameter**, not a
-hardware measurement.
+for wrap and `55.05` microseconds for unwrap, the independent calibration
+p50 of `130.75` microseconds for one rewrap service interval, and the
+measured native wrapped-DEK size of `1148` bytes. The calibration measured
+the actual `rewrap` call separately; it is not the sum of the wrap and
+unwrap rows. The M2 IO rate of `5000000` bytes per second is explicitly
+recorded as an **assumed model parameter**, not a hardware measurement.
 
-All three run entries in `run_manifest.json` have `dirty: false`:
+The relevant run entries in `run_manifest.json` have `dirty: false`:
 
 - M1: `20261205T080038Z-M1-microbench-n1000-warmup50`;
-- M2: `20261205T082344Z-M2-n10000-seed42`;
+- M2 calibrated sweep: `20261205T090514Z-M2-n10000-seed42`;
+- M2 repeated seeds: `20261205T090619Z-M2-repeat-seeds5`;
+- M2 calibration: `20261205T090335Z-M2-calibration`;
 - M3: `20261205T083449Z-M3-anvil`.
 
 The M1 benchmark used `N=1000` observations and `50` warm-up iterations per
-operation. M2 used `N=10000` and seed `42`, with KMS levels `50`, `200`, and
-`1000` QPS, worker levels `1` and `4`, and Q-day scenarios `2030`, `2033`,
-`2035`, and `2040`. M3 used a local Anvil chain with chain ID `31337` and
-record levels `1`, `100`, and `1000`.
+operation. The calibrated M2 sweep used `N=10000` and seed `42`, with KMS
+levels `50`, `200`, and `1000` QPS, worker levels `1` and `4`, and Q-day
+scenarios `2030`, `2033`, `2035`, and `2040`. The repeat experiment used
+seeds `42`, `43`, `44`, `45`, and `46` at Q-day `2033`, KMS `200` QPS, and
+one worker. Continuous metrics use a 95% normal-approximation interval over
+seeds; exclusion rates use a pooled Wilson 95% interval over synthetic
+records. M3 used a local Anvil chain with chain ID `31337` and record levels
+`1`, `100`, and `1000`.
 
 ### 3.2 M1 envelope benchmark
 
@@ -194,11 +226,19 @@ key. The native ML-KEM public key was `1184` bytes; the hybrid public key was
 
 ### 3.3 M2 scheduler
 
-The scheduler models two KMS operations per eligible DEK migration, measured
-M1 CPU service, a shared KMS rate, worker availability, and a shared IO
-resource. The result is a deterministic discrete-event simulation, not a
-second run of cryptographic operations over `10000` real keys. The artifact
-therefore reports both measured M1 inputs and assumed scheduler parameters.
+The scheduler models two KMS operations per eligible DEK migration, the
+independently calibrated native rewrap service, a shared KMS rate, worker
+availability, and a shared IO resource. The result is a deterministic
+discrete-event **simulation**, not a second run of cryptographic operations
+over `10000` real keys. The artifact therefore reports measured
+cryptographic inputs, simulation outputs, and assumed scheduler parameters
+separately.
+
+To test the expiry assumption, the repeat harness evaluates
+`rho ∈ {0.0, 0.25, 0.5, 1.0}`, where `rho` is the fraction of
+excluded-record exposure retained rather than set to zero. Thus `rho=0` is
+the A2/A3 policy assumption, while `rho=1` treats the excluded records as
+retaining their full modeled exposure.
 
 ### 3.4 M3 registry and Anvil measurement
 
@@ -219,6 +259,13 @@ hybrid rewrap p50 was `198.9` microseconds. The hybrid wrapped DEK was
 `1180` bytes, compared with `384` bytes for RSA-3072-OAEP; its total envelope
 was `5312` bytes, compared with `4516` bytes for RSA-3072-OAEP.
 
+The independent calibration artifact measured a native ML-KEM rewrap p50 of
+`130.75` microseconds, a p95 of `265.42499999999995` microseconds, and a
+mean of `153.6654` microseconds. Its ratio to the M1 rewrap p50 was
+`1.4089439655172413`. We use the calibration p50 for scheduler CPU service
+because it measures the same rewrap call as the modeled migration operation;
+the original M1 row remains the five-suite microbenchmark result.
+
 The M1 measurements support the storage distinction used in M2: changing
 the wrapping representation changes the wrapped-DEK component while leaving
 the `4132`-byte AES-GCM payload ciphertext component in the size table. The
@@ -227,37 +274,46 @@ arms.
 
 ### 4.2 Exposure-window results
 
-The following rows are the Q-day `2033`, KMS `200` QPS, one-worker slice of
-`m2_exposure.csv`.
+The following table reports the five-seed mean and 95% interval from
+`m2_repeat_summary.csv` at Q-day `2033`, KMS `200` QPS, and one worker.
+Continuous-metric intervals are normal-approximation intervals over the five
+independent synthetic seeds; the exclusion-rate interval is the pooled Wilson
+interval.
 
-| Arm | Eligible | Excluded | E_u (record-days) | E_w (days) | p95 completion day | Makespan days |
+| Arm | Mean E_u | Mean E_w | E_w 95% interval | p95 completion mean | Makespan mean | Exclusion rate |
 |---|---:|---:|---:|---:|---:|---:|
-| A0 | 10000 | 0 | 5.9749319241898045 | 0.0005983028055110026 | 0.0011351295275749801 | 0.0011948668981478358 |
-| A1 | 10000 | 0 | 5.9749319241898045 | 0.00033136927225640593 | 0.0011351295275749801 | 0.0011948668981478358 |
-| A2 | 2366 | 7634 | 0.3345819688385616 | 0.00010243681381719955 | 0.00022296813752895224 | 0.0002827055081018697 |
-| A3 | 2366 | 7634 | 0.3603489284519745 | 8.993553499035438e-05 | 0.00024209056079282874 | 0.0003191197256944455 |
+| A0 FIFO | 5.996172473956973 | 0.0005995880047237432 | 0.0005970055825605105–0.0006021704268869758 | 0.0011391648497389795 | 0.0011991145833326424 | 0 |
+| A1 tiered | 5.996172473956973 | 0.0003312187126188771 | 0.0003298849340681331–0.0003325524911696211 | 0.0011391648497389795 | 0.0011991145833326424 | 0 |
+| A2 expiry exclusion | 0.33867792291669013 | 0.00010291275535068542 | 0.00010252019065149317–0.00010330532004987767 | 0.00022498387369793613 | 0.0002849336072916812 | 0.76238 |
+| A3 adaptive rotation | 0.36554786373380527 | 9.153272493178611e-05 | 9.085661597197506e-05–9.220883389159717e-05 | 0.00024486919467014447 | 0.0003226627133101811 | 0.76238 |
+| B1 EDF | 5.996172473956973 | 0.0009540183561140567 | 0.0009535840281373277–0.0009544526840907857 | 0.0011391648497389795 | 0.0011991145833326424 | 0 |
 
-A0 provides the model cross-check: its artifact value for
-`E_w / makespan` is `0.5007275759655174`, close to the registered FIFO
-coefficient check. A1 changes ordering but not total work, so its makespan
-and unweighted exposure remain the same in this slice while its
-retention-weighted exposure decreases. The artifact-derived H2 observed
-relative reduction is `0.44615123110882327`.
+The exclusion-rate Wilson interval for both A2 and A3 was
+`0.7586291626281993`--`0.7660905221089829`. A0 provides the model
+cross-check: its calibrated-sweep artifact value for `E_w / makespan` is
+`0.5007275759655619`, close to the FIFO coefficient check. A1 changes
+ordering but not total work, so its makespan and unweighted exposure remain
+the same in this slice while its retention-weighted exposure decreases. The
+artifact-derived H2 observed relative reduction is
+`0.4461512311087882`.
 
-A2 changes the eligible set. Under the expiry policy assumption, its
-exclusion rate is `0.7634`, its KMS operation count is `4732`, and its
-retention-weighted exposure is `0.00010243681381719955`. The artifact-derived
-H3 observed relative reduction from A1 is `0.690868096731865`. This is a
-conditional policy result, not a claim that records expiring before Q-day
-are universally safe to leave under a legacy wrapper.
+B1 is an important negative baseline: earliest expiry alone is not equivalent
+to the retention-class policy and produced a higher E_w than A0 in this
+synthetic ledger. A2 changes the eligible set. In the representative seed
+`42`, its exclusion rate is `0.7634`, its KMS operation count is `4732`, and
+its retention-weighted exposure is `0.00010280097097741967`. The
+artifact-derived H3 observed relative reduction from A1 is
+`0.6908680967318104`. This is a conditional policy result, not a claim that
+records expiring before Q-day are universally safe to leave under a legacy
+wrapper.
 
-A3 has the same eligible count as A2 but rewrites the payload. Its
-retention-weighted exposure is `8.993553499035438e-05`, while its makespan is
-`0.0003191197256944455` days rather than A2's
-`0.0002827055081018697` days. The adaptive arm rewrote `18447110` bytes,
-including `15730942` payload bytes; A2 rewrote `2716168` bytes and no
-payload bytes. This separates a lower exposure metric from a higher storage
-rewrite burden.
+A3 has the same eligible count as A2 but rewrites the payload. In seed `42`,
+its retention-weighted exposure is `9.023420284773591e-05` days, while its
+makespan is `0.0003201247280092554` days rather than A2's
+`0.0002837105104166813` days. The adaptive arm rewrote `18447110` bytes,
+including `15730942` payload bytes; A2 rewrote `2716168` bytes and no payload
+bytes. This separates a lower exposure metric from a higher storage rewrite
+burden.
 
 ### 4.3 KMS and storage load
 
@@ -266,22 +322,23 @@ have the same resource load because both migrate all `10000` records.
 
 | Arm | KMS QPS | Workers | KMS ops | Rewrite bytes | Makespan days | KMS wait p95 ms | KMS util % | CPU util % | IO util % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A0 | 50 | 1 | 20000 | 11480000 | 0.0046670891203692685 | 0.0 | 99.19736928578996 | 0.23323781453317485 | 0.5693928997003782 |
-| A0 | 200 | 1 | 20000 | 11480000 | 0.0011948668981478358 | 0.0 | 96.86496539501643 | 0.911014999539978 | 2.224019605469358 |
-| A0 | 1000 | 1 | 20000 | 11480000 | 0.00026894097222237147 | 0.0 | 86.07148236605728 | 4.047511458263171 | 9.881006175622401 |
-| A0 | 50 | 4 | 20000 | 11480000 | 0.0046296333755778485 | 119.67635000004861 | 99.99991908758393 | 0.05878120243866066 | 0.5739995355626752 |
-| A0 | 200 | 4 | 20000 | 11480000 | 0.001157411153356268 | 29.676350000016782 | 99.99967635106596 | 0.23512423902040472 | 2.295992569020248 |
-| A0 | 1000 | 4 | 20000 | 11480000 | 0.00023148522743057247 | 5.676350000005215 | 99.9983817761796 | 1.175605975756016 | 11.479814227904287 |
-| A2 | 200 | 1 | 4732 | 2716168 | 0.0002827055081018697 | 0.0 | 96.86496539498499 | 0.9110149995398775 | 2.22401960546887 |
-| A3 | 200 | 1 | 4732 | 18447110 | 0.0003191197256944455 | 0.0 | 85.8118663760681 | 0.807060603266959 | 13.381073020664626 |
+| A0 | 50 | 1 | 20000 | 11480000 | 0.004671336805555084 | 0.0 | 99.107168297609 | 0.3239565563728177 | 0.5688751460282195 |
+| A0 | 200 | 1 | 20000 | 11480000 | 0.0011991145833326424 | 0.0 | 96.52183565232606 | 1.2620230011541953 | 2.2161413465771878 |
+| A0 | 1000 | 1 | 20000 | 11480000 | 0.0002731886574075531 | 0.0 | 84.73319634795405 | 5.5394327112476365 | 9.727370940744166 |
+| A0 | 50 | 4 | 20000 | 11480000 | 0.0046296338003463675 | 119.63965000003896 | 99.99990991259962 | 0.08171867638170457 | 0.5739994828982652 |
+| A0 | 200 | 4 | 20000 | 11480000 | 0.0011574115781247862 | 29.639650000021334 | 99.99963965131698 | 0.3268738221102507 | 2.2959917263940115 |
+| A0 | 1000 | 4 | 20000 | 11480000 | 0.00023148565219909098 | 5.639650000006213 | 99.99819828245514 | 1.6343455531789177 | 11.479793162824718 |
+| A2 | 200 | 1 | 4732 | 2716168 | 0.0002837105104166813 | 0.0 | 96.52183565226547 | 1.262023001153441 | 2.216141346576029 |
+| A3 | 200 | 1 | 4732 | 18447110 | 0.0003201247280092554 | 0.0 | 85.54246786729804 | 1.118467767364984 | 13.339064365338194 |
+| B1 | 200 | 1 | 20000 | 11480000 | 0.0011991145833326424 | 0.0 | 96.52183565232606 | 1.2620230011541953 | 2.2161413465771878 |
 
 The KMS rate remains the dominant modeled resource in the one-worker A0
-cases: the KMS utilization entries are `99.19736928578996`,
-`96.86496539501643`, and `86.07148236605728` percent for QPS `50`, `200`,
+cases: the KMS utilization entries are `99.107168297609`,
+`96.52183565232606`, and `84.73319634795405` percent for QPS `50`, `200`,
 and `1000`, respectively. With four workers, the scheduler exposes modeled
-KMS queue waiting, including `119.67635000004861` milliseconds at QPS `50`.
-The A3 IO utilization is `13.381073020664626` percent in the selected slice,
-higher than A2's `2.22401960546887` percent because payload bytes are
+KMS queue waiting, including `119.63965000003896` milliseconds at QPS `50`.
+The A3 IO utilization is `13.339064365338194` percent in the selected slice,
+higher than A2's `2.2161413465760296` percent because payload bytes are
 rewritten. These are scheduler outputs under the recorded assumed IO rate,
 not measurements of a production storage system.
 
@@ -293,10 +350,10 @@ Q-day scenarios. A2 and A3 respond to the eligible set:
 
 | Q-day | A2 eligible | A2 excluded | A2 exclusion rate | A2 E_w | A3 E_w |
 |---:|---:|---:|---:|---:|---:|
-| 2030 | 3599 | 6401 | 0.6401 | 0.00014066002711450517 | 0.00013255299917282347 |
-| 2033 | 2366 | 7634 | 0.7634 | 0.00010243681381719955 | 8.993553499035438e-05 |
-| 2035 | 1998 | 8002 | 0.8002 | 9.220480470160342e-05 | 7.777143327735892e-05 |
-| 2040 | 1910 | 8090 | 0.809 | 8.526480331217432e-05 | 7.373189177070516e-05 |
+| 2030 | 3599 | 6401 | 0.6401 | 0.00014116006566628668 | 0.0001329906851328778 |
+| 2033 | 2366 | 7634 | 0.7634 | 0.00010280097097741967 | 9.023420284773591e-05 |
+| 2035 | 1998 | 8002 | 0.8002 | 9.253258764005681e-05 | 7.80304900426026e-05 |
+| 2040 | 1910 | 8090 | 0.809 | 8.55679149327322e-05 | 7.397759967791536e-05 |
 
 This sensitivity is not a forecast of Q-day. It shows how the result changes
 when the assumed scenario boundary changes. In particular, the policy
@@ -337,9 +394,9 @@ ciphertext remains decryptable or that all off-chain key copies are gone.
 The artifact-derived decisions in `hypotheses.json` accept H1 through H5 for
 the recorded experiment. H1 observed a DEK-only rewrite ratio of `1.0` to
 `N` times the measured wrapped-DEK size and a makespan ratio of
-`1.03236499999973` to the `2N/K` reference. H2 observed an A0-relative
-`E_w` reduction of `0.44615123110882327`. H3 observed an A1-relative
-reduction of `0.690868096731865` with an A2 exclusion rate of `0.7634`.
+`1.0360349999994032` to the `2N/K` reference. H2 observed an A0-relative
+`E_w` reduction of `0.4461512311087882`. H3 observed an A1-relative
+reduction of `0.6908680967318104` with an A2 exclusion rate of `0.7634`.
 H4 observed a register gas spread of `0.00016465422612513722`, a maximum
 shred gas of `31634`, and a minimum register gas of `72870`. H5 observed a
 hybrid-to-RSA-3072 wrapped-size ratio of `3.0729166666666665` and a native
@@ -349,6 +406,33 @@ These are decisions against pre-registered criteria, not universal
 performance claims. In particular, H2 and H3 are conditional on the
 synthetic ledger and policy model, H4 is local Anvil gas, and H5 uses the
 recorded native M1 rows only.
+
+### 4.7 Repetition and residual-confidentiality sensitivity
+
+The repeat artifacts provide an uncertainty estimate that is absent from a
+single deterministic seed. Across seeds `42`--`46`, the A0 E_w interval was
+`0.0005970055825605105`--`0.0006021704268869758`, while A1's was
+`0.0003298849340681331`--`0.0003325524911696211`. A2's interval was
+`0.00010252019065149317`--`0.00010330532004987767`, and A3's was
+`9.085661597197506e-05`--`9.220883389159717e-05`. The B1 EDF interval was
+`0.0009535840281373277`--`0.0009544526840907857`.
+
+The residual-confidentiality sensitivity is reported separately because it
+changes the policy interpretation rather than the scheduler's service time.
+For seed `42`, Q-day `2033`, KMS `200` QPS, and one worker:
+
+| Residual fraction rho | A2 effective E_w | A3 effective E_w |
+|---:|---:|---:|
+| 0.0 | 0.00010280097097742004 | 9.023420284773575e-05 |
+| 0.25 | 0.00012369462127393146 | 0.0001138095512141673 |
+| 0.5 | 0.0001445882715704438 | 0.00013738489958059843 |
+| 1.0 | 0.0001863755721634659 | 0.00018453559631345987 |
+
+At `rho=0`, excluded records contribute zero modeled exposure, matching the
+policy assumption. As `rho` increases, the apparent benefit of exclusion
+shrinks; at `rho=1`, excluded records retain their full modeled exposure.
+This sensitivity prevents the A2 result from being read as a cryptographic
+or legal conclusion.
 
 ## 5. Discussion
 
@@ -360,6 +444,12 @@ A0 total work in the selected scenario. This is a reduction in future
 exposure-window area. It is not retroactive recovery: an adversary that
 already harvested the old wrapped DEK retains that copy, and a later
 cryptanalytic transition may still affect it.
+
+The B1 result qualifies the scheduling claim. Earliest expiry is not a
+universally good proxy for HNDL risk: without retention-class ordering, it
+performed worse than FIFO in this synthetic ledger. The relevant design
+choice is therefore not simply “sort by date,” but to define the risk weight
+and the policy-eligible set explicitly.
 
 ### 5.2 The cost of policy exclusion
 
@@ -394,18 +484,21 @@ snapshots, or memory captures are outside the contract's control.
 
 First, the ledger is synthetic and the retention classes are a policy model,
 not evidence of a particular insurer's legal obligations. Second, M2 is a
-deterministic scheduler simulation driven by M1 p50 service values; it is not
-an end-to-end KMS or storage deployment. Third, the M1 native and pure
-Python latency paths must not be interpreted as an algorithm-only comparison.
-Fourth, local Anvil gas is sensitive to compiler, optimizer, and execution
-configuration and is not a mainnet gas forecast. Finally, the local hybrid
-combination uses X25519, ML-KEM-768, and HKDF-SHA256 as recorded in the
-repository; its standardization status remains the PLAN.md V6
-`TO-VERIFY` item.
+deterministic scheduler simulation driven by an independent native rewrap
+calibration and an assumed IO rate; it is not an end-to-end KMS or storage
+deployment. Third, five seeds provide a reproducibility interval, not a
+population-level statistical guarantee. Fourth, the M1 native and
+pure-Python latency paths must not be interpreted as an algorithm-only
+comparison. Fifth, local Anvil gas is sensitive to compiler, optimizer, and
+execution configuration and is not a mainnet gas forecast. Finally, the
+local hybrid combination uses X25519, ML-KEM-768, and HKDF-SHA256 as recorded
+in the repository; its standardization status remains unresolved and the
+construction is not presented as a standardized protocol.
 
 ## 6. Conclusion
 
-The committed M1-M3 artifacts support three bounded conclusions. First,
+The committed M1-M3, calibration, and repeated-simulation artifacts support
+three bounded conclusions. First,
 native ML-KEM-768 and the local hybrid construction can be integrated into
 an AES-GCM envelope that re-wraps the DEK without rewriting the payload.
 Second, retention-aware ordering narrows the modeled future exposure window,
@@ -416,23 +509,44 @@ tested record levels, while preserving a commitment for audit verification.
 
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, production KMS performance,
-or mathematical proof of deletion. The next research step is to keep those
-boundaries explicit while extending sensitivity analysis and validating
-operational key-management controls.
+or mathematical proof of deletion. The next research step is independent
+storage/KMS validation and a broader workload study while retaining the
+explicit residual-risk and audit boundaries.
 
 ## Artifact Provenance
 
-All numerical values in this draft are copied from the following committed
-artifacts:
+All experimental numerical values in this draft are copied from the following
+committed artifacts:
 
 - M0 environment: `env_notes.md`, `m0_smoke.json`;
 - M1: `size_table.csv`, `microbench.csv`;
 - M2: `m2_exposure.csv`, `m2_bottleneck.csv`,
-  `m2_qday_sensitivity.csv`, `m2_summary.json`, `fig_exposure.svg`;
+  `m2_qday_sensitivity.csv`, `m2_summary.json`, `m2_repeat_runs.csv`,
+  `m2_repeat_summary.csv`, `m2_repeat_summary.json`,
+  `m2_rho_sensitivity.csv`, `m2_rewrap_calibration.csv`,
+  `m2_rewrap_calibration.json`, `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;
 - execution provenance: `run_manifest.json`.
 
-No external legal clause, DOI, benchmark, Q-day prediction, or production
-gas claim is introduced here. PLAN.md items marked `TO-VERIFY` remain
-unresolved.
+## References
+
+[1] National Institute of Standards and Technology, *Module-Lattice-Based
+Key-Encapsulation Mechanism Standard*, FIPS 203, 2024,
+https://doi.org/10.6028/NIST.FIPS.203.
+
+[2] M. Dworkin, *Recommendation for Block Cipher Modes of Operation:
+Galois/Counter Mode (GCM) and GMAC*, NIST SP 800-38D, 2007,
+https://doi.org/10.6028/NIST.SP.800-38D.
+
+[3] A. Langley, M. Hamburg, and S. Turner, *Elliptic Curves for Security*,
+RFC 7748, RFC Editor, 2016, https://www.rfc-editor.org/rfc/rfc7748.
+
+[4] D. Moody, R. Perlner, A. Regenscheid, A. Robinson, and D. Cooper,
+*Transition to Post-Quantum Cryptography Standards*, NIST IR 8547, 2026,
+https://doi.org/10.6028/NIST.IR.8547.
+
+The standards references define the cryptographic components and migration
+context; they do not validate this repository's measured performance or
+policy assumptions. No external legal clause, Q-day prediction, or
+production gas claim is introduced here.

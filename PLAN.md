@@ -2,7 +2,7 @@
 
 > 저장소: `leeyonsei78/open_insurance_pqc_hndl` (private)
 > 저자: 이종재 (연세대 AI 핀테크 박사과정)
-> 상태: **M0-a 뼈대** (측정값 없음)
+> 상태: **M4 초고·실험 보강 완료** (합성·로컬 artifacts 기준)
 > 작업 규칙: [`AGENTS.md`](AGENTS.md) · 개요: [`README.md`](README.md)
 
 ---
@@ -34,6 +34,10 @@
 | PQC 재래핑 벤치마크 | Razzaq (2026-11, `TO-VERIFY`) 등 최근 HNDL 대응 재래핑 연구 | 사내 실데이터 0%: **합성 보험 원장 + 공개 보존기한 정책**만 사용해 재현 가능 |
 | 이관 전략 | TeleZK-L2, SCDE (`TO-VERIFY`) 등 일괄/일반 배치 이관 | **보존기한 우선순위(장기 HNDL 고위험 우선)** vs 일괄의 노출 시간·KMS/CPU/스토리지 병목을 같은 원장에서 직접 비교 |
 | 파기 증거 | `capstone_project_beta`의 온체인 기록(평문 저장 한계) | 온체인에는 **암호문 해시·만료 시각·상태만** 기록, DEK는 `ML-KEM-768`/Hybrid로 래핑, 만료 시 키 파기 후 **복호화 불가·가스 실측** |
+
+> 표준·공식 배경은 NIST IR 8547(양자내성 전환), FIPS 203(ML-KEM),
+> NIST SP 800-38D(AES-GCM), RFC 7748(X25519)을 원문 대조해 원고에 반영했다.
+> 선행연구 표의 `TO-VERIFY` 항목은 여전히 확정 인용하지 않는다.
 
 > 위 선행연구의 서지 정보는 아직 원문 대조 전이다. `TO-VERIFY`가 해제되기 전에는 논문·문서에서
 > 연도·학회·DOI를 확정해 쓰지 않는다(부록 A).
@@ -189,7 +193,7 @@
         │
         ▼
 [이관 스케줄러 simulator/]
-  A0 FIFO / A1 등급 차등 / A2 +만료 제외 / A3 +DEK 회전
+  A0 FIFO / B1 EDF / A1 등급 차등 / A2 +만료 제외 / A3 +DEK 회전
   제약: KMS QPS K, worker W, IO 상한
         │
         ├── 노출일·makespan·p95 ──► paper/artifacts/m2_*.csv
@@ -285,7 +289,8 @@ struct PolicyRecord {
 
 - **M1**: `S`(5체계) × `B`(native/python, 가능한 조합) × op(keygen/encaps/decaps/wrap/unwrap/rewrap)
   × `N=1,000` (워밍업 50회 제외).
-- **M2**: `O`(A0–A2, 선택 A3) × `K`(50/200/1000 QPS) × `W`(1/4) × 원장 1종(10,000건) × 시드 42.
+- **M2**: `O`(A0/B1/A1/A2/A3) × `K`(50/200/1000 QPS) × `W`(1/4) × 원장 1종(10,000건) × 시드 42,
+  별도 native rewrap calibration과 5개 seed 반복·95% CI·ρ 민감도.
 - **M3**: 컨트랙트 함수 3종 × 레코드 수 3수준 × 콜드/웜.
 
 ### 5.2 통제 변인
@@ -293,7 +298,8 @@ struct PolicyRecord {
 - 동일 원장·동일 시드·동일 호스트. 한 커밋에서 한 축만 바꾼다.
 - M1 지연은 백엔드별로만 보고하고 **native vs pure-python 지연을 논문에서 비교하지 않는다**
   (구현 언어 차이). 바이트는 비교 가능.
-- M2는 측정된 M1 지연을 입력으로 쓰되, 사용한 CSV 경로와 커밋을 manifest에 기록한다.
+- M2는 독립 native rewrap calibration p50과 M1 wrap/unwrap·바이트 입력을 사용하고,
+  사용한 CSV 경로와 커밋을 manifest에 기록한다. IO 대역은 가정 파라미터로 표시한다.
 - KMS QPS는 CLI 인자이며 코드에 하드코딩하지 않는다.
 
 ### 5.3 측정 지표 정의
@@ -341,7 +347,9 @@ struct PolicyRecord {
 ### 5.6 산출물
 
 - `paper/artifacts/m1_latency.csv`, `m1_sizes.csv`
-- `paper/artifacts/m2_exposure.csv`, `m2_bottleneck.csv`, `fig_exposure.svg`
+- `paper/artifacts/m2_exposure.csv`, `m2_bottleneck.csv`, `m2_qday_sensitivity.csv`,
+  `m2_repeat_runs.csv`, `m2_repeat_summary.csv`, `m2_rho_sensitivity.csv`,
+  `m2_rewrap_calibration.csv`, `fig_exposure.svg`
 - `paper/artifacts/m3_gas.csv`, `m3_shred.json`
 - `paper/artifacts/env_notes.md`, `run_manifest.json`, `hypotheses.json`
 
@@ -365,8 +373,10 @@ struct PolicyRecord {
 
 ### M2 — 합성 원장 재래핑 시뮬레이션
 
-- `simulator/ledger.py`(부록 C 규격), `policy.py`, `scheduler.py`(A0–A2), `metrics.py`, `runner.py`.
-- **완료 기준**: 10,000건 × QPS 3수준 × A0–A2 실행, `E_w`·`T`·`p95`·`util`·`rewrite_bytes` CSV.
+- `simulator/ledger.py`(부록 C 규격), `policy.py`, `scheduler.py`(A0–A3/B1),
+  `metrics.py`, `runner.py`, `repeat.py`, `crypto/calibration.py`.
+- **완료 기준**: 10,000건 × QPS 3수준 × A0–A3/B1 실행, `E_w`·`T`·`p95`·`util`·
+  `rewrite_bytes` CSV, 실제 rewrap calibration, 5-seed CI 및 ρ 민감도.
   같은 시드 재실행 시 CSV 동일(해시 비교). §3.6 모형값과 방향이 맞는지 교차검증.
 
 ### M3 — 온체인 Crypto-Shredding
@@ -487,10 +497,10 @@ Appendix — 규격값, 원장 생성 규격, 기각 가설, 재현 명령
 | V2 | TeleZK-L2의 이관 전략·성능 주장 | 미확인 |
 | V3 | SCDE의 정의와 원문 | 미확인 |
 | V4 | 보존기한 5년/10년/30년+의 공개 근거(보험업법·감독규정·개인정보보호법 등) | 미확인 — 조항 인용 금지 |
-| V5 | FIPS 203 ML-KEM-768 파라미터·바이트 | 규격 문서로 확인 필요 |
+| V5 | FIPS 203 ML-KEM-768 파라미터·바이트 | 확인 완료 — FIPS 203 원문 대조 |
 | V6 | X25519+ML-KEM-768 결합 방식(X-Wing 등) 표준화 상태 | 미확인 |
-| V7 | `cryptography` ML-KEM 지원 버전과 Windows 휠 포함 여부 | M0에서 실측 확인 |
-| V8 | `kyber-py` API·버전·저장 형식(seed/expanded) | M0에서 실측 확인 |
+| V7 | `cryptography` ML-KEM 지원 버전과 Windows 휠 포함 여부 | 확인 완료 — M0 artifact |
+| V8 | `kyber-py` API·버전·저장 형식(seed/expanded) | 확인 완료 — M0 artifact |
 
 > `TO-VERIFY`가 남아 있는 항목은 논문 본문에서 `[TO-VERIFY]`로 표시하고, 확정 전 인용하지 않는다.
 

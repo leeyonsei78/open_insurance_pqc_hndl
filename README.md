@@ -3,7 +3,7 @@
 **Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against Harvest-Now-Decrypt-Later (HNDL) Threats**
 장기 보험 기록의 HNDL(수확 후 복호화) 위협에 대응하는 보존기한 우선순위 재래핑과 온체인 키 파기 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M0--scaffold-blue)](#8-현재-상태-status)
+[![status](https://img.shields.io/badge/status-M4--draft-blue)](#8-현재-상태-status)
 [![data](https://img.shields.io/badge/data-100%25%20synthetic-brightgreen)](#4-0원합성-데이터-원칙)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#4-0원합성-데이터-원칙)
 
@@ -49,7 +49,7 @@
 | --- | --- | --- | --- |
 | **S** 래핑 체계 | `RSA-2048-OAEP` / `RSA-3072-OAEP` / `ML-KEM-768`(native) / `ML-KEM-768`(pure, `kyber-py`) / `Hybrid X25519+ML-KEM-768` | keygen·encaps·decaps·rewrap 지연(µs), 암호문·키 바이트 | M1 `crypto/` |
 | **R** 보존 등급 | `P5`(민원 5년) / `P10`(일반 계약 10년) / `P30`(장기·종신·건강 30년+) 혼합 | 등급별 잔여 보존기한, 이관 우선순위 | M2 `simulator/` |
-| **O** 이관 순서 | `A0` FIFO 일괄 / `A1` 등급 차등 / `A2` 등급 차등 + 만료 제외 | 노출일·가중 노출·makespan·p95 | M2 `simulator/` |
+| **O** 이관 순서 | `A0` FIFO / `B1` EDF / `A1` 등급 차등 / `A2` 만료 제외 / `A3` DEK 회전 | 노출일·가중 노출·makespan·p95 | M2 `simulator/` |
 | **K** 용량 제약 | KMS QPS `50/200/1000` × worker `1/4` | 큐 대기 p95, KMS 포화도, makespan | M2 `simulator/` |
 | **B** 백엔드 | `native`(`cryptography`) / `python`(`kyber-py`) | 지연(백엔드별로만 보고), 바이트(교차 비교 가능) | M1 `crypto/` |
 
@@ -66,7 +66,7 @@ open_insurance_pqc_hndl/
 ├── CLAUDE.md                    # Claude 계열 도구용 진입점 (→ AGENTS.md)
 ├── requirements.txt             # Python 의존성
 ├── crypto/                      # 봉투 암호화: KEM 백엔드, AES-256-GCM, 재래핑, 키 파기
-├── simulator/                   # 합성 원장, 보존정책, 이관 스케줄러(A0–A2), 노출·병목 지표, 러너
+├── simulator/                   # 합성 원장, 보존정책, 이관 스케줄러(A0–A3/B1), 노출·병목 지표, 러너
 ├── contracts/
 │   ├── src/                     # EncryptedPolicyRegistry.sol (M3)
 │   └── test/                    # Foundry 테스트 (M3)
@@ -78,7 +78,7 @@ open_insurance_pqc_hndl/
 | 경로 | 역할 | 채울 시점 |
 | --- | --- | --- |
 | `crypto/` | `kem.py`(S 백엔드), `envelope.py`(seal/rewrap/shred), `bench.py`(M1), `env_check.py`(M0) | M0–M1 |
-| `simulator/` | `ledger.py`(합성 원장), `policy.py`(보존 등급), `scheduler.py`(A0–A2), `metrics.py`(노출·병목), `runner.py` | M2 |
+| `simulator/` | `ledger.py`(합성 원장), `policy.py`(보존 등급), `scheduler.py`(A0–A3/B1), `metrics.py`(노출·병목), `runner.py`·`repeat.py` | M2 |
 | `contracts/` | `EncryptedPolicyRegistry.sol` + 가스 계측 스크립트 | M3 |
 | `tests/` | 시드 고정 회귀, 노출 수식 단위 테스트, 컨트랙트-시뮬레이터 교차검증 | M0부터 계속 |
 | `paper/artifacts/` | 표·그림 원천 데이터와 `run_manifest.json` | M0부터 누적 |
@@ -125,6 +125,15 @@ cd contracts; forge build; forge test -vv; cd ..
 opencode
 ```
 
+M2 calibration·반복·가설 산출물 재현:
+
+```powershell
+python -m simulator.runner --scheme ml-kem-768-native --arm all --n 10000 --seed 42 --kms-qps 200 --workers 1 --q-day 2033 --out paper/artifacts
+python -m crypto.calibration --out paper/artifacts
+python -m simulator.repeat --out paper/artifacts
+python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
+```
+
 OpenCode 세션 안에서:
 
 1. `/models` — 사용할 모델 선택
@@ -149,6 +158,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | **A1** | 동일 | P30 → P10 → P5 차등 | 순서만 바꿨을 때의 노출 감소 (R2) |
 | **A2** | 동일 | 차등 + Q-day 이전 만료 기록 제외 | 정책적 제외의 추가 절감 (R5) |
 | **A3** | 동일 | A2 + DEK 회전(payload 재암호화) | 스토리지 병목 대조군 (선택) |
+| **B1** | 동일 | 전체 기록 earliest-expiry-first (EDF) | 단순 만료일 정렬 baseline |
 
 각 Arm은 동일 원장·동일 시드·동일 QPS에서 실행하고 `--ordering`, `--scheme` 플래그로만 전환합니다.
 
@@ -158,20 +168,21 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | --- | --- | --- |
 | **M0** | 환경 점검 | Python 3.13 + `cryptography` ML-KEM-768(또는 `kyber-py` 폴백) 왕복, `forge`/`anvil` 버전, `pytest` 통과, `env_notes.md` 기록 |
 | **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV |
-| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A2, 노출·makespan·p95 CSV와 그림 |
+| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1, 실제 rewrap calibration, 5-seed CI·rho 민감도, 노출·makespan·p95 산출물 |
 | **M3** | 온체인 레지스트리 | `EncryptedPolicyRegistry.sol` `forge test` 통과, register/rotate/shred gas CSV, 파기 후 복호화 불가 테스트 |
 | **M4** | 원고 | `paper/draft_en.md`, `paper/summary_ko.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
 
 ## 8. 현재 상태 (Status)
 
 - [x] **M0-a** 저장소 뼈대 — `README`, `PLAN`, `AGENTS`, `CLAUDE`, `.gitignore`, `requirements.txt`, 6개 디렉터리
-- [ ] **M0** 환경 점검 — ML-KEM 백엔드 판정, Foundry 버전, `env_notes.md`
-- [ ] **M1** 봉투 암호화 마이크로벤치 — `crypto/envelope.py`, `crypto/bench.py`
-- [ ] **M2** 합성 원장 재래핑 시뮬레이션 — `simulator/`
-- [ ] **M3** 온체인 Crypto-Shredding — `contracts/src/EncryptedPolicyRegistry.sol`
-- [ ] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
+- [x] **M0** 환경 점검 — ML-KEM 백엔드 판정, Foundry 버전, `env_notes.md`
+- [x] **M1** 봉투 암호화 마이크로벤치 — `crypto/envelope.py`, `crypto/bench.py`
+- [x] **M2** 합성 원장 재래핑 시뮬레이션 — `simulator/`, 반복·calibration·rho 민감도 포함
+- [x] **M3** 온체인 Crypto-Shredding — `contracts/src/EncryptedPolicyRegistry.sol`
+- [x] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
 
-뼈대 단계이므로 **측정값은 아직 하나도 없습니다.** 이후 모든 수치는 `paper/artifacts/` 산출물에서만 인용합니다.
+M0–M4 산출물이 생성되었으며, 실험 수치는 `paper/artifacts/` 산출물과
+`run_manifest.json`에서만 인용합니다.
 
 ## 9. English summary
 
