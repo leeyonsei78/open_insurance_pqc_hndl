@@ -103,23 +103,31 @@ def _effective_ew(records: list[Any], result: Any, residual_fraction: float) -> 
     return numerator / denominator if denominator else 0.0
 
 
-def run_repeats(out: Path = ARTIFACTS) -> dict[str, Any]:
-    """Run five synthetic seeds and the rho policy sensitivity."""
+def run_repeats(
+    out: Path = ARTIFACTS,
+    seeds: tuple[int, ...] = REPEAT_SEEDS,
+    artifact_prefix: str = "m2_repeat",
+) -> dict[str, Any]:
+    """Run synthetic seeds and rho policy sensitivity."""
 
     commit, dirty = _git_snapshot()
     if dirty:
         raise RuntimeError("M2 repeat runs require a clean Git worktree")
+    if not seeds:
+        raise ValueError("at least one repeat seed is required")
+    if not artifact_prefix or "/" in artifact_prefix or "\\" in artifact_prefix:
+        raise ValueError("artifact_prefix must be a non-empty file stem")
     out = out.resolve()
     timing = load_m1_timing(M1_CSV)
     started_at = _utc_now()
     run_id = (
         f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
-        f"-M2-repeat-seeds{len(REPEAT_SEEDS)}"
+        f"-M2-{artifact_prefix}-seeds{len(seeds)}"
     )
     run_rows: list[dict[str, Any]] = []
     by_arm: dict[str, list[dict[str, Any]]] = {arm: [] for arm in ARMS}
     rho_rows: list[dict[str, Any]] = []
-    for seed in REPEAT_SEEDS:
+    for seed in seeds:
         records = generate_ledger(10_000, seed)
         for arm in ARMS:
             result = simulate(
@@ -216,9 +224,9 @@ def run_repeats(out: Path = ARTIFACTS) -> dict[str, Any]:
         )
 
     out.mkdir(parents=True, exist_ok=True)
-    runs_path = out / "m2_repeat_runs.csv"
-    summary_path = out / "m2_repeat_summary.csv"
-    rho_path = out / "m2_rho_sensitivity.csv"
+    runs_path = out / f"{artifact_prefix}_runs.csv"
+    summary_path = out / f"{artifact_prefix}_summary.csv"
+    rho_path = out / f"{artifact_prefix}_rho_sensitivity.csv"
     _write_csv(runs_path, run_rows)
     _write_csv(summary_path, summary_rows)
     _write_csv(rho_path, rho_rows)
@@ -235,7 +243,7 @@ def run_repeats(out: Path = ARTIFACTS) -> dict[str, Any]:
             "cpu_count": os.cpu_count(),
         },
         "params": {
-            "seeds": list(REPEAT_SEEDS),
+            "seeds": list(seeds),
             "n": 10_000,
             "q_day": Q_DAY,
             "kms_qps": KMS_QPS,
@@ -254,12 +262,12 @@ def run_repeats(out: Path = ARTIFACTS) -> dict[str, Any]:
             "timing_source": timing.source,
         },
         "artifacts": {
-            "runs": "paper/artifacts/m2_repeat_runs.csv",
-            "summary": "paper/artifacts/m2_repeat_summary.csv",
-            "rho": "paper/artifacts/m2_rho_sensitivity.csv",
+            "runs": f"paper/artifacts/{runs_path.name}",
+            "summary": f"paper/artifacts/{summary_path.name}",
+            "rho": f"paper/artifacts/{rho_path.name}",
         },
     }
-    summary_path_json = out / "m2_repeat_summary.json"
+    summary_path_json = out / f"{artifact_prefix}_summary.json"
     summary_path_json.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -289,8 +297,29 @@ def run_repeats(out: Path = ARTIFACTS) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run M2 repeats and rho sensitivity")
     parser.add_argument("--out", type=Path, default=ARTIFACTS)
+    parser.add_argument(
+        "--seeds",
+        default=",".join(str(seed) for seed in REPEAT_SEEDS),
+        help="comma-separated deterministic ledger seeds",
+    )
+    parser.add_argument(
+        "--prefix",
+        default="m2_repeat",
+        help="artifact filename stem (default: m2_repeat)",
+    )
     args = parser.parse_args()
-    print(json.dumps(run_repeats(args.out), ensure_ascii=False, indent=2))
+    try:
+        seeds = tuple(
+            int(item.strip()) for item in args.seeds.split(",") if item.strip()
+        )
+        summary = run_repeats(
+            args.out,
+            seeds=seeds,
+            artifact_prefix=args.prefix,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 
 
