@@ -185,6 +185,7 @@ def run_benchmark(
 
     if n != N or warmup != WARMUP:
         raise ValueError("M1 completion artifacts must use N=1000 and warmup=50")
+    out = out.resolve()
     commit, dirty = _git_snapshot()
     if dirty:
         raise RuntimeError("M1 measurements require a clean Git worktree")
