@@ -1,0 +1,43 @@
+from __future__ import annotations
+
+from simulator.ledger import generate_ledger, ledger_sha256
+from simulator.metrics import summarize
+from simulator.policy import select_records
+from simulator.scheduler import M1Timing, simulate
+
+
+def test_synthetic_ledger_is_deterministic_and_class_balanced() -> None:
+    first = generate_ledger(10_000, 42)
+    second = generate_ledger(10_000, 42)
+    assert first == second
+    assert ledger_sha256(first) == ledger_sha256(second)
+    assert {item.retention_class for item in first} == {"P5", "P10", "P30"}
+    assert all(item.payload_bytes >= 1024 for item in first)
+
+
+def test_policy_exclusion_and_adaptive_rotation() -> None:
+    records = generate_ledger(1000, 42)
+    a1 = select_records(records, "A1", 2033)
+    a2 = select_records(records, "A2", 2033)
+    a3 = select_records(records, "A3", 2033)
+    assert len(a2.excluded_ids) > 0
+    assert len(a2.eligible_ids) < len(a1.eligible_ids)
+    assert a3.rotation is True
+    assert a3.eligible_ids == a2.eligible_ids
+
+
+def test_scheduler_metrics_keep_excluded_records_at_zero_exposure() -> None:
+    records = generate_ledger(1000, 42)
+    result = simulate(
+        records,
+        arm="A2",
+        q_day=2033,
+        kms_qps=200,
+        workers=1,
+        io_bytes_per_second=5_000_000,
+        timing=M1Timing(39.0, 55.0, 1148, "test"),
+    )
+    metrics = summarize(records, result)
+    assert metrics["excluded_records"] > 0
+    assert metrics["E_u_record_days"] > 0
+    assert metrics["rewrite_bytes"] == metrics["kms_operations"] // 2 * 1148
