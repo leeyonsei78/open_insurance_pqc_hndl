@@ -14,6 +14,7 @@
 - 30-seed paired percentile-bootstrap robustness intervals
 - KMS-QPS × IO two-factor sensitivity with explicit A3/A2 crossover
 - Worker `1/4` parallelism sensitivity with resource-utilization reporting
+- End-to-end `seal`/`rewrap`/`rotate`/`open` storage benchmark across three suites
 - M3 로컬 Anvil gas·상태전이·통제된 복호화 실패 검증
 - 실행 provenance: `paper/artifacts/run_manifest.json`
 - 모든 실험 데이터: 합성 원장과 로컬 산출물만 사용

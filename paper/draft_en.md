@@ -590,7 +590,35 @@ object storage, a vendor KMS, or a durable storage service. The calibration
 nevertheless confirms that DEK-only and payload rotation have distinct write
 paths and should not be represented by one universal IO assumption.
 
-### 4.10 Small-N exact scheduling oracle
+### 4.10 End-to-end envelope storage benchmark
+
+The byte-level calibration was supplemented with an end-to-end benchmark that
+called the repository's actual `seal`, `rewrap`, `rotate`, and
+`open_envelope` paths. It covered RSA-3072-OAEP, native ML-KEM-768, and the
+local X25519+ML-KEM hybrid, with synthetic plaintext sizes of `4096` and
+`262144` bytes. Each of the 18 suite-size-operation conditions used `1000`
+measurements after `50` warm-ups, `fsync`, and post-run decryption
+verification.
+
+The native ML-KEM rows below show the storage distinction directly. The
+complete suite comparison is in `m1_storage_e2e.csv`.
+
+| Operation | Payload bytes | p50 (µs) | p95 (µs) | File-write bytes | Verification |
+|---|---:|---:|---:|---:|---|
+| Seal + atomic write | 4096 | 4189.85 | 5405.9 | 5321 | true |
+| DEK-only rewrap in place | 4096 | 10034.349999999999 | 15001.835000000001 | 1148 | true |
+| Payload rotation + atomic replace | 4096 | 12851.15 | 17191.635 | 5321 | true |
+| Seal + atomic write | 262144 | 5282.5 | 6752.25 | 263369 | true |
+| DEK-only rewrap in place | 262144 | 12869.1 | 16984.895 | 1148 | true |
+| Payload rotation + atomic replace | 262144 | 14126.15 | 18894.804999999997 | 263369 | true |
+
+The measured rewrap file write remains `1148` bytes for both payload sizes,
+whereas rotation writes the complete `263369`-byte envelope at the larger
+payload size. This is an actual cryptographic-and-file-path validation of the
+DEK-only storage claim, but it remains a single-host temporary-filesystem
+benchmark rather than an operational object-storage or KMS benchmark.
+
+### 4.11 Small-N exact scheduling oracle
 
 To distinguish a policy heuristic from an ordering artifact, a separate exact
 enumeration evaluated `N ∈ {5, 6, 7, 8}` and seeds `42`--`46`. For each arm,
@@ -620,7 +648,7 @@ their practical policy rules are not exact optimizers even on these small
 instances. The result does not establish a global optimum for the full-scale
 M2 workload.
 
-### 4.11 KMS-QPS by IO-rate two-factor sensitivity
+### 4.12 KMS-QPS by IO-rate two-factor sensitivity
 
 The separate IO sensitivity held KMS capacity fixed, while the earlier
 bottleneck experiment did not vary both resources jointly. We therefore ran a
@@ -643,7 +671,7 @@ Both QPS and IO are assumed model parameters, not vendor measurements; the
 full arm-by-cell means and intervals are in
 `m2_qps_io_sensitivity_summary.csv`.
 
-### 4.12 Worker-parallelism sensitivity
+### 4.13 Worker-parallelism sensitivity
 
 The primary M2 configuration uses one worker, so a separate 30-seed run
 compared one and four workers at Q-day `2033`, KMS `200` QPS, and the assumed
@@ -788,6 +816,7 @@ committed artifacts:
   `m2_qps_io_sensitivity_summary.json`,
   `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
   `m2_worker_sensitivity_summary.json`,
+  `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

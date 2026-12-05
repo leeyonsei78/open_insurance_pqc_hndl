@@ -145,6 +145,7 @@ python -m simulator.io_sensitivity --out paper/artifacts
 python -m simulator.qps_io_sensitivity --out paper/artifacts
 python -m simulator.worker_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
+python -m crypto.storage_e2e --out paper/artifacts
 python -m simulator.exact_oracle --out paper/artifacts
 python -m simulator.bootstrap_effects --out paper/artifacts
 python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
@@ -185,7 +186,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | M | 내용 | 완료 기준 요약 |
 | --- | --- | --- |
 | **M0** | 환경 점검 | Python 3.13 + `cryptography` ML-KEM-768(또는 `kyber-py` 폴백) 왕복, `forge`/`anvil` 버전, `pytest` 통과, `env_notes.md` 기록 |
-| **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV, 합성 envelope 로컬 저장소 calibration |
+| **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV, 합성 envelope calibration 및 3-suite end-to-end storage benchmark |
 | **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1/C1, 실제 rewrap·로컬 storage calibration, 5/30-seed CI·rho·IO·QPS×IO 민감도, N≤8 exact oracle, 노출·makespan·p95 산출물 |
 | **M3** | 온체인 레지스트리 | `EncryptedPolicyRegistry.sol` `forge test` 통과, register/rotate/shred gas CSV, 파기 후 복호화 불가 테스트 |
 | **M4** | 원고·투고 준비 | `paper/draft_en.md`, `paper/summary_ko.md`, `paper/submission_readiness.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
@@ -194,7 +195,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 
 - [x] **M0-a** 저장소 뼈대 — `README`, `PLAN`, `AGENTS`, `CLAUDE`, `.gitignore`, `requirements.txt`, 6개 디렉터리
 - [x] **M0** 환경 점검 — ML-KEM 백엔드 판정, Foundry 버전, `env_notes.md`
-- [x] **M1** 봉투 암호화 마이크로벤치·저장소 calibration — `crypto/envelope.py`, `crypto/bench.py`, `crypto/storage_calibration.py`
+- [x] **M1** 봉투 암호화 마이크로벤치·저장소 calibration — `crypto/envelope.py`, `crypto/bench.py`, `crypto/storage_calibration.py`, `crypto/storage_e2e.py`
 - [x] **M2** 합성 원장 재래핑 시뮬레이션 — `simulator/`, 반복·calibration·rho 민감도 포함
 - [x] **M3** 온체인 Crypto-Shredding — `contracts/src/EncryptedPolicyRegistry.sol`
 - [x] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`

@@ -364,6 +364,7 @@ struct PolicyRecord {
   `m2_qps_io_sensitivity_summary.json`,
   `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
   `m2_worker_sensitivity_summary.json`,
+  `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `m2_rewrap_calibration.csv`, `fig_exposure.svg`
 - `paper/artifacts/m3_gas.csv`, `m3_shred.json`
 - `paper/artifacts/env_notes.md`, `run_manifest.json`, `hypotheses.json`
@@ -397,7 +398,7 @@ struct PolicyRecord {
   30-seed robustness artifact와 paired effect CI, 연속형 위험 우선 baseline,
   IO 가정 민감도, N≤8 exact scheduling oracle, paired percentile-bootstrap
   robustness interval, KMS-QPS × IO two-factor sensitivity, worker-parallelism
-  sensitivity.
+  sensitivity, end-to-end envelope storage benchmark.
   같은 시드 재실행 시 CSV 동일(해시 비교). §3.6 모형값과 방향이 맞는지 교차검증.
 
 ### M3 — 온체인 Crypto-Shredding

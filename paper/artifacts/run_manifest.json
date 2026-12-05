@@ -930,5 +930,47 @@
       "summary": "paper/artifacts/m2_worker_sensitivity_summary.csv",
       "summary_json": "paper/artifacts/m2_worker_sensitivity_summary.json"
     }
+  },
+  {
+    "run_id": "20261205T112419Z-M1-storage-e2e-n1000-warmup50",
+    "git_commit": "95ed217482091b434e882c8f7cc6b57dd644fd56",
+    "dirty": false,
+    "python": "3.13.3",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "cpu_count": 12
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "payload_plaintext_bytes": [
+        4096,
+        262144
+      ],
+      "suites": [
+        "rsa-3072-oaep",
+        "ml-kem-768-native",
+        "hybrid-x25519-ml-kem-768"
+      ],
+      "operations": [
+        "seal_atomic_write",
+        "rewrap_in_place",
+        "rotate_atomic_replace"
+      ],
+      "aad": "synthetic-policy-id",
+      "storage_scope": "local tempfile filesystem",
+      "fsync": true,
+      "fixture": "synthetic random plaintext; not retained"
+    },
+    "started_at": "2026-12-05T11:24:19.253897Z",
+    "finished_at": "2026-12-05T11:27:27.931518Z",
+    "artifacts": {
+      "benchmark": "paper/artifacts/m1_storage_e2e.csv",
+      "summary_json": "paper/artifacts/m1_storage_e2e.json"
+    }
   }
 ]

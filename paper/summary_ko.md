@@ -255,7 +255,33 @@ envelope을 임시 파일에 쓴 뒤 atomic replace했다. 각 연산은 워밍�
 가정 IO 속도를 대체하지 않고, 두 저장 경로가 서로 다른 write footprint를
 갖는지 확인하는 host-specific calibration으로 해석한다.
 
-### 6.2 소규모 exact scheduling oracle
+### 6.2 End-to-end envelope 저장소 benchmark
+
+byte-level calibration을 실제 `seal`, `rewrap`, `rotate`,
+`open_envelope` 경로를 호출하는 end-to-end benchmark로 보완했다.
+RSA-3072-OAEP, native ML-KEM-768, local X25519+ML-KEM hybrid와
+synthetic plaintext `4096`, `262144` bytes를 조합했고, 18개 조건마다
+워밍업 50회 후 1,000회, `fsync`, 사후 복호화 검증을 수행했다.
+
+아래는 native ML-KEM 행이다. 전체 suite 비교는
+`m1_storage_e2e.csv`에 있다.
+
+| 연산 | Payload bytes | p50 (µs) | p95 (µs) | 파일 쓰기 바이트 | 검증 |
+|---|---:|---:|---:|---:|---|
+| Seal + atomic write | 4096 | 4189.85 | 5405.9 | 5321 | true |
+| DEK-only rewrap in place | 4096 | 10034.349999999999 | 15001.835000000001 | 1148 | true |
+| Payload rotation + atomic replace | 4096 | 12851.15 | 17191.635 | 5321 | true |
+| Seal + atomic write | 262144 | 5282.5 | 6752.25 | 263369 | true |
+| DEK-only rewrap in place | 262144 | 12869.1 | 16984.895 | 1148 | true |
+| Payload rotation + atomic replace | 262144 | 14126.15 | 18894.804999999997 | 263369 | true |
+
+두 payload 크기에서 rewrap 파일 쓰기는 `1148` bytes로 유지됐지만,
+큰 payload의 rotation은 전체 `263369`-byte envelope을 썼다. 이는 실제
+암호화와 파일 경로를 통한 DEK-only 저장 주장의 검증이지만, 여전히 단일
+호스트 임시 파일시스템 benchmark이며 운영 object storage나 KMS benchmark는
+아니다.
+
+### 6.3 소규모 exact scheduling oracle
 
 정책 heuristic과 단순한 순서 artifact를 구분하기 위해 `N ∈ {5, 6, 7, 8}`,
 seed `42`–`46`에서 별도 exact enumeration을 수행했다. 각 arm의 eligible
@@ -282,7 +308,7 @@ C1은 네 가지 크기와 다섯 seed의 20회 실행 모두에서 열거 oracl
 A1과 A3의 nonzero gap은 이 정책들이 소규모 instance에서도 exact
 optimizer는 아님을 보여준다. 전체 M2 규모의 전역 최적해를 뜻하지 않는다.
 
-### 6.3 KMS QPS × IO 2요인 민감도
+### 6.4 KMS QPS × IO 2요인 민감도
 
 별도 IO 민감도는 KMS 용량을 고정했고, 기존 bottleneck 실험은 두 자원을
 동시에 바꾸지 않았다. 따라서 KMS `50`, `200`, `1000` QPS와 가정 IO
@@ -302,7 +328,7 @@ Q-day `2033`, 워커 `1`에서 실행했다. 아래는 30-seed 평균
 QPS와 IO 모두 assumed model parameter이며 vendor 측정값이 아니다. 전체
 arm별 평균과 구간은 `m2_qps_io_sensitivity_summary.csv`에 기록했다.
 
-### 6.4 Worker 병렬성 민감도
+### 6.5 Worker 병렬성 민감도
 
 기본 M2는 worker `1`개이므로, Q-day `2033`, KMS `200` QPS, 가정 IO
 `5` MB/s에서 worker `1`과 `4`를 같은 30개 seed로 비교했다. 표는 평균
@@ -451,6 +477,7 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_qps_io_sensitivity_summary.json`,
   `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
   `m2_worker_sensitivity_summary.json`,
+  `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`
