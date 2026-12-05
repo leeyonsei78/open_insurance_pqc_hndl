@@ -162,7 +162,7 @@ def _deploy(rpc: str) -> str:
             "--private-key",
             ANVIL_PRIVATE_KEY,
             "--create",
-            "0x" + bytecode,
+            bytecode,
         ],
     )
     output = f"{result.stdout}\n{result.stderr}"
