@@ -142,6 +142,7 @@ python -m simulator.effects --input paper/artifacts/m2_robustness_runs.csv --out
 python -m simulator.continuous_baseline --out paper/artifacts
 python -m simulator.effects --input paper/artifacts/m2_continuous_baseline_runs.csv --out paper/artifacts/m2_continuous_baseline_effects.csv --comparisons C1:A1
 python -m simulator.io_sensitivity --out paper/artifacts
+python -m simulator.qps_io_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
 python -m simulator.exact_oracle --out paper/artifacts
 python -m simulator.bootstrap_effects --out paper/artifacts
