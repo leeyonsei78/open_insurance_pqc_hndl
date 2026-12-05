@@ -156,13 +156,13 @@ def _deploy(rpc: str) -> str:
         [
             "cast",
             "send",
-            "--create",
-            "0x" + bytecode,
             "--json",
             "--rpc-url",
             rpc,
             "--private-key",
             ANVIL_PRIVATE_KEY,
+            "--create",
+            "0x" + bytecode,
         ],
     )
     output = f"{result.stdout}\n{result.stderr}"
