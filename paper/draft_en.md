@@ -280,6 +280,16 @@ over `10000` real keys. The artifact therefore reports measured
 cryptographic inputs, simulation outputs, and assumed scheduler parameters
 separately.
 
+For interpretation, C1 is also linked to a simple scheduling result. If every
+eligible record has the same processing time `p`, one worker is available, and
+the objective is the retention-weighted sum of completion times, an adjacent
+interchange argument orders records by descending `r_i`: for two adjacent
+records `i` and `j`, placing `i` first is no worse whenever `r_i >= r_j`.
+Thus C1 is an analytical comparator for that simplified objective. The full
+M2 model has shared KMS and IO resources, worker contention, and an A3
+rotation-dependent service footprint; C1 is therefore not claimed to be a
+global optimum for the full simulator.
+
 To test the expiry assumption, the repeat harness evaluates
 `rho ∈ {0.0, 0.25, 0.5, 1.0}`, where `rho` is the fraction of
 excluded-record exposure retained rather than set to zero. Thus `rho=0` is

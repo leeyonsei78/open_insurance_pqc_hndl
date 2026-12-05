@@ -66,25 +66,31 @@ open_insurance_pqc_hndl/
 ├── CLAUDE.md                    # Claude 계열 도구용 진입점 (→ AGENTS.md)
 ├── requirements.txt             # Python 의존성
 ├── crypto/                      # 봉투 암호화: KEM 백엔드, AES-256-GCM, 재래핑, 키 파기
-├── simulator/                   # 합성 원장, 보존정책, 이관 스케줄러(A0–A3/B1), 노출·병목 지표, 러너
+├── simulator/                   # 합성 원장, 정책·스케줄러(A0–A3/B1/C1), 민감도·효과 분석
 ├── contracts/
 │   ├── src/                     # EncryptedPolicyRegistry.sol (M3)
 │   └── test/                    # Foundry 테스트 (M3)
 ├── tests/                       # pytest: 결정론·경계값·교차검증 회귀
 └── paper/
-    └── artifacts/               # 논문 표·그림의 원천 (CSV/JSON/SVG) — 스크립트 산출물만 커밋
+    ├── draft_en.md              # 영문 원고
+    ├── summary_ko.md            # 국문 요약
+    ├── references_verified.md   # 검증 참고문헌 기록
+    ├── submission_readiness.md  # 저널 중립 투고 점검표
+    └── artifacts/               # 논문 표·그림의 원천 (CSV/JSON/SVG)
 ```
 
 | 경로 | 역할 | 채울 시점 |
 | --- | --- | --- |
 | `crypto/` | `kem.py`(S 백엔드), `envelope.py`(seal/rewrap/shred), `bench.py`(M1), `env_check.py`(M0) | M0–M1 |
-| `simulator/` | `ledger.py`(합성 원장), `policy.py`(보존 등급), `scheduler.py`(A0–A3/B1), `metrics.py`(노출·병목), `runner.py`·`repeat.py` | M2 |
+| `simulator/` | `ledger.py`(합성 원장), `policy.py`(A0–A3/B1/C1), `scheduler.py`, `repeat.py`·`effects.py`·`continuous_baseline.py`·`io_sensitivity.py` | M2 |
 | `contracts/` | `EncryptedPolicyRegistry.sol` + 가스 계측 스크립트 | M3 |
 | `tests/` | 시드 고정 회귀, 노출 수식 단위 테스트, 컨트랙트-시뮬레이터 교차검증 | M0부터 계속 |
 | `paper/artifacts/` | 표·그림 원천 데이터와 `run_manifest.json` | M0부터 누적 |
 
-> **주의:** 뼈대 단계에서는 `crypto/`, `simulator/`, `contracts/src/`, `contracts/test/`, `tests/`, `paper/artifacts/`에 `.gitkeep`만 있습니다.
-> 빈 디렉터리를 만들 때 `mkdir {a,b,c}` 형태의 중괄호 확장은 PowerShell에서 동작하지 않으므로 디렉터리는 **하나씩** 만듭니다.
+> 초기 뼈대 단계의 `.gitkeep` 안내는 역사적 기록이며, 현재 저장소에는 M0–M4
+> 코드·원고·산출물이 포함되어 있습니다. 빈 디렉터리를 만들 때
+> `mkdir {a,b,c}` 형태의 중괄호 확장은 PowerShell에서 동작하지 않으므로
+> 디렉터리는 **하나씩** 만듭니다.
 
 ## 4. 0원·합성 데이터 원칙
 
@@ -93,7 +99,7 @@ open_insurance_pqc_hndl/
 | 구성요소 | 대체 대상 | 실제 사용 |
 | --- | --- | --- |
 | 합성 보험 원장 10,000건 | 사내 계약·민원·청구 원장 | 시드 고정 생성기만 |
-| 보존기한 정책(5/10/30년+) | 사내 기록관리 규정 | 공개 정책 인용(출처 확인 전 `TO-VERIFY`) |
+| 보존기한 정책(5/10/30년+) | 사내 기록관리 규정 | 공개 정책과 모델링 가정으로 구분 |
 | KMS/HSM | 사내 키관리 시스템 | 로컬 토큰버킷·프로세스 내 키 |
 | 온체인 레지스트리 | 운영 블록체인 | 로컬 `anvil` (메인넷·테스트넷 금지) |
 | 암호 구현 | 상용 HSM 펌웨어 | FIPS 203/`AES-GCM` 참조 구현·검증된 라이브러리만 |
@@ -175,7 +181,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV |
 | **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1, 실제 rewrap calibration, 5-seed CI·rho 민감도, 노출·makespan·p95 산출물 |
 | **M3** | 온체인 레지스트리 | `EncryptedPolicyRegistry.sol` `forge test` 통과, register/rotate/shred gas CSV, 파기 후 복호화 불가 테스트 |
-| **M4** | 원고 | `paper/draft_en.md`, `paper/summary_ko.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
+| **M4** | 원고·투고 준비 | `paper/draft_en.md`, `paper/summary_ko.md`, `paper/submission_readiness.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
 
 ## 8. 현재 상태 (Status)
 

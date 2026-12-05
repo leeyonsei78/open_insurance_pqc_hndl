@@ -397,7 +397,8 @@ struct PolicyRecord {
 
 ### M4 — 원고
 
-- `paper/draft_en.md`, `paper/summary_ko.md`.
+- `paper/draft_en.md`, `paper/summary_ko.md`, `paper/references_verified.md`,
+  `paper/submission_readiness.md`.
 - **완료 기준**: 모든 수치가 `paper/artifacts/`에서 복사되었고 표 옆에 생성 스크립트·커밋이 적혀 있다.
   측정/가정/외삽이 구분되어 있고, H1–H5 판정과 기각 사유가 부록에 있다.
 
