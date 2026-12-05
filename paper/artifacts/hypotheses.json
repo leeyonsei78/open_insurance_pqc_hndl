@@ -1,0 +1,62 @@
+{
+  "generated_from": {
+    "m2_exposure": "paper/artifacts/m2_exposure.csv",
+    "m2_bottleneck": "paper/artifacts/m2_bottleneck.csv",
+    "m1_sizes": "paper/artifacts/size_table.csv",
+    "m1_latency": "paper/artifacts/microbench.csv",
+    "m3_gas": "paper/artifacts/gas_table.csv"
+  },
+  "decisions": [
+    {
+      "id": "H1",
+      "statement": "DEK-only rewrapping removes the storage rewrite bottleneck",
+      "accepted": true,
+      "observed": {
+        "rewrite_ratio_to_N_times_wrapped_dek": 1.0,
+        "makespan_ratio_to_2N_over_K": 1.03236499999973
+      },
+      "criterion": "rewrite ±10%; makespan <= 1.20 × 2N/K"
+    },
+    {
+      "id": "H2",
+      "statement": "A1 tier ordering reduces retention-weighted exposure",
+      "accepted": true,
+      "observed": {
+        "relative_E_w_reduction": 0.44615123110882327
+      },
+      "criterion": "A0-relative E_w reduction >= 25%"
+    },
+    {
+      "id": "H3",
+      "statement": "A2 expiry exclusion provides additional savings",
+      "accepted": true,
+      "observed": {
+        "relative_E_w_reduction_from_A1": 0.690868096731865,
+        "A2_exclusion_rate": 0.7634
+      },
+      "criterion": "A1-relative E_w reduction >= 20%; exclusion is reported"
+    },
+    {
+      "id": "H4",
+      "statement": "On-chain shredding is O(1) and cheaper than registration",
+      "accepted": true,
+      "observed": {
+        "register_gas_spread": 0.00016465422612513722,
+        "max_shred_gas": 31634,
+        "min_register_gas": 72870
+      },
+      "criterion": "register spread <= 5%; shred <= register"
+    },
+    {
+      "id": "H5",
+      "statement": "Hybrid storage and native CPU cost remain within the pre-registered bound",
+      "accepted": true,
+      "observed": {
+        "hybrid_to_rsa3072_wrapped_size_ratio": 3.0729166666666665,
+        "hybrid_to_rsa3072_rewrap_p50_ratio": 0.11638725533222154
+      },
+      "criterion": "storage <= 4×; native rewrap p50 <= 2×"
+    }
+  ],
+  "note": "These are artifact-derived hypothesis decisions, not new measurements. Native and pure-Python latency backends are not compared in the decisions."
+}
