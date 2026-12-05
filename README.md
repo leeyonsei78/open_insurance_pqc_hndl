@@ -82,7 +82,7 @@ open_insurance_pqc_hndl/
 | 경로 | 역할 | 채울 시점 |
 | --- | --- | --- |
 | `crypto/` | `kem.py`(S 백엔드), `envelope.py`(seal/rewrap/shred), `bench.py`(M1), `env_check.py`(M0) | M0–M1 |
-| `simulator/` | `ledger.py`(합성 원장), `policy.py`(A0–A3/B1/C1), `scheduler.py`, `repeat.py`·`effects.py`·`continuous_baseline.py`·`io_sensitivity.py`·`qps_io_sensitivity.py`·`worker_sensitivity.py`·`scale_sensitivity.py` | M2 |
+| `simulator/` | `ledger.py`(합성 원장·workload profiles), `policy.py`(A0–A3/B1/C1), `scheduler.py`, `repeat.py`·`effects.py`·`continuous_baseline.py`·`io_sensitivity.py`·`qps_io_sensitivity.py`·`worker_sensitivity.py`·`scale_sensitivity.py`·`workload_sensitivity.py` | M2 |
 | `contracts/` | `EncryptedPolicyRegistry.sol` + 가스 계측 스크립트 | M3 |
 | `tests/` | 시드 고정 회귀, 노출 수식 단위 테스트, 컨트랙트-시뮬레이터 교차검증 | M0부터 계속 |
 | `paper/artifacts/` | 표·그림 원천 데이터와 `run_manifest.json` | M0부터 누적 |
@@ -145,6 +145,7 @@ python -m simulator.io_sensitivity --out paper/artifacts
 python -m simulator.qps_io_sensitivity --out paper/artifacts
 python -m simulator.worker_sensitivity --out paper/artifacts
 python -m simulator.scale_sensitivity --out paper/artifacts
+python -m simulator.workload_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
 python -m crypto.storage_e2e --out paper/artifacts
 python -m simulator.exact_oracle --out paper/artifacts
@@ -188,7 +189,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | --- | --- | --- |
 | **M0** | 환경 점검 | Python 3.13 + `cryptography` ML-KEM-768(또는 `kyber-py` 폴백) 왕복, `forge`/`anvil` 버전, `pytest` 통과, `env_notes.md` 기록 |
 | **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV, 합성 envelope calibration 및 3-suite end-to-end storage benchmark |
-| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1/C1, 실제 rewrap·로컬 storage calibration, 5/30-seed CI·rho·IO·QPS×IO 민감도, worker·workload-scale 민감도, N≤8 exact oracle, 노출·makespan·p95 산출물 |
+| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1/C1, 실제 rewrap·로컬 storage calibration, 5/30-seed CI·rho·IO·QPS×IO 민감도, worker·workload-scale·독립 workload-model 민감도, N≤8 exact oracle, 노출·makespan·p95 산출물 |
 | **M3** | 온체인 레지스트리 | `EncryptedPolicyRegistry.sol` `forge test` 통과, register/rotate/shred gas CSV, 파기 후 복호화 불가 테스트 |
 | **M4** | 원고·투고 준비 | `paper/draft_en.md`, `paper/summary_ko.md`, `paper/submission_readiness.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
 

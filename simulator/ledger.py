@@ -24,6 +24,62 @@ MEDIAN_PAYLOAD_BYTES = 4096
 
 
 @dataclass(frozen=True)
+class WorkloadSpec:
+    """Assumed synthetic workload parameters for robustness scenarios."""
+
+    name: str
+    class_shares: tuple[tuple[str, float], ...]
+    payload_median_bytes: int
+    payload_sigma: float
+    expiry_mode: str
+    description: str
+
+
+WORKLOAD_SPECS = {
+    "default_reference": WorkloadSpec(
+        "default_reference",
+        (("P5", 0.4), ("P10", 0.4), ("P30", 0.2)),
+        MEDIAN_PAYLOAD_BYTES,
+        1.0,
+        "baseline",
+        "baseline Appendix C generator",
+    ),
+    "short_retention_heavy": WorkloadSpec(
+        "short_retention_heavy",
+        (("P5", 0.65), ("P10", 0.30), ("P30", 0.05)),
+        MEDIAN_PAYLOAD_BYTES,
+        1.0,
+        "baseline",
+        "P5/P10-heavy class mix",
+    ),
+    "long_retention_heavy": WorkloadSpec(
+        "long_retention_heavy",
+        (("P5", 0.15), ("P10", 0.25), ("P30", 0.60)),
+        MEDIAN_PAYLOAD_BYTES,
+        1.0,
+        "baseline",
+        "P30-heavy class mix",
+    ),
+    "payload_heavy": WorkloadSpec(
+        "payload_heavy",
+        (("P5", 0.4), ("P10", 0.4), ("P30", 0.2)),
+        32768,
+        0.8,
+        "baseline",
+        "larger and less dispersed payloads",
+    ),
+    "near_class_horizon": WorkloadSpec(
+        "near_class_horizon",
+        (("P5", 0.4), ("P10", 0.4), ("P30", 0.2)),
+        MEDIAN_PAYLOAD_BYTES,
+        1.0,
+        "near_class_horizon",
+        "records concentrated near each class retention horizon",
+    ),
+}
+
+
+@dataclass(frozen=True)
 class SyntheticRecord:
     """One synthetic record in the migration ledger."""
 
@@ -55,6 +111,81 @@ def _class_list(n: int) -> list[str]:
     counts = {name: int(n * share) for name, share in CLASS_SHARES.items()}
     counts["P30"] += n - sum(counts.values())
     return [name for name, count in counts.items() for _ in range(count)]
+
+
+def _class_list_for_shares(n: int, shares: tuple[tuple[str, float], ...]) -> list[str]:
+    raw_counts = {name: n * share for name, share in shares}
+    counts = {name: int(value) for name, value in raw_counts.items()}
+    remainder = n - sum(counts.values())
+    order = {name: index for index, (name, _) in enumerate(shares)}
+    for name, _ in sorted(
+        shares,
+        key=lambda item: (-(raw_counts[item[0]] - counts[item[0]]), order[item[0]]),
+    )[:remainder]:
+        counts[name] += 1
+    return [name for name, count in counts.items() for _ in range(count)]
+
+
+def workload_profiles() -> tuple[str, ...]:
+    """Return workload scenario names in stable reporting order."""
+
+    return tuple(WORKLOAD_SPECS)
+
+
+def generate_workload(
+    n: int = 10_000, seed: int = 42, profile: str = "default_reference"
+) -> list[SyntheticRecord]:
+    """Generate a deterministic ledger under an assumed workload profile.
+
+    ``default_reference`` delegates to :func:`generate_ledger` so the
+    Appendix C baseline remains byte-for-byte unchanged. Other profiles alter
+    only synthetic class shares, payload distribution, or expiry placement.
+    """
+
+    if profile not in WORKLOAD_SPECS:
+        raise ValueError(f"unknown workload profile: {profile}")
+    if profile == "default_reference":
+        return generate_ledger(n, seed)
+    if n <= 0:
+        raise ValueError("n must be positive")
+    spec = WORKLOAD_SPECS[profile]
+    rng = random.Random(seed)
+    classes = _class_list_for_shares(n, spec.class_shares)
+    rng.shuffle(classes)
+    records: list[SyntheticRecord] = []
+    for index, retention_class in enumerate(classes, start=1):
+        retention_years = CLASS_RETENTION[retention_class]
+        if retention_class == "P30":
+            retention_years = rng.uniform(30.0, 50.0)
+        if spec.expiry_mode == "near_class_horizon":
+            remaining_years = rng.uniform(
+                0.05, 1.5 if retention_class != "P30" else 2.0
+            )
+            elapsed_years = retention_years - remaining_years
+        else:
+            if retention_class == "P30":
+                elapsed_years = rng.uniform(0.05, 20.0)
+            else:
+                elapsed_years = rng.uniform(0.05, retention_years - 0.05)
+        start = T0 - timedelta(days=round(elapsed_years * 365.25))
+        expires = start + timedelta(days=round(retention_years * 365.25))
+        payload = math.exp(
+            rng.normalvariate(math.log(spec.payload_median_bytes), spec.payload_sigma)
+        )
+        records.append(
+            SyntheticRecord(
+                record_id=f"REC-{index:06d}",
+                retention_class=retention_class,
+                start_date=start.isoformat(),
+                expires_at=expires.isoformat(),
+                payload_bytes=max(
+                    MIN_PAYLOAD_BYTES,
+                    min(MAX_PAYLOAD_BYTES, round(payload)),
+                ),
+            )
+        )
+    rng.shuffle(records)
+    return records
 
 
 def generate_ledger(n: int = 10_000, seed: int = 42) -> list[SyntheticRecord]:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 
-from simulator.ledger import generate_ledger, ledger_sha256
+from simulator.ledger import generate_ledger, generate_workload, ledger_sha256
 from simulator.metrics import summarize
 from simulator.policy import select_continuous, select_records
 from simulator.repeat import _effective_ew
@@ -19,6 +19,28 @@ def test_synthetic_ledger_is_deterministic_and_class_balanced() -> None:
     assert ledger_sha256(first) == ledger_sha256(second)
     assert {item.retention_class for item in first} == {"P5", "P10", "P30"}
     assert all(item.payload_bytes >= 1024 for item in first)
+
+
+def test_workload_profiles_are_deterministic_and_independent() -> None:
+    baseline = generate_ledger(1000, 42)
+    assert generate_workload(1000, 42, "default_reference") == baseline
+    short = generate_workload(1000, 42, "short_retention_heavy")
+    long = generate_workload(1000, 42, "long_retention_heavy")
+    payload_heavy = generate_workload(1000, 42, "payload_heavy")
+    near_horizon = generate_workload(1000, 42, "near_class_horizon")
+    assert short == generate_workload(1000, 42, "short_retention_heavy")
+    assert sum(item.retention_class == "P5" for item in short) > sum(
+        item.retention_class == "P5" for item in baseline
+    )
+    assert sum(item.retention_class == "P30" for item in long) > sum(
+        item.retention_class == "P30" for item in baseline
+    )
+    assert sum(item.payload_bytes for item in payload_heavy) / len(payload_heavy) > sum(
+        item.payload_bytes for item in baseline
+    ) / len(baseline)
+    assert max(item.expires_at for item in near_horizon) != max(
+        item.expires_at for item in baseline
+    )
 
 
 def test_policy_exclusion_and_adaptive_rotation() -> None:
