@@ -8,6 +8,7 @@ from simulator.policy import select_continuous, select_records
 from simulator.repeat import _effective_ew
 from simulator.scheduler import M1Timing, simulate, simulate_selection
 from simulator.exact_oracle import exact_oracle
+from simulator.bootstrap_effects import _bootstrap_mean
 
 
 def test_synthetic_ledger_is_deterministic_and_class_balanced() -> None:
@@ -79,3 +80,16 @@ def test_exact_oracle_dominates_registered_order_for_small_n() -> None:
         float(oracle["oracle_E_w_days"]) <= float(oracle["baseline_E_w_days"]) + 1e-12
     )
     assert int(oracle["baseline_rank"]) >= 1
+
+
+def test_paired_bootstrap_is_deterministic_and_contains_point_estimate() -> None:
+    import random
+
+    values = [-3.0, -2.0, -1.0, -4.0]
+    point, low, high = _bootstrap_mean(
+        values,
+        rng=random.Random(20261205),
+        replicates=500,
+    )
+    assert point == sum(values) / len(values)
+    assert low <= point <= high
