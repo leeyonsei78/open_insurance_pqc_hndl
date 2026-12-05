@@ -1,0 +1,17 @@
+# open_insurance_pqc_hndl — Python 의존성
+# Windows 11 + Python 3.13 기준. 설치: pip install -r requirements.txt
+
+# --- 암호 · KEM ---
+# cryptography 48.0부터 OpenSSL 3.5 기반 wheel에 ML-KEM(FIPS 203)이 포함된다.
+# Windows wheel에서 MLKEM768PrivateKey가 UnsupportedAlgorithm이면 kyber-py 폴백을 쓴다(PLAN.md M0).
+cryptography>=48.0
+# 순수 파이썬 ML-KEM(FIPS 203). py3-none-any wheel, Python >=3.9 → Windows 3.13에서 항상 동작하는 1급 경로.
+kyber-py==1.2.0
+
+# --- 품질 ---
+pytest>=8.3
+ruff>=0.9
+black>=25.1
+
+# --- 선택 ---
+# pycryptodome  # kyber-py의 결정론 DRBG/KAT 경로에만 필요. 기본 실험에는 불필요.

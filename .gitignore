@@ -1,0 +1,96 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---------- Secrets / keys / local config ----------
+# 절대 커밋 금지: DEK·KEK·개인키·니모닉·시드·.env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.der
+*.p12
+*.jks
+secrets/
+.mcp.json
+
+# ---------- Foundry / Solidity ----------
+out/
+cache/
+broadcast/
+cache_hardhat/
+artifacts/
+!paper/artifacts/
+!paper/artifacts/**
+typechain-types/
+node_modules/
+coverage/
+lcov.info
+*.dbg.json
+anvil.log
+anvil.pid
+
+# ---------- 실험 산출물 ----------
+# 코드·설정·요약 표는 커밋하고, 생성물·원시 덤프는 제외한다.
+data/
+results/raw/
+results/tmp/
+simulator/runs/
+simulator/data/
+tests/_artifacts/
+*.sqlite
+*.sqlite3
+*.parquet
+*.jsonl
+!paper/artifacts/**/*.jsonl
+*.bin
+*.pcap
+
+# ---------- macOS ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ---------- Windows ----------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ---------- IDE / editors ----------
+.idea/
+.vscode/
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+
+# ---------- Misc ----------
+*.log
+!paper/**/*.log
+tmp/
+scratch/

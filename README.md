@@ -1,0 +1,199 @@
+# open_insurance_pqc_hndl
+
+**Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against Harvest-Now-Decrypt-Later (HNDL) Threats**
+장기 보험 기록의 HNDL(수확 후 복호화) 위협에 대응하는 보존기한 우선순위 재래핑과 온체인 키 파기 — 재현 가능한 0원 로컬 실험 저장소
+
+[![status](https://img.shields.io/badge/status-M0--scaffold-blue)](#-현재-상태)
+[![data](https://img.shields.io/badge/data-100%25%20synthetic-brightgreen)](#-0원합성-데이터-원칙)
+[![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원합성-데이터-원칙)
+
+> **한 줄 요지** — 지금 훔쳐 두고(harvest) 양자컴퓨터가 나온 뒤 복호화(decrypt later)하는 위협은
+> 보험 기록처럼 **30년 넘게 보존해야 하는 데이터**에서 가장 오래 노출된다. 이 저장소는
+> ① `AES-256-GCM` 봉투 암호화의 **DEK 재래핑**(payload 재암호화 없이 KEK만 교체)을
+> `RSA-2048/3072` → `ML-KEM-768` → `Hybrid X25519+ML-KEM-768`로 옮길 때의 지연·바이트를 재고,
+> ② 10,000건 합성 원장에서 **일괄(FIFO) vs 보존기한 차등 재래핑**의 HNDL 노출 시간·KMS/CPU 병목을 비교하며,
+> ③ 만료 시 DEK를 파기하고 온체인에 파기 상태를 남기는 **Crypto-Shredding**의 가스와 복호화 불가를 로컬에서 실측한다.
+> **사내 실데이터는 0%** — 합성 원장과 공개 보존기한 정책만 쓴다.
+
+---
+
+## 1. 연구 개요 (Overview)
+
+| 항목 | 내용 |
+| --- | --- |
+| 주제 | 장기 보험 기록의 HNDL 대응: 보존기한 정책 인지형 차등 재래핑과 온체인 Crypto-Shredding |
+| 문제 | 30년 보존 기록을 지금 RSA/ECDSA 계열 KEK로 감싸 두면, 오늘 수확된 암호문이 Q-day 이후 복호화된다. 전량을 한 번에 PQC로 옮기는 일괄 재래핑은 KMS·CPU·스토리지 용량에 막혀 **노출 시간이 길어지고**, 보존기한이 짧아 곧 파기될 기록까지 비용을 쓴다. |
+| 방법 | `cryptography`(native ML-KEM-768·AES-256-GCM·X25519) + `kyber-py`(순수 파이썬 폴백) 봉투 암호화 마이크로벤치, 10,000건 합성 보험 원장 이산사건 시뮬레이션, Foundry(`forge`/`anvil`) 온체인 레지스트리 가스 실측 |
+| 지표 | wrap/unwrap/rewrap 지연(µs, p50/p95), 암호문·키 바이트, 노출일·보존기한 가중 노출, makespan, KMS 큐 대기 p95, 재작성 바이트, `register`/`rotate`/`shredPolicy` gas |
+| 데이터 | 합성 보험 원장 10,000건(5년/10년/30년+ 혼합) + 공개 보존기한 정책. **실제 계약·고객·민원 데이터 사용 안 함** |
+| 비용 | 외부 API·클라우드·실자금 **0원** (로컬 EVM + 표준 규격 구현) |
+| 선행 | `leeyonsei78/open_x402_insurance_guard` → `leeyonsei78/open_x402_pqc_bottleneck`에 이어지는 세 번째 `open_` 논문 저장소. `capstone_project_beta`의 평문 온체인 저장 한계를 보완한다 |
+| 목표 | SCIE/Scopus급 제1저자 논문 1편 (박사 통합 프레임워크의 PQC 데이터 보존 트랙) |
+
+전체 연구 설계는 **[`PLAN.md`](PLAN.md)**, AI 코딩 에이전트(OpenCode 등) 작업 규칙은 **[`AGENTS.md`](AGENTS.md)** 를 봅니다.
+에이전트는 `AGENTS.md` → `PLAN.md` → 이 문서 순으로 읽습니다.
+
+### 1.1 이 저장소가 답하려는 질문
+
+1. **(R1) 재래핑 비용** — DEK만 재래핑할 때 `RSA-2048/3072` 대비 `ML-KEM-768`·Hybrid의 지연과 바이트는 몇 배이며, payload 재암호화(DEK 회전)와 비교해 스토리지 재작성은 얼마나 줄어드는가?
+2. **(R2) 노출 시간** — 5년/10년/30년+ 혼합 원장 10,000건에서 일괄 재래핑과 보존기한 차등 재래핑의 **보존기한 가중 노출**과 p95 완료 시간은 얼마나 다른가?
+3. **(R3) 병목** — 같은 총량에서 KMS QPS와 CPU/스토리지 중 무엇이 먼저 병목인가? KMS 용량을 올리면 노출이 선형으로 줄어드는가?
+4. **(R4) 온체인 파기** — `EncryptedPolicyRegistry`의 등록·이관·파기 가스는 레코드 수에 O(1)인가? 파기 후 복호화 불가를 어떤 증거로 남길 수 있고, 그 증거가 **증명하지 못하는 것**은 무엇인가?
+5. **(R5) 정책적 제외** — Q-day 이전에 보존기한이 끝나 파기될 기록을 이관 대상에서 빼는 것이 정당하며, 그 절감은 얼마인가? (Q-day 시나리오 민감도)
+
+> R1–R5는 모두 **측정 또는 명시적 가정**으로만 답합니다. 측정 전 수치는 문서에 쓰지 않고 `TODO(measure)`로 둡니다.
+
+## 2. 비교 축 (Comparison axes)
+
+| 축 | 수준(levels) | 무엇을 재는가 | 실험 위치 |
+| --- | --- | --- | --- |
+| **S** 래핑 체계 | `RSA-2048-OAEP` / `RSA-3072-OAEP` / `ML-KEM-768`(native) / `ML-KEM-768`(pure, `kyber-py`) / `Hybrid X25519+ML-KEM-768` | keygen·encaps·decaps·rewrap 지연(µs), 암호문·키 바이트 | M1 `crypto/` |
+| **R** 보존 등급 | `P5`(민원 5년) / `P10`(일반 계약 10년) / `P30`(장기·종신·건강 30년+) 혼합 | 등급별 잔여 보존기한, 이관 우선순위 | M2 `simulator/` |
+| **O** 이관 순서 | `A0` FIFO 일괄 / `A1` 등급 차등 / `A2` 등급 차등 + 만료 제외 | 노출일·가중 노출·makespan·p95 | M2 `simulator/` |
+| **K** 용량 제약 | KMS QPS `50/200/1000` × worker `1/4` | 큐 대기 p95, KMS 포화도, makespan | M2 `simulator/` |
+| **B** 백엔드 | `native`(`cryptography`) / `python`(`kyber-py`) | 지연(백엔드별로만 보고), 바이트(교차 비교 가능) | M1 `crypto/` |
+
+**기준선(baseline)** 은 언제나 `S=RSA-3072-OAEP`, `O=A0`, `K=중간(200 QPS, worker 1)`, `B=native` 입니다.
+개선 수치는 이 기준선 대비 배수와 감소율로 보고합니다.
+
+## 3. 디렉터리 구조 (Layout)
+
+```
+open_insurance_pqc_hndl/
+├── README.md                    # 이 문서: 개요 · 비교 축 · 실행법
+├── PLAN.md                      # 연구 설계서 (RQ, 노출 모형, 아키텍처, 실험 프로토콜, 마일스톤)
+├── AGENTS.md                    # AI 코딩 에이전트(OpenCode) 작업 규칙 — 최우선 규칙
+├── CLAUDE.md                    # Claude 계열 도구용 진입점 (→ AGENTS.md)
+├── requirements.txt             # Python 의존성
+├── crypto/                      # 봉투 암호화: KEM 백엔드, AES-256-GCM, 재래핑, 키 파기
+├── simulator/                   # 합성 원장, 보존정책, 이관 스케줄러(A0–A2), 노출·병목 지표, 러너
+├── contracts/
+│   ├── src/                     # EncryptedPolicyRegistry.sol (M3)
+│   └── test/                    # Foundry 테스트 (M3)
+├── tests/                       # pytest: 결정론·경계값·교차검증 회귀
+└── paper/
+    └── artifacts/               # 논문 표·그림의 원천 (CSV/JSON/SVG) — 스크립트 산출물만 커밋
+```
+
+| 경로 | 역할 | 채울 시점 |
+| --- | --- | --- |
+| `crypto/` | `kem.py`(S 백엔드), `envelope.py`(seal/rewrap/shred), `bench.py`(M1), `env_check.py`(M0) | M0–M1 |
+| `simulator/` | `ledger.py`(합성 원장), `policy.py`(보존 등급), `scheduler.py`(A0–A2), `metrics.py`(노출·병목), `runner.py` | M2 |
+| `contracts/` | `EncryptedPolicyRegistry.sol` + 가스 계측 스크립트 | M3 |
+| `tests/` | 시드 고정 회귀, 노출 수식 단위 테스트, 컨트랙트-시뮬레이터 교차검증 | M0부터 계속 |
+| `paper/artifacts/` | 표·그림 원천 데이터와 `run_manifest.json` | M0부터 누적 |
+
+> **주의:** 뼈대 단계에서는 `crypto/`, `simulator/`, `contracts/src/`, `contracts/test/`, `tests/`, `paper/artifacts/`에 `.gitkeep`만 있습니다.
+> 빈 디렉터리를 만들 때 `mkdir {a,b,c}` 형태의 중괄호 확장은 PowerShell에서 동작하지 않으므로 디렉터리는 **하나씩** 만듭니다.
+
+## 4. 0원·합성 데이터 원칙
+
+실제 보험사 시스템·실계약·고객 개인정보·실자금을 **일절 사용하지 않습니다.**
+
+| 구성요소 | 대체 대상 | 실제 사용 |
+| --- | --- | --- |
+| 합성 보험 원장 10,000건 | 사내 계약·민원·청구 원장 | 시드 고정 생성기만 |
+| 보존기한 정책(5/10/30년+) | 사내 기록관리 규정 | 공개 정책 인용(출처 확인 전 `TO-VERIFY`) |
+| KMS/HSM | 사내 키관리 시스템 | 로컬 토큰버킷·프로세스 내 키 |
+| 온체인 레지스트리 | 운영 블록체인 | 로컬 `anvil` (메인넷·테스트넷 금지) |
+| 암호 구현 | 상용 HSM 펌웨어 | FIPS 203/`AES-GCM` 참조 구현·검증된 라이브러리만 |
+
+## 5. Windows 11 빠른 시작 (Quickstart)
+
+집 PC(Windows 11, PowerShell)에서:
+
+```powershell
+# 1) 저장소
+cd C:\work
+git clone https://github.com/leeyonsei78/open_insurance_pqc_hndl.git
+cd open_insurance_pqc_hndl
+
+# 2) 파이썬 환경 (집 PC는 Python 3.13)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -U pip
+pip install -r requirements.txt
+
+# 3) 확인
+python -m pytest -q
+
+# 4) Foundry 확인 (M3)
+forge --version
+cd contracts; forge build; forge test -vv; cd ..
+
+# 5) 에이전트 세션
+opencode
+```
+
+OpenCode 세션 안에서:
+
+1. `/models` — 사용할 모델 선택
+2. `/init` — 저장소를 스캔해 `AGENTS.md`를 갱신·확장 (기존 규칙 삭제 금지)
+3. 첫 지시 예시:
+
+```text
+AGENTS.md와 PLAN.md를 먼저 읽어라.
+M0 범위만 진행한다: crypto/env_check.py 를 만들어
+① Python 3.13에서 cryptography 의 MLKEM768PrivateKey 사용 가능 여부,
+② 불가 시 kyber-py 폴백 동작,
+③ AES-256-GCM·X25519 왕복,
+④ forge/anvil 버전을 점검하고 paper/artifacts/env_notes.md 와 m0_smoke.json 을 남겨라.
+측정하지 않은 값은 쓰지 말고 '미실행'으로 남겨라.
+```
+
+## 6. 실험군 요약 (Arms)
+
+| Arm | 래핑 | 이관 순서 | 확인하려는 것 |
+| --- | --- | --- | --- |
+| **A0** | RSA-3072 → ML-KEM-768 (또는 Hybrid) | FIFO 일괄 | 기준선: 노출 시간과 makespan |
+| **A1** | 동일 | P30 → P10 → P5 차등 | 순서만 바꿨을 때의 노출 감소 (R2) |
+| **A2** | 동일 | 차등 + Q-day 이전 만료 기록 제외 | 정책적 제외의 추가 절감 (R5) |
+| **A3** | 동일 | A2 + DEK 회전(payload 재암호화) | 스토리지 병목 대조군 (선택) |
+
+각 Arm은 동일 원장·동일 시드·동일 QPS에서 실행하고 `--ordering`, `--scheme` 플래그로만 전환합니다.
+
+## 7. 마일스톤 (M0–M4)
+
+| M | 내용 | 완료 기준 요약 |
+| --- | --- | --- |
+| **M0** | 환경 점검 | Python 3.13 + `cryptography` ML-KEM-768(또는 `kyber-py` 폴백) 왕복, `forge`/`anvil` 버전, `pytest` 통과, `env_notes.md` 기록 |
+| **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV |
+| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A2, 노출·makespan·p95 CSV와 그림 |
+| **M3** | 온체인 레지스트리 | `EncryptedPolicyRegistry.sol` `forge test` 통과, register/rotate/shred gas CSV, 파기 후 복호화 불가 테스트 |
+| **M4** | 원고 | `paper/draft_en.md`, `paper/summary_ko.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
+
+## 8. 현재 상태 (Status)
+
+- [x] **M0-a** 저장소 뼈대 — `README`, `PLAN`, `AGENTS`, `CLAUDE`, `.gitignore`, `requirements.txt`, 6개 디렉터리
+- [ ] **M0** 환경 점검 — ML-KEM 백엔드 판정, Foundry 버전, `env_notes.md`
+- [ ] **M1** 봉투 암호화 마이크로벤치 — `crypto/envelope.py`, `crypto/bench.py`
+- [ ] **M2** 합성 원장 재래핑 시뮬레이션 — `simulator/`
+- [ ] **M3** 온체인 Crypto-Shredding — `contracts/src/EncryptedPolicyRegistry.sol`
+- [ ] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
+
+뼈대 단계이므로 **측정값은 아직 하나도 없습니다.** 이후 모든 수치는 `paper/artifacts/` 산출물에서만 인용합니다.
+
+## 9. English summary
+
+This repository hosts a reproducible, zero-cost testbed for protecting long-retention insurance records
+against harvest-now-decrypt-later (HNDL) adversaries. Records are sealed with per-record
+AES-256-GCM data-encryption keys (DEKs) whose keys are wrapped under an asymmetric key-encryption key
+(KEK); migrating from RSA-2048/3072 wrapping to ML-KEM-768 (FIPS 203) or a hybrid X25519+ML-KEM-768
+construction requires re-wrapping DEKs, not re-encrypting payloads. We measure (i) wrap/unwrap/re-wrap
+latency and byte footprints for five wrapping suites on Windows 11 with a native `cryptography` backend
+and a pure-Python `kyber-py` fallback, (ii) on a 10,000-record synthetic ledger with 5-, 10-, and
+30-year-plus retention classes, how naive FIFO re-wrapping compares with policy-aware tiered
+re-wrapping under KMS throughput caps of 50/200/1,000 operations per second in terms of
+retention-weighted exposure days, makespan, and p95 completion, and (iii) gas costs and
+decryption-impossibility checks for an on-chain `EncryptedPolicyRegistry` that stores only ciphertext
+hashes, expiry timestamps, and state, and that records key destruction (`shredPolicy`) on a local Anvil
+chain. No production data, keys, funds, or third-party systems are used; every number in the paper comes
+from a committed script run recorded in `paper/artifacts/run_manifest.json`.
+
+## 10. 시리즈·라이선스·주의
+
+- 시리즈: `open_x402_insurance_guard`(보험 업무 상태 기반 x402) → `open_x402_pqc_bottleneck`(PQC 서명·가스 병목) → **본 저장소**(PQC 데이터 보존·파기)
+- 라이선스: 미정 (투고 전까지 비공개 운영, 공개 전 확정)
+- 실제 보험사 시스템·실계정·고객 개인정보·실자금을 사용하지 않습니다. 모든 원장은 합성(synthetic)입니다.
+- PQC는 NIST 표준(FIPS 203) 참조 구현만 사용하며 자체 암호 설계를 하지 않습니다.
+- Crypto-Shredding은 **키 파기**이지 암호문 삭제가 아니며, 온체인 기록은 파기 사실의 변조 방지 감사 기록이지 수학적 삭제 증명이 아닙니다. 이 한계는 논문이 먼저 밝힙니다(`PLAN.md` §4.5).
