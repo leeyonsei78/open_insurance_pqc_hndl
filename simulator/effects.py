@@ -73,6 +73,7 @@ def _read_rows(path: Path) -> list[dict[str, str]]:
 def analyze_effects(
     input_path: Path = DEFAULT_INPUT,
     output_path: Path = DEFAULT_OUTPUT,
+    comparisons: tuple[tuple[str, str], ...] = COMPARISONS,
 ) -> dict[str, Any]:
     """Write paired arm effects from a seed-level robustness CSV."""
 
@@ -85,7 +86,7 @@ def analyze_effects(
     by_key = {(int(row["seed"]), row["arm"]): row for row in rows}
     seed_set = sorted({int(row["seed"]) for row in rows})
     output_rows: list[dict[str, Any]] = []
-    for comparison, reference in COMPARISONS:
+    for comparison, reference in comparisons:
         for metric in METRICS:
             differences: list[float] = []
             relative_reductions: list[float] = []
@@ -154,7 +155,7 @@ def analyze_effects(
         "params": {
             "source": str(input_path.relative_to(REPO_ROOT)),
             "seeds": seed_set,
-            "comparisons": [list(item) for item in COMPARISONS],
+            "comparisons": [list(item) for item in comparisons],
             "metrics": list(METRICS),
             "ci_z": Z95,
         },
@@ -200,10 +201,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Analyze paired M2 seed effects")
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--comparisons",
+        default=",".join(f"{a}:{b}" for a, b in COMPARISONS),
+        help="comma-separated comparison:reference pairs",
+    )
     args = parser.parse_args()
+    try:
+        comparisons = tuple(
+            tuple(item.split(":", maxsplit=1))
+            for item in args.comparisons.split(",")
+            if item
+        )
+        if any(len(pair) != 2 or not pair[0] or not pair[1] for pair in comparisons):
+            raise ValueError
+    except ValueError:
+        parser.error("comparisons must use the form ARM:REFERENCE,...")
     print(
         json.dumps(
-            analyze_effects(args.input, args.out),
+            analyze_effects(args.input, args.out, comparisons=comparisons),
             ensure_ascii=False,
             indent=2,
         )
