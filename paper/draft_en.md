@@ -128,23 +128,39 @@ shredding.
 The P5/P10/P30 classes are modeling abstractions rather than a claim that
 one universal insurance schedule applies. Korean public sources provide
 different retention structures, including a five-year upper bound for certain
-personal-credit information and a ten-year or coverage-period structure for
-financial-consumer records [14], [15], while the Commercial Act provides
-ten-year and five-year categories for commercial records [16]. Accordingly,
-P30 represents a long coverage-period scenario; it is not presented as a
-statutory thirty-year requirement. The model also does not resolve the
-interaction among sector-specific rules.
+personal-credit information [23], a ten-year or coverage-period structure for
+financial-consumer records [22], and ten-year/five-year categories for
+commercial records [24]. Article 21 of the Personal Information Protection
+Act [21] supplies a separate destruction principle, including an exception
+when another statute requires retention. Accordingly, P30 represents a long
+coverage-period scenario; it is not presented as a statutory thirty-year
+requirement. The model does not resolve the interaction among sector-specific
+rules, and it does not treat any of these sources as a universal insurance
+schedule.
 
 ### 2.3 Related standards and research position
 
-NIST's transition guidance treats migration from quantum-vulnerable
+NIST's final transition report treats migration from quantum-vulnerable
 public-key systems as an organizational and engineering transition rather
-than a one-time algorithm substitution [4]. FIPS 203 standardizes ML-KEM and
-defines ML-KEM-768 as one of its parameter sets [1]. The payload layer follows
-the authenticated-encryption model in NIST SP 800-38D [2], and the hybrid
-component uses X25519 as specified by RFC 7748 [3]. These sources establish
-the cryptographic building blocks; they do not prescribe a retention-aware
-DEK migration scheduler or an on-chain audit boundary.
+than a one-time algorithm substitution [2]. FIPS 203 standardizes ML-KEM and
+defines ML-KEM-768 as one of its parameter sets [1], while SP 800-227 gives
+general KEM recommendations [3]. The payload layer follows the
+authenticated-encryption model in NIST SP 800-38D [4]. X-Wing [5] is a
+2026 individual Internet-Draft for a general-purpose hybrid KEM, not an RFC;
+the local `X25519+ML-KEM-768+HKDF-SHA256` construction in this study is not
+claimed to be X-Wing. AWS documents hybrid PQC TLS deployment [6] separately
+from envelope encryption and DEK-only re-encryption [7]. These sources
+establish the cryptographic and migration context; they do not prescribe a
+retention-aware DEK migration scheduler or an on-chain audit boundary.
+
+The HNDL framing is consistent with a long-term security-lifetime inequality
+[8], cross-sector evidence that financial confidentiality horizons range from
+years to decades [9], and a preprint analysis of rekeying economics for
+transport protocols [10]. A systematic review of quantum-security policy
+research [13], BIS's payment-system demonstration [14], and Korean financial
+sector materials [25], [26] provide context rather than measurements of this
+repository. None of these sources supplies the synthetic insurance ledger or
+the retention-weighted exposure metric used here.
 
 The contribution claimed here is consequently systems-oriented and
 empirical: a synthetic long-retention ledger, explicit exposure-window
@@ -161,24 +177,33 @@ metrics.
 
 | Source | Primary scope | Evidence type | Boundary relative to this study |
 |---|---|---|---|
-| NIST IR 8547 [4] | Organization-wide PQC transition | Standardization and migration guidance | Does not define record-level retention ordering or exposure-window metrics |
-| AWS envelope-encryption guidance [5] | DEK/KEK envelope encryption and DEK-only re-encryption | Operational guidance | Does not evaluate insurance retention classes, HNDL exposure areas, or on-chain evidence |
-| Mosca [6] | Long-term quantum-risk timing | Conceptual risk inequality | This study operationalizes the remaining-security horizon per synthetic record |
-| Lingala et al. [7] | ML-KEM in object-storage clients | Performance benchmark | Does not study archival DEK rewrapping order or crypto-shredding |
-| Razzaq [8] | Enterprise database PQC envelope migration | Analytical model | This study adds local cryptographic measurement, repeated scheduler runs, and gas verification |
-| Boneh and Lipton [9] | Revocable backups through key control | Foundational system design | Does not provide the present retention-aware scheduler or on-chain audit boundary |
-| Pavliv's SCDE [10] | Smart-contract data expiry and key shredding | Blockchain/GDPR design | This study adds insurance retention classes, ML-KEM wrapping, measured gas, and explicit evidence limitations |
-| Ghaly et al. [11] | Cryptographic deletion audit | Cryptographic audit framework | This study intentionally uses a lower-cost commitment/state-transition evidence boundary rather than a deletion proof |
-| EDPB Guidelines [12] | Blockchain and personal-data governance | Regulatory guidance | Provides governance constraints, not a migration-performance experiment |
-| BIS Project Leap [13] | Financial-sector PQC transition | Operational payment-system demonstration | Addresses payment-system transition, not long-retention storage records |
+| NIST IR 8547 final [2] | Organization-wide PQC transition | Standardization and migration guidance | Does not define record-level retention ordering or exposure-window metrics |
+| NIST SP 800-227 [3] and SP 800-38D [4] | KEM and authenticated-encryption foundations | Standards guidance | Establish cryptographic building blocks, not the scheduler or policy model |
+| X-Wing [5] and AWS hybrid TLS [6] | Hybrid PQC key exchange | Internet-Draft and vendor guidance | The local storage hybrid is not claimed to be a standardized X-Wing or TLS group |
+| AWS envelope-encryption guidance [7] | DEK/KEK envelope encryption and DEK-only re-encryption | Operational guidance | Does not evaluate insurance retention classes, HNDL exposure areas, or on-chain evidence |
+| Mosca [8], Baradziej [9], and Blanco-Romero et al. [10] | Long-term quantum risk and HNDL context | Conceptual, review, and preprint analyses | This study operationalizes the remaining-security horizon per synthetic record |
+| Naranjo Cordero et al. [13] | Quantum-security policy research | Systematic review | Does not measure retention-aware migration or crypto-shredding |
+| Lingala et al. [11] | ML-KEM in object-storage clients | **Performance benchmark (arXiv preprint)** | `arXiv:2610.21457` measures object-storage throughput and overhead, not HNDL migration ordering |
+| Razzaq [12] | Enterprise database PQC envelope migration | **Analytical performance model** | This study adds local cryptographic measurement, repeated scheduler runs, and gas verification; Razzaq's model is not treated as a measurement |
+| BIS Project Leap [14], FSEC [25], and KIRI [26] | Financial-sector PQC transition | Demonstration, press release, and institutional report | Address sector transition context, not long-retention storage records or this ledger's performance |
+| Boneh and Lipton [15] | Revocable backups through key control | Foundational system design | Does not provide the present retention-aware scheduler or on-chain audit boundary |
+| Pavliv's SCDE [16] | Smart-contract data expiry and key shredding | Blockchain/GDPR design | This study adds insurance retention classes, ML-KEM wrapping, measured gas, and explicit evidence limitations |
+| TeleZK-L2 [17] | Telehealth zk-SNARK Layer-2 verification with key shredding | Application framework | A crypto-shredding case, not a general archival migration or batch-ordering strategy |
+| Ghaly et al. [18] | Cryptographic deletion audit | Cryptographic audit framework | This study intentionally uses a lower-cost commitment/state-transition evidence boundary rather than a deletion proof |
+| EDPB Guidelines 02/2025 v2.0 [19] and GDPR Art. 17 [20] | Blockchain governance and erasure rights | EU regulatory guidance | Provide comparative governance constraints, not a Korean legal conclusion or migration experiment |
+| Personal Information Protection Act Art. 21 [21] | Destruction and separation of retained personal data | Korean statutory text | Provides domestic context; this study does not conclude that crypto-shredding alone satisfies every legal duty |
+| Financial Consumer Protection Act Enforcement Decree Art. 26 [22], Credit Information Act Art. 20-2 [23], and Commercial Act Art. 33 [24] | Korean retention structures | Korean statutory text | Motivate policy scenarios but do not establish a universal P5/P10/P30 schedule |
+| Dominguez Anguiano and Parte [27], Chen et al. [28] | Insurance and health-insurance blockchain literature | Systematic/review studies | Provide application context, not the cryptographic or scheduler measurements here |
 
 The SCDE work is the closest conceptual predecessor, but it is not a
 substitute for the present evaluation: the research questions here concern
 which records to migrate first, how the exposure window changes under an
-expiry assumption, and what a local registry can and cannot evidence. The
-TeleZK-L2 source listed in the repository's verification file is not used as
-a scheduling baseline because its primary contribution is a telehealth
-zk-SNARK Layer-2 framework rather than an archival migration policy.
+expiry assumption, and what a local registry can and cannot evidence.
+TeleZK-L2 is likewise not used as a scheduling baseline because its primary
+contribution is a telehealth zk-SNARK Layer-2 framework with a key-shredding
+section rather than an archival migration policy. The insurance literature
+reviews [27], [28] motivate the application context but do not validate this
+repository's synthetic workload or legal assumptions.
 
 ### 2.4 Crypto-shredding boundary
 
@@ -190,12 +215,19 @@ is disabled. It clears the on-chain wrapped-DEK commitment and moves the
 record to `SHEDDED`, while retaining the ciphertext commitment for audit
 verification.
 
-This is an audit boundary, not a deletion theorem. An on-chain `Shredded`
-event proves that the controlled registry state changed. It cannot prove
-that a backup, HSM export, memory dump, snapshot, or another external DEK
-copy does not exist. The M3 `decrypt_fail_after_controlled_dek_discard`
-result is therefore reported as a controlled off-chain check, not as a
-mathematical proof of universal irrecoverability.
+This is an audit boundary, not a deletion theorem. EDPB Guidelines 02/2025
+v2.0 [19] warn that on-chain identifiers and metadata can themselves be
+personal data and recommend off-chain handling where retention or erasure
+cannot be assured. GDPR Article 17 [20] is a comparative EU erasure norm;
+the domestic statutory context is Personal Information Protection Act
+Article 21 [21], including its non-recoverability language and statutory
+retention exception. These sources do not turn the local experiment into a
+legal-compliance finding. An on-chain `Shredded` event proves that the
+controlled registry state changed. It cannot prove that a backup, HSM export,
+memory dump, snapshot, or another external DEK copy does not exist. The M3
+`decrypt_fail_after_controlled_dek_discard` result is therefore reported as
+a controlled off-chain check, not as a mathematical proof of universal
+irrecoverability.
 
 ## 3. Experimental Method
 
@@ -969,71 +1001,129 @@ committed artifacts:
 Key-Encapsulation Mechanism Standard*, FIPS 203, 2024,
 https://doi.org/10.6028/NIST.FIPS.203.
 
-[2] M. Dworkin, *Recommendation for Block Cipher Modes of Operation:
+[2] D. Moody, R. Perlner, A. Regenscheid, A. Robinson, and D. Cooper,
+*Transition to Post-Quantum Cryptography Standards*, NIST IR 8547 (Final),
+2026, https://doi.org/10.6028/NIST.IR.8547,
+https://csrc.nist.gov/pubs/ir/8547/final.
+
+[3] G. Alagic, E. Barker, L. Chen, D. Moody, A. Robinson, H. Silberg, and
+N. Waller, *Recommendations for Key-Encapsulation Mechanisms*, NIST SP
+800-227, 2025, https://doi.org/10.6028/NIST.SP.800-227.
+
+[4] M. Dworkin, *Recommendation for Block Cipher Modes of Operation:
 Galois/Counter Mode (GCM) and GMAC*, NIST SP 800-38D, 2007,
 https://doi.org/10.6028/NIST.SP.800-38D.
 
-[3] A. Langley, M. Hamburg, and S. Turner, *Elliptic Curves for Security*,
-RFC 7748, RFC Editor, 2016, https://www.rfc-editor.org/rfc/rfc7748.
+[5] D. Connolly, P. Schwabe, and B. E. Westerbaan, *X-Wing: general-purpose
+hybrid post-quantum KEM*, Internet-Draft draft-connolly-cfrg-xwing-kem-11,
+2026, https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/.
 
-[4] D. Moody, R. Perlner, A. Regenscheid, A. Robinson, and D. Cooper,
-*Transition to Post-Quantum Cryptography Standards*, NIST IR 8547, 2026,
-https://doi.org/10.6028/NIST.IR.8547.
+[6] Amazon Web Services, *Using hybrid post-quantum TLS with AWS KMS*, AWS
+KMS Developer Guide, accessed 2026-12-05,
+https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html.
 
-[5] Amazon Web Services, *AWS KMS cryptography essentials* and *Post-quantum
+[7] Amazon Web Services, *AWS KMS cryptography essentials* and *Post-quantum
 keys in AWS KMS*, AWS KMS Developer Guide, accessed 2026-12-05,
-https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html.
+https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html;
+https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html.
 
-[6] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We Be
+[8] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We Be
 Ready?”, *IEEE Security & Privacy*, 16(5), 38–41, 2018,
 https://doi.org/10.1109/MSP.2018.3761723.
 
-[7] R. R. Lingala, K. Gangadhara Rao, P. Srujan, S. Manocha, and V. Venkat,
+[9] S. Baradziej, “Harvest Now, Decrypt Later as a Cross-sector Threat: A
+Scoping Review of Data-confidentiality Lifetimes Against Post-quantum
+Migration Readiness”, *International Journal of Computational Intelligence
+Systems*, 2026, https://doi.org/10.1007/s44196-026-01526-2.
+
+[10] J. Blanco-Romero, F. Almenares Mendoza, C. García Rubio, C. Campo, and
+D. Díaz Sánchez, “On the Practical Feasibility of Harvest-Now, Decrypt-Later
+Attacks”, arXiv:2603.01091, 2026,
+https://arxiv.org/abs/2603.01091.
+
+[11] R. R. Lingala, K. Gangadhara Rao, P. Srujan, S. Manocha, and V. Venkat,
 “Benchmarking Post-Quantum Key Encapsulation in S3-Compatible Object Storage
 under Client Concurrency”, arXiv:2610.21457, 2026,
 https://arxiv.org/abs/2610.21457.
 
-[8] H. H. Razzaq, “Post-Quantum Lattice-Based Cryptographic Schemes for
+[12] H. H. Razzaq, “Post-Quantum Lattice-Based Cryptographic Schemes for
 Long-Term Data-at-Rest Protection in Enterprise Database Systems”, *STAP
 Journal of Security Risk Management*, 2026,
 https://doi.org/10.63180/jsrm.thestap.2026.1.9.
 
-[9] D. Boneh and R. J. Lipton, “A Revocable Backup System”, in *Proceedings
+[13] J. Naranjo Cordero, S. M. Martinez Monterrubio, and G. Torralba Elipe,
+“Security policies in quantum computing: a systematic review”, *Discover
+Computing*, 2026, https://doi.org/10.1007/s10791-026-10596-x.
+
+[14] BIS Innovation Hub Eurosystem Centre, Banca d'Italia, Banque de France,
+Deutsche Bundesbank, Nexi-Colt, and Swift, *Project Leap phase 2:
+quantum-proofing payment systems*, Bank for International Settlements, 2025,
+https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems.
+
+[15] D. Boneh and R. J. Lipton, “A Revocable Backup System”, in *Proceedings
 of the 6th USENIX Security Symposium*, 1996,
 https://www.usenix.org/conference/6th-usenix-security-symposium/revocable-backup-system.
 
-[10] A. S. Pavliv, “Blockchain-Based Anonymization Methods with Smart Contract
+[16] A. S. Pavliv, “Blockchain-Based Anonymization Methods with Smart Contract
 for Data Expiry: Toward GDPR-Compliant Lifecycle Management”, *Academic
 Journals and Conferences*, 10(2), 173–177, 2025,
 https://doi.org/10.23939/acps2025.02.173.
 
-[11] P. Ghaly, H. Gjermundrød, and I. Dionysiou, “Privacy-Preserving ‘Right
+[17] P. Jayaraman and R. Delhibabu, “TeleZK-L2: a scalable zk-SNARK
+framework for privacy-preserving telehealth data verification on Layer-2
+blockchain”, *Frontiers in Blockchain*, 2026,
+https://doi.org/10.3389/fbloc.2026.1762781.
+
+[18] P. Ghaly, H. Gjermundrød, and I. Dionysiou, “Privacy-Preserving ‘Right
 to Be Forgotten’ in Configurable Blockchain Tokenization: A Cryptographic
 Audit Framework”, *2025 IEEE International Conference on Blockchain and
 Distributed Systems*, 2025,
 https://doi.org/10.1109/BRAINS67003.2025.11302955.
 
-[12] European Data Protection Board, *Guidelines 02/2025 on processing of
+[19] European Data Protection Board, *Guidelines 02/2025 on processing of
 personal data through blockchain technologies*, Version 2.0, 2026,
 https://www.edpb.europa.eu/documents/guideline/guidelines-022025-on-processing-of-personal-data-through-blockchain_en.
 
-[13] BIS Innovation Hub et al., *Project Leap phase 2: quantum-proofing
-payment systems*, Bank for International Settlements, 2025,
-https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems.
+[20] European Parliament and Council, *Regulation (EU) 2016/679 (General Data
+Protection Regulation)*, Article 17, 2016,
+https://eur-lex.europa.eu/eli/reg/2016/679/oj.
 
-[14] Financial Consumer Protection Act Enforcement Decree, Article 26,
+[21] Republic of Korea, *Personal Information Protection Act*, Article 21,
+current public-law text accessed 2026-12-05,
+https://www.law.go.kr/법령/개인정보보호법.
+
+[22] Financial Consumer Protection Act Enforcement Decree, Article 26,
 Republic of Korea, current public-law text accessed 2026-12-05,
 https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lspttninfSeq=166901.
 
-[15] Credit Information Use and Protection Act, Article 20-2, Republic of
+[23] Credit Information Use and Protection Act, Article 20-2, Republic of
 Korea, current public-law text accessed 2026-12-05,
 https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1020414797.
 
-[16] Commercial Act, Article 33, Republic of Korea, current public-law text
+[24] Republic of Korea, *Commercial Act*, Article 33, current public-law text
 accessed 2026-12-05,
 https://www.law.go.kr/lsLinkProc.do?joNo=003300&lsClsCd=L&lsNm=%EC%83%81%EB%B2%95&mode=11.
 
+[25] 금융보안원, “금융권 양자컴퓨팅 활용 및 보안 관련 연구보고서 2종
+배포”, press release, 2025-07-30,
+https://www.fsec.or.kr/bbs/detail?bbsNo=11751&menuNo=69.
+
+[26] 임준수, *금융권의 양자내성암호 전환 과제*, KIRI Global Issues,
+Korea Insurance Research Institute, 2026-11-09,
+https://kiri.or.kr/report/downloadFile.do?docId=899089.
+
+[27] T. Dominguez Anguiano and L. Parte, “The state of art, opportunities and
+challenges of blockchain in the insurance industry: a systematic literature
+review”, *Management Review Quarterly*, 2023,
+https://doi.org/10.1007/s11301-023-00328-6.
+
+[28] Y. Chen, C. Zhao, and Y. Gao, “Blockchain applications in health
+insurance: a review of applications, challenges, and prospects”, *Frontiers
+in Blockchain*, 2025, https://doi.org/10.3389/fbloc.2025.1699290.
+
 The standards references define the cryptographic components and migration
 context; they do not validate this repository's measured performance or
-policy assumptions. No external legal clause, Q-day prediction, or
-production gas claim is introduced here.
+policy assumptions. [11] and [12] are respectively an arXiv performance
+preprint and an analytical model; [5] is an individual Internet-Draft, not an
+RFC. No external legal clause, Q-day prediction, or production gas claim is
+introduced here.

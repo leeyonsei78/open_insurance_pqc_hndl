@@ -494,30 +494,45 @@ metric 결과는 `m2_bootstrap_effects.csv`에 있다.
 
 ## 7. 검증된 표준과 연구 위치
 
-NIST IR 8547은 양자 취약 공개키 체계에서 PQC 체계로의 이행을 알고리즘
-교체 하나가 아닌 조직·시스템 이행 문제로 다룬다. 본 연구는 그 이행
-문제를 장기 보존 원장의 DEK 재래핑 순서와 노출 창으로 구체화한다.
-ML-KEM은 FIPS 203, AES-GCM은 NIST SP 800-38D, X25519는 RFC 7748의
-규격·권고를 따르는 구현을 사용했다. 이 표준들은 본 저장소의 성능값이나
-보존정책의 법적 유효성을 보증하지 않는다. Hybrid 결합은 표준 프로토콜로
-주장하지 않는다.
+NIST IR 8547 **최종본** [2]은 양자 취약 공개키 체계에서 PQC 체계로의
+이행을 알고리즘 교체 하나가 아닌 조직·시스템 이행 문제로 다룬다. ML-KEM은
+FIPS 203 [1], KEM 용어·권고는 SP 800-227 [3], AES-GCM은 SP 800-38D
+[4]를 근거로 삼는다. X-Wing [5]은 RFC가 아닌 개별 Internet-Draft이며,
+본 연구의 `X25519+ML-KEM-768+HKDF-SHA256` 로컬 Hybrid 결합과 동일하지
+않다. AWS의 하이브리드 TLS 운영 문서 [6]와 봉투암호화·DEK-only 재암호화
+문서 [7]도 전송·운영 맥락의 근거이지 본 저장소의 성능값은 아니다.
 
-P5/P10/P30은 단일 법정 보존표가 아니라 모델링 등급이다. 공개 법령에는
-개인신용정보와 금융소비자 자료에 서로 다른 보유기간 구조가 있고, 상법에도
-자료 유형별 보존기간이 있으므로, P30의 30년은 특정 법정 숫자가 아니라
-장기 보장기간 시나리오로 해석한다. 법령 간 적용 관계는 본 연구가 판단하지
-않는다.
+HNDL의 장기 기밀성 맥락은 Mosca [8], 금융 기록의 수년~수십 년 지평을
+다룬 스코핑 리뷰 [9], 전송 프로토콜 재키잉을 분석한 arXiv 프리프린트
+[10], 양자 보안 정책 SLR [13], BIS Project Leap [14], 금융보안원
+[25], KIRI [26]에서 확인했다. 이 자료들은 본 합성 원장의 성능이나
+보존기한 가중 노출일을 측정한 선행이 아니다.
 
-가장 가까운 선행은 Pavliv의 SCDE(만료 스마트컨트랙트·키 파기)지만,
-본 연구는 보험 보존등급, ML-KEM DEK 재래핑 순서, 등급별 gas, 그리고
-파기 증거의 한계를 함께 평가한다. Lingala 등의 객체 스토리지 ML-KEM
-benchmark와 Razzaq의 엔터프라이즈 PQC 모델은 각각 저장·처리 성능과
-장기 데이터 보호를 다루지만, 보존기한 인지형 이관 스케줄러는 다루지
-않는다. Boneh–Lipton의 revocable backup은 키 통제에 의한 파기의
-기초 개념을 제공한다. EDPB blockchain guideline과 BIS Project Leap은
-각각 개인정보·금융권 전환의 외부 제약을 제공하며, 본 실험의 성능을
-검증하는 자료는 아니다. 세부 서지는 `paper/references_verified.md`와
-영문 원고의 References에 기록했다.
+PQC 저장 성능의 성격도 분리했다. `arXiv:2610.21457` Lingala et al.
+[11]은 객체 스토리지 처리량·오버헤드를 측정한 프리프린트이며 HNDL
+이관정책 연구가 아니다. Razzaq [12]는 엔터프라이즈 DEK/KEK 재래핑의
+**해석적 성능 모델**이지 본 연구와 같은 실측이 아니다. 따라서 두 문헌의
+수치를 M1/M2 결과와 직접 합치지 않는다. Naranjo Cordero et al. [13]와
+보험·건강보험 블록체인 리뷰 [27], [28]도 각각 정책·응용 맥락으로만
+사용한다.
+
+가장 가까운 선행은 Pavliv의 SCDE [16]이지만, 본 연구는 보험 보존등급,
+ML-KEM DEK 재래핑 순서, 등급별 gas, 그리고 파기 증거의 한계를 함께
+평가한다. TeleZK-L2 [17]는 데이터 이관·배치 전략 논문이 아니라 원격의료
+zk-SNARK L2 검증 프레임워크와 부속 Key Shredding 사례다. Boneh–Lipton
+[15]는 키 통제에 의한 파기의 기초 개념을, Ghaly et al. [18]은 삭제
+감사 프레임워크를 제공한다.
+
+EDPB Guidelines 02/2025 v2.0 [19]은 온체인 식별자·메타데이터도 개인정보가
+될 수 있고 오프체인 처리를 고려해야 한다는 비교 규범이다. GDPR 제17조
+[20]은 EU 비교 근거이며, 국내 1차 파기 근거는 개인정보 보호법 제21조
+[21]이다. 보존기간 모델은 금소법 시행령 제26조 [22], 신용정보법
+제20조의2 [23], 상법 제33조 [24]를 병기한다. 이 법령들은 서로 다른
+구조를 가지므로 P5/P10/P30은 단일 법정표가 아니다. 특히 P30의 30년은
+법정 숫자가 아니라 장기 보장기간을 둔 모델링 가정이며, 본 연구는 법령 간
+적용 관계나 crypto-shredding의 법적 충족 여부를 판단하지 않는다.
+세부 서지는 `paper/references_verified.md`와 영문 원고의 References에
+기록했다.
 
 ## 8. 사전등록 가설 판정
 
@@ -602,17 +617,94 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
 - 가설 판정: `hypotheses.json`
 - 실행 provenance: `run_manifest.json`
 
-## 참고 표준
+## 검증된 참고문헌 28편
 
-- NIST, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*,
-  FIPS 203 (2024), https://doi.org/10.6028/NIST.FIPS.203
-- M. Dworkin, *Recommendation for Block Cipher Modes of Operation:
-  Galois/Counter Mode (GCM) and GMAC*, NIST SP 800-38D (2007),
-  https://doi.org/10.6028/NIST.SP.800-38D
-- A. Langley, M. Hamburg, and S. Turner, *Elliptic Curves for Security*,
-  RFC 7748 (2016), https://www.rfc-editor.org/rfc/rfc7748
-- D. Moody et al., *Transition to Post-Quantum Cryptography Standards*,
-  NIST IR 8547 (2026), https://doi.org/10.6028/NIST.IR.8547
+번호와 자료 유형은 `paper/references_verified.md`와 영문 원고에
+동일하게 맞췄다.
+
+1. NIST, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*,
+   FIPS 203 (2024), https://doi.org/10.6028/NIST.FIPS.203
+2. D. Moody et al., *Transition to Post-Quantum Cryptography Standards*,
+   NIST IR 8547 **Final** (2026), https://doi.org/10.6028/NIST.IR.8547
+3. G. Alagic et al., *Recommendations for Key-Encapsulation Mechanisms*,
+   NIST SP 800-227 (2025), https://doi.org/10.6028/NIST.SP.800-227
+4. M. Dworkin, *Recommendation for Block Cipher Modes of Operation:
+   Galois/Counter Mode (GCM) and GMAC*, NIST SP 800-38D (2007),
+   https://doi.org/10.6028/NIST.SP.800-38D
+5. D. Connolly, P. Schwabe, and B. E. Westerbaan, *X-Wing:
+   general-purpose hybrid post-quantum KEM*, Internet-Draft -11 (2026),
+   https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/
+6. Amazon Web Services, *Using hybrid post-quantum TLS with AWS KMS*,
+   https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html
+7. Amazon Web Services, *AWS KMS cryptography essentials*; *Post-quantum
+   keys in AWS KMS*,
+   https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html;
+   https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html
+8. M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We Be
+   Ready?”, *IEEE Security & Privacy* 16(5), 38–41 (2018),
+   https://doi.org/10.1109/MSP.2018.3761723
+9. S. Baradziej, “Harvest Now, Decrypt Later as a Cross-sector Threat: A
+   Scoping Review of Data-confidentiality Lifetimes Against Post-quantum
+   Migration Readiness”, *International Journal of Computational Intelligence
+   Systems* (2026), https://doi.org/10.1007/s44196-026-01526-2
+10. J. Blanco-Romero et al., “On the Practical Feasibility of Harvest-Now,
+    Decrypt-Later Attacks”, arXiv:2603.01091 (2026),
+    https://arxiv.org/abs/2603.01091
+11. R. R. Lingala et al., “Benchmarking Post-Quantum Key Encapsulation in
+    S3-Compatible Object Storage under Client Concurrency”, arXiv:2610.21457
+    (2026), https://arxiv.org/abs/2610.21457
+12. H. H. Razzaq, “Post-Quantum Lattice-Based Cryptographic Schemes for
+    Long-Term Data-at-Rest Protection in Enterprise Database Systems”,
+    *STAP Journal of Security Risk Management* (2026),
+    https://doi.org/10.63180/jsrm.thestap.2026.1.9
+13. J. Naranjo Cordero et al., “Security policies in quantum computing:
+    a systematic review”, *Discover Computing* (2026),
+    https://doi.org/10.1007/s10791-026-10596-x
+14. BIS Innovation Hub et al., *Project Leap phase 2: quantum-proofing
+    payment systems* (2025),
+    https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems
+15. D. Boneh and R. J. Lipton, “A Revocable Backup System”, USENIX
+    Security Symposium (1996),
+    https://www.usenix.org/conference/6th-usenix-security-symposium/revocable-backup-system
+16. A. S. Pavliv, “Blockchain-Based Anonymization Methods with Smart
+    Contract for Data Expiry: Toward GDPR-Compliant Lifecycle Management”,
+    *Academic Journals and Conferences* 10(2), 173–177 (2025),
+    https://doi.org/10.23939/acps2025.02.173
+17. P. Jayaraman and R. Delhibabu, “TeleZK-L2: a scalable zk-SNARK
+    framework for privacy-preserving telehealth data verification on Layer-2
+    blockchain”, *Frontiers in Blockchain* (2026),
+    https://doi.org/10.3389/fbloc.2026.1762781
+18. P. Ghaly et al., “Privacy-Preserving ‘Right to Be Forgotten’ in
+    Configurable Blockchain Tokenization: A Cryptographic Audit Framework”,
+    IEEE BRAINS (2025),
+    https://doi.org/10.1109/BRAINS67003.2025.11302955
+19. European Data Protection Board, *Guidelines 02/2025 on processing of
+    personal data through blockchain technologies*, Version 2.0 (2026),
+    https://www.edpb.europa.eu/documents/guideline/guidelines-022025-on-processing-of-personal-data-through-blockchain_en
+20. European Parliament and Council, *GDPR*, Article 17 (2016),
+    https://eur-lex.europa.eu/eli/reg/2016/679/oj
+21. Republic of Korea, *Personal Information Protection Act*, Article 21,
+    https://www.law.go.kr/법령/개인정보보호법
+22. Republic of Korea, *Financial Consumer Protection Act Enforcement
+    Decree*, Article 26, https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lspttninfSeq=166901
+23. Republic of Korea, *Credit Information Use and Protection Act*, Article
+    20-2, https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1020414797
+24. Republic of Korea, *Commercial Act*, Article 33,
+    https://www.law.go.kr/lsLinkProc.do?joNo=003300&lsClsCd=L&lsNm=%EC%83%81%EB%B2%95&mode=11
+25. 금융보안원, “금융권 양자컴퓨팅 활용 및 보안 관련 연구보고서 2종
+    배포”, 보도자료 (2025-07-30),
+    https://www.fsec.or.kr/bbs/detail?bbsNo=11751&menuNo=69
+26. 임준수, *금융권의 양자내성암호 전환 과제*, KIRI 리포트 글로벌 이슈
+    (2026-11-09),
+    https://kiri.or.kr/report/downloadFile.do?docId=899089
+27. T. Dominguez Anguiano and L. Parte, “The state of art, opportunities
+    and challenges of blockchain in the insurance industry: a systematic
+    literature review”, *Management Review Quarterly* (2023),
+    https://doi.org/10.1007/s11301-023-00328-6
+28. Y. Chen, C. Zhao, and Y. Gao, “Blockchain applications in health
+    insurance: a review of applications, challenges, and prospects”,
+    *Frontiers in Blockchain* (2025),
+    https://doi.org/10.3389/fbloc.2025.1699290
 
 외부 법조문은 모델의 맥락으로만 검토했으며, P30을 법정 30년으로
 주장하지 않았다. Q-day와 운영 gas는 측정·확정값으로 쓰지 않았고,
