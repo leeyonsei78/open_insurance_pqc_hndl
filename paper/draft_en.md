@@ -693,6 +693,39 @@ bottleneck rather than providing an unqualified linear speedup. Worker count
 is an assumed simulator parameter; the full intervals are in
 `m2_worker_sensitivity_summary.csv`.
 
+### 4.14 Workload-scale sensitivity and A3 implementation check
+
+To test whether the policy conclusions were tied to the primary `N=10000`
+workload, we repeated the M2 simulation at `N=1000`, `10000`, and `100000`
+with seeds `42`--`46`, Q-day `2033`, KMS `200` QPS, one worker, and the
+assumed IO rate of `5` MB/s. The table reports mean `E_w` in exposure-days.
+
+| N | A0 FIFO | A1 tiered | A2 expiry exclusion | A3 adaptive + rotation | C1 continuous |
+|---:|---:|---:|---:|---:|---:|
+| 1000 | 5.9717972780503066e-05 | 3.3059423524706906e-05 | 1.0334309940430806e-05 | 9.243502878009594e-06 | 2.4611670753536242e-05 |
+| 10000 | 0.0005995880047237432 | 0.0003312187126188771 | 0.00010291275535068542 | 9.153272493178611e-05 | 0.00024521613867720305 |
+| 100000 | 0.005991047360103935 | 0.0033177803293057222 | 0.0010307698380220534 | 0.000913351478002144 | 0.002458241238145674 |
+
+The policy ranking is unchanged at all three scales: A3 < A2 < C1 < A1 <
+A0. From `N=1000` to `10000`, mean `E_w` increased by `9.902385074119854`
+to `10.040327506219347` times across the five arms; from `N=10000` to
+`100000`, the corresponding range was `9.978414590877858` to
+`10.024793846793449` times. The A3 reduction relative to A2 was
+`10.555199802491508%`, `11.057939688934308%`, and `11.39132672383103%` at
+the three scales, respectively. These results support scale robustness of
+the exposure ordering under this workload model, not a production capacity
+forecast.
+
+The scale runner used an O(`N log N`) implementation of the registered A3
+priority rule for the larger workloads. A regression comparison against the
+original adaptive selector matched all record IDs for `N=1000` and seeds
+`42`--`46`; the equivalence evidence is in
+`m2_scale_a3_equivalence.csv`. At `N=100000`, mean selection wall time ranged
+from `41.30876` ms for A0 to `487.6791` ms for A3 on this host. These wall
+times are implementation-cost indicators for one Windows host, not service
+throughput or a KMS benchmark. The full runs and five-seed intervals are in
+`m2_scale_sensitivity_runs.csv` and `m2_scale_sensitivity_summary.csv`.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -760,8 +793,8 @@ deterministic scheduler simulation driven by an independent native rewrap
 calibration and assumed IO rates; it is not an end-to-end KMS or storage
 deployment. Third, the 30-seed robustness and IO sensitivity runs provide
 model robustness, not a population-level statistical guarantee. Fourth, the
-local storage calibration is a single-host temporary-filesystem measurement.
-Fifth, the M1 native and
+local storage calibration and scale wall times are single-host
+temporary-filesystem/implementation measurements. Fifth, the M1 native and
 pure-Python latency paths must not be interpreted as an algorithm-only
 comparison. Sixth, local Anvil gas is sensitive to compiler, optimizer, and
 execution configuration and is not a mainnet gas forecast. Finally, the
@@ -782,6 +815,9 @@ controlled shredding transitions at approximately stable gas across the
 tested record levels, while preserving a commitment for audit verification.
 The continuous C1 check indicates that A1 should be interpreted as a
 transparent policy heuristic, not an optimal scheduler.
+The workload-scale experiment preserved the exposure ranking from `N=1000`
+through `N=100000`, while the A3 equivalence check separated the scalable
+implementation path from the original adaptive reference routine.
 
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, production KMS performance,
@@ -816,6 +852,8 @@ committed artifacts:
   `m2_qps_io_sensitivity_summary.json`,
   `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
   `m2_worker_sensitivity_summary.json`,
+  `m2_scale_sensitivity_runs.csv`, `m2_scale_sensitivity_summary.csv`,
+  `m2_scale_sensitivity_summary.json`, `m2_scale_a3_equivalence.csv`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;

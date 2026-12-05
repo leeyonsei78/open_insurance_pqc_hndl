@@ -1,0 +1,52 @@
+{
+  "run_id": "20261205T113514Z-M2-scale-sensitivity-n1000-100000-seeds5",
+  "git_commit": "8853dab2aabf21980ab79225da896307bb2e14ea",
+  "dirty": false,
+  "measurement_type": "m2_workload_scale_sensitivity",
+  "started_at": "2026-12-05T11:35:14.610316Z",
+  "finished_at": "2026-12-05T11:35:49.822775Z",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count": 12
+  },
+  "params": {
+    "n_values": [
+      1000,
+      10000,
+      100000
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "arms": [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "C1"
+    ],
+    "scale_parameter_status": "assumed model workload size",
+    "a3_ordering_check": "fast O(n log n) order checked against registered implementation for n=1000 and all five seeds",
+    "wall_clock_status": "host-specific implementation-cost indicator"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv"
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/m2_scale_sensitivity_runs.csv",
+    "summary": "paper/artifacts/m2_scale_sensitivity_summary.csv",
+    "a3_equivalence": "paper/artifacts/m2_scale_a3_equivalence.csv"
+  }
+}

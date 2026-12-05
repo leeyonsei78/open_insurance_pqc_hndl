@@ -349,6 +349,35 @@ worker 증가는 무조건적인 선형 가속이 아니라 KMS 병목을 더 �
 만든다. Worker 수도 simulator의 assumed parameter이며, 전체 구간은
 `m2_worker_sensitivity_summary.csv`에 기록했다.
 
+### 6.6 Workload 규모 민감도와 A3 구현 동치성 점검
+
+기본 `N=10000`에 결과가 고정되지 않았는지 확인하기 위해
+Q-day `2033`, KMS `200` QPS, worker `1`, 가정 IO `5` MB/s, seed `42`--`46`에서
+`N=1000`, `10000`, `100000`을 반복했다. 표는 평균 `E_w`다.
+
+| N | A0 FIFO | A1 차등 | A2 만료 제외 | A3 적응형+회전 | C1 연속형 |
+|---:|---:|---:|---:|---:|---:|
+| 1000 | 5.9717972780503066e-05 | 3.3059423524706906e-05 | 1.0334309940430806e-05 | 9.243502878009594e-06 | 2.4611670753536242e-05 |
+| 10000 | 0.0005995880047237432 | 0.0003312187126188771 | 0.00010291275535068542 | 9.153272493178611e-05 | 0.00024521613867720305 |
+| 100000 | 0.005991047360103935 | 0.0033177803293057222 | 0.0010307698380220534 | 0.000913351478002144 | 0.002458241238145674 |
+
+세 규모에서 노출 순서는 A3 < A2 < C1 < A1 < A0로 유지됐다. `N=1000`에서
+`10000`으로 갈 때 평균 `E_w` 증가 배수는 arm별 `9.902385074119854`–
+`10.040327506219347`, `10000`에서 `100000`으로 갈 때는
+`9.978414590877858`–`10.024793846793449`였다. A2 대비 A3 감소율은 각각
+`10.555199802491508%`, `11.057939688934308%`, `11.39132672383103%`였다.
+따라서 이 workload model에서는 규모를 바꿔도 노출 순서가 유지되지만,
+운영 capacity를 예측하는 실험은 아니다.
+
+Scale runner는 큰 원장에서 등록된 A3 priority rule의 O(`N log N`) 구현을
+사용했다. 원래 adaptive selector와의 record ID 순서는 `N=1000`, seed
+`42`--`46`에서 모두 일치했고, 근거는 `m2_scale_a3_equivalence.csv`에
+있다. `N=100000`에서 selection wall time은 이 호스트에서 A0
+`41.30876` ms부터 A3 `487.6791` ms까지였다. 이는 단일 Windows 호스트의
+구현 비용 지표이지 서비스 처리량이나 KMS benchmark가 아니다. 전체 실행과
+5-seed 구간은 `m2_scale_sensitivity_runs.csv`,
+`m2_scale_sensitivity_summary.csv`에 기록했다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -477,6 +506,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_qps_io_sensitivity_summary.json`,
   `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
   `m2_worker_sensitivity_summary.json`,
+  `m2_scale_sensitivity_runs.csv`, `m2_scale_sensitivity_summary.csv`,
+  `m2_scale_sensitivity_summary.json`, `m2_scale_a3_equivalence.csv`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
