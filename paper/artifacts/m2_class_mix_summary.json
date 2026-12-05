@@ -1,0 +1,191 @@
+{
+  "run_id": "20261205T234209Z-M2-m2_class_mix-n10000-mixes5-seeds30",
+  "git_commit": "493ec711988a87365f9ed3c491c309c59591378b",
+  "dirty": false,
+  "measurement_type": "m2_class_mix_sensitivity",
+  "started_at": "2026-12-05T23:42:09.705786Z",
+  "finished_at": "2026-12-05T23:43:09.041652Z",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count": 12
+  },
+  "params": {
+    "n": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "mixes": [
+      "p5_65_p10_30_p30_05",
+      "p5_50_p10_30_p30_20",
+      "p5_40_p10_40_p30_20",
+      "p5_20_p10_30_p30_50",
+      "p5_15_p10_25_p30_60"
+    ],
+    "arms": [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "C1"
+    ],
+    "payload_median_bytes": 4096,
+    "payload_sigma": 1.0,
+    "expiry_mode": "baseline",
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "workload_parameter_status": "assumed synthetic scenario",
+    "statistical_interpretation": "deterministic synthetic-seed robustness within each class mix, not population inference"
+  },
+  "workload_specs": {
+    "p5_65_p10_30_p30_05": {
+      "name": "p5_65_p10_30_p30_05",
+      "class_shares": [
+        [
+          "P5",
+          0.65
+        ],
+        [
+          "P10",
+          0.3
+        ],
+        [
+          "P30",
+          0.05
+        ]
+      ],
+      "payload_median_bytes": 4096,
+      "payload_sigma": 1.0,
+      "expiry_mode": "baseline",
+      "description": "P5-heavy synthetic class mix"
+    },
+    "p5_50_p10_30_p30_20": {
+      "name": "p5_50_p10_30_p30_20",
+      "class_shares": [
+        [
+          "P5",
+          0.5
+        ],
+        [
+          "P10",
+          0.3
+        ],
+        [
+          "P30",
+          0.2
+        ]
+      ],
+      "payload_median_bytes": 4096,
+      "payload_sigma": 1.0,
+      "expiry_mode": "baseline",
+      "description": "moderately short-retention-heavy synthetic class mix"
+    },
+    "p5_40_p10_40_p30_20": {
+      "name": "p5_40_p10_40_p30_20",
+      "class_shares": [
+        [
+          "P5",
+          0.4
+        ],
+        [
+          "P10",
+          0.4
+        ],
+        [
+          "P30",
+          0.2
+        ]
+      ],
+      "payload_median_bytes": 4096,
+      "payload_sigma": 1.0,
+      "expiry_mode": "baseline",
+      "description": "default-reference synthetic class mix"
+    },
+    "p5_20_p10_30_p30_50": {
+      "name": "p5_20_p10_30_p30_50",
+      "class_shares": [
+        [
+          "P5",
+          0.2
+        ],
+        [
+          "P10",
+          0.3
+        ],
+        [
+          "P30",
+          0.5
+        ]
+      ],
+      "payload_median_bytes": 4096,
+      "payload_sigma": 1.0,
+      "expiry_mode": "baseline",
+      "description": "long-retention-heavy synthetic class mix"
+    },
+    "p5_15_p10_25_p30_60": {
+      "name": "p5_15_p10_25_p30_60",
+      "class_shares": [
+        [
+          "P5",
+          0.15
+        ],
+        [
+          "P10",
+          0.25
+        ],
+        [
+          "P30",
+          0.6
+        ]
+      ],
+      "payload_median_bytes": 4096,
+      "payload_sigma": 1.0,
+      "expiry_mode": "baseline",
+      "description": "P30-heavy synthetic class mix"
+    }
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
+    "wrap_p50_us": 39.0,
+    "unwrap_p50_us": 55.05,
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv",
+    "wrapped_dek_bytes": 1148
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/m2_class_mix_runs.csv",
+    "summary": "paper/artifacts/m2_class_mix_summary.csv"
+  }
+}
