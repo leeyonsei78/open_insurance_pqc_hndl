@@ -225,6 +225,10 @@ The relevant run entries in `run_manifest.json` have `dirty: false`:
 - M2 calibration: `20261205T090335Z-M2-calibration`;
 - M3: `20261205T083449Z-M3-anvil`.
 
+The independent Ubuntu M2 runtime replication is kept under
+`paper/artifacts/m2_linux/` with its own `run_manifest.json`; the primary
+replication run used commit `ec4d2a1` and recorded `dirty: false`.
+
 The M1 benchmark used `N=1000` observations and `50` warm-up iterations per
 operation. The calibrated M2 sweep used `N=10000` and seed `42`, with KMS
 levels `50`, `200`, and `1000` QPS, worker levels `1` and `4`, and Q-day
@@ -781,6 +785,36 @@ storage cost, whereas A2 is safer when payload IO dominates. The complete
 `m2_workload_sensitivity_runs.csv`, `m2_workload_sensitivity_summary.csv`, and
 `m2_workload_sensitivity_summary.json`.
 
+### 4.16 Independent Ubuntu M2 runtime replication
+
+The complete M2 pipeline was rerun in the Ubuntu 24.04.5 LTS VM at commit
+`ec4d2a1`, including the calibrated sweep, five- and 30-seed repeats,
+continuous-retention baseline, IO and KMS-QPS × IO sensitivity, worker
+parallelism, workload scale, independent workload profiles, and the exact
+small-N oracle. The run manifest contains 12 `dirty: false` entries under
+`m2_linux/run_manifest.json`; all synthetic inputs used the same committed M1
+timing artifact and no key material or real insurance data.
+
+For the representative scenario (`q_day=2033`, `KMS=200` QPS, one worker),
+the Linux runtime produced the same primary exposure values and ordering as
+the Windows artifact:
+
+| Arm | Linux `E_w` |
+|---|---:|
+| A0 FIFO | 0.0006004297386171089 |
+| A1 tiered | 0.00033254727153875783 |
+| A2 expiry exclusion | 0.00010280097097741967 |
+| A3 adaptive rotation | 9.023420284773591e-05 |
+| B1 EDF | 0.000953722683217371 |
+
+Across 26 paired deterministic CSV outputs, 24 were byte-identical. The two
+scale CSVs differed only in `selection_wall_ms` and `simulation_wall_ms`,
+which are host-specific implementation-time measurements; the exposure,
+resource, robustness, workload, and exact-oracle values were not pooled across
+hosts. The replication therefore strengthens runtime reproducibility, but it
+is not an independent physical-hardware replication because the VM ran on the
+same Windows machine.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -879,6 +913,9 @@ through `N=100000`, while the A3 equivalence check separated the scalable
 implementation path from the original adaptive reference routine.
 The independent workload profiles further show that A3 is conditional: it
 loses to A2 when payload rotation becomes the dominant modeled cost.
+The independent Ubuntu M2 runtime reproduced the primary exposure ordering
+and deterministic policy outputs, while confirming that scale wall time is
+host-specific rather than a portable capacity claim.
 
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, production KMS performance,
@@ -919,6 +956,8 @@ committed artifacts:
   `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `m1_storage_e2e_linux.csv`, `m1_storage_e2e_linux.json`,
+  `m2_linux/m2_linux_replication_summary.json`,
+  `m2_linux/run_manifest.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

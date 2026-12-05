@@ -374,7 +374,9 @@ def run_m2(
             "qday_sensitivity": str(sensitivity_path.relative_to(REPO_ROOT)).replace(
                 "\\", "/"
             ),
-            "figure": "paper/artifacts/fig_exposure.svg",
+            "figure": str((out / "fig_exposure.svg").relative_to(REPO_ROOT)).replace(
+                "\\", "/"
+            ),
         },
     }
     (out / "m2_summary.json").write_text(

@@ -262,9 +262,9 @@ def run_repeats(
             "timing_source": timing.source,
         },
         "artifacts": {
-            "runs": f"paper/artifacts/{runs_path.name}",
-            "summary": f"paper/artifacts/{summary_path.name}",
-            "rho": f"paper/artifacts/{rho_path.name}",
+            "runs": str(runs_path.relative_to(REPO_ROOT)).replace("\\", "/"),
+            "summary": str(summary_path.relative_to(REPO_ROOT)).replace("\\", "/"),
+            "rho": str(rho_path.relative_to(REPO_ROOT)).replace("\\", "/"),
         },
     }
     summary_path_json = out / f"{artifact_prefix}_summary.json"
@@ -288,7 +288,11 @@ def run_repeats(
             "started_at": started_at,
             "finished_at": summary["finished_at"],
             "artifacts": summary["artifacts"]
-            | {"summary_json": "paper/artifacts/m2_repeat_summary.json"},
+            | {
+                "summary_json": str(summary_path_json.relative_to(REPO_ROOT)).replace(
+                    "\\", "/"
+                )
+            },
         },
     )
     return summary

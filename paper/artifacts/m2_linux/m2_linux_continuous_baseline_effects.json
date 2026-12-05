@@ -1,0 +1,61 @@
+{
+  "run_id": "20261205T135823Z-M2-paired-effects",
+  "git_commit": "ec4d2a11a16b2c9441233b6f404272a2362844a1",
+  "dirty": false,
+  "measurement_type": "paired_seed_effect_analysis",
+  "started_at": "2026-12-05T13:58:23.482764Z",
+  "finished_at": "2026-12-05T13:58:23.482781Z",
+  "host": {
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "cpu": "x86_64"
+  },
+  "params": {
+    "source": "paper/artifacts/m2_linux/m2_continuous_baseline_runs.csv",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "comparisons": [
+      [
+        "C1",
+        "A1"
+      ]
+    ],
+    "metrics": [
+      "E_w_days",
+      "p95_completion_day",
+      "makespan_days"
+    ],
+    "ci_z": 1.96
+  },
+  "source_sha256": "42015d5f92d0480113af9744c46938347fe7533484537a04404cb3e307e4aaea",
+  "artifact": "paper/artifacts/m2_linux/m2_linux_continuous_baseline_effects.csv"
+}

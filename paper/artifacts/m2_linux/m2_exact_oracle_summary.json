@@ -1,0 +1,52 @@
+{
+  "run_id": "20261205T141842Z-M2-exact-oracle-n5-8-seeds5",
+  "git_commit": "ec4d2a11a16b2c9441233b6f404272a2362844a1",
+  "dirty": false,
+  "measurement_type": "m2_exact_small_n_oracle",
+  "started_at": "2026-12-05T14:18:42.023965Z",
+  "finished_at": "2026-12-05T14:19:26.758766Z",
+  "host": {
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "cpu_count": 4
+  },
+  "params": {
+    "n_values": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "arms": [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "B1",
+      "C1"
+    ],
+    "enumeration": "all permutations of each arm's eligible records",
+    "scope": "small-N order validation, not a full-scale global optimum; selection and rotation flags are held fixed per arm"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "/mnt/opencode_repo/paper/artifacts/microbench.csv;/mnt/opencode_repo/paper/artifacts/m2_rewrap_calibration.csv"
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/m2_linux/m2_exact_oracle_runs.csv",
+    "summary": "paper/artifacts/m2_linux/m2_exact_oracle_summary.csv"
+  }
+}

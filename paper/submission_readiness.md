@@ -17,6 +17,8 @@
 - End-to-end `seal`/`rewrap`/`rotate`/`open` storage benchmark across three suites
 - Independent Ubuntu VM execution of the same end-to-end storage benchmark, kept
   separate from the Windows artifact
+- Independent Ubuntu VM execution of the complete M2 runtime pipeline, with
+  12 host-specific provenance entries and deterministic-output comparison
 - Workload-scale sensitivity from `N=1000` to `N=100000` and A3 order-equivalence artifact
 - Independent workload-model sensitivity across retention mix, payload size, and record recency
 - M3 로컬 Anvil gas·상태전이·통제된 복호화 실패 검증

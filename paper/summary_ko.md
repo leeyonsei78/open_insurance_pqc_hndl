@@ -427,6 +427,32 @@ IO 이용률은 `42.56055991741079%`로 default의
 `m2_workload_sensitivity_summary.csv`,
 `m2_workload_sensitivity_summary.json`에 기록했다.
 
+### 독립 Ubuntu M2 runtime 재현
+
+전체 M2 pipeline을 Ubuntu 24.04.5 LTS VM에서 commit `ec4d2a1` 기준으로
+재실행했다. calibrated sweep, 5·30-seed 반복, continuous-retention
+baseline, IO 및 KMS-QPS × IO 민감도, worker 병렬성, workload 규모,
+독립 workload profile, 소규모 exact oracle을 포함했다. 결과는
+`m2_linux/run_manifest.json`에 `dirty: false`인 12개 실행으로 기록했고,
+모든 synthetic 입력은 동일한 M1 timing artifact를 사용했다.
+
+대표 조건(`q_day=2033`, KMS `200` QPS, worker `1`)의 Linux `E_w`는
+Windows와 같은 값과 순서를 재현했다.
+
+| Arm | Linux `E_w` |
+|---|---:|
+| A0 FIFO | 0.0006004297386171089 |
+| A1 tiered | 0.00033254727153875783 |
+| A2 expiry exclusion | 0.00010280097097741967 |
+| A3 adaptive rotation | 9.023420284773591e-05 |
+| B1 EDF | 0.000953722683217371 |
+
+비교한 결정론적 CSV 26쌍 중 24쌍은 byte-identical이었다. 차이가 난
+scale CSV 2쌍은 `selection_wall_ms`와 `simulation_wall_ms`뿐이며,
+이는 host-specific 실행시간이다. 따라서 노출·자원·robustness·workload·
+exact-oracle 결과는 host 간 pooled estimate로 사용하지 않았다. 동일
+Windows 물리 호스트 위 VM이므로 독립 물리 하드웨어 검증은 아니다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -527,6 +553,9 @@ H5는 native M1 측정 행에 조건부이다.
 복호화 검증 성공과 DEK-only/payload rotation의 서로 다른 write footprint를
 재현했다. 다만 동일 물리 호스트 위의 VM이므로 독립 하드웨어 replication은
 아니며, Windows와 Linux 지연을 통합하지 않는다.
+동일 VM의 전체 M2 runtime 재현도 대표 조건의 `E_w` 순서와 deterministic
+policy output을 재현했지만, scale wall time은 host-specific 값으로
+해석한다.
 
 반대로 이번 결과는 과거에 수확된 사본을 되돌리지 않고, 법적 보존정책의
 유효성을 판정하지 않으며, 운영 KMS/HSM 성능이나 메인넷 gas를 예측하지
@@ -566,6 +595,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `m1_storage_e2e_linux.csv`, `m1_storage_e2e_linux.json`,
+  `m2_linux/m2_linux_replication_summary.json`,
+  `m2_linux/run_manifest.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`

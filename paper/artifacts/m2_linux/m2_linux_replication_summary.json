@@ -1,0 +1,70 @@
+{
+  "run_id": "20261205T141842Z-M2-linux-runtime-replication",
+  "git_commit": "ec4d2a11a16b2c9441233b6f404272a2362844a1",
+  "dirty": false,
+  "measurement_type": "independent_ubuntu_runtime_replication",
+  "host": {
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_count": 4
+  },
+  "scope": {
+    "manifest_entries": 12,
+    "primary_scenario": {
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1
+    },
+    "primary_metrics": {
+      "A0": {
+        "E_w_days": "0.0006004297386171089",
+        "p95_completion_day": "0.0011391648497389795",
+        "makespan_days": "0.0011991145833326424"
+      },
+      "A1": {
+        "E_w_days": "0.00033254727153875783",
+        "p95_completion_day": "0.0011391648497389795",
+        "makespan_days": "0.0011991145833326424"
+      },
+      "A2": {
+        "E_w_days": "0.00010280097097741967",
+        "p95_completion_day": "0.00022376077682293623",
+        "makespan_days": "0.0002837105104166813"
+      },
+      "A3": {
+        "E_w_days": "9.023420284773591e-05",
+        "p95_completion_day": "0.0002428832000868111",
+        "makespan_days": "0.0003201247280092554"
+      },
+      "B1": {
+        "E_w_days": "0.000953722683217371",
+        "p95_completion_day": "0.0011391648497389795",
+        "makespan_days": "0.0011991145833326424"
+      }
+    },
+    "compared_csv_pairs": 26,
+    "byte_identical_csv_pairs": 24,
+    "host_specific_csv_pairs": [
+      {
+        "windows": "m2_scale_sensitivity_runs.csv",
+        "linux": "m2_linux/m2_scale_sensitivity_runs.csv"
+      },
+      {
+        "windows": "m2_scale_sensitivity_summary.csv",
+        "linux": "m2_linux/m2_scale_sensitivity_summary.csv"
+      }
+    ]
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9"
+  },
+  "caveats": [
+    "same Windows physical host; not physical-hardware replication",
+    "simulation uses the committed M1 timing artifact; Linux runtime does not replace the Windows M1 timing source"
+  ],
+  "artifacts": {
+    "directory": "paper/artifacts/m2_linux",
+    "manifest": "paper/artifacts/m2_linux/run_manifest.json"
+  }
+}

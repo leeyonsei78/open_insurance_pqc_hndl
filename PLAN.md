@@ -370,6 +370,7 @@ struct PolicyRecord {
   `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `m1_storage_e2e_linux.csv`, `m1_storage_e2e_linux.json`,
+  `m2_linux/m2_linux_replication_summary.json`, `m2_linux/run_manifest.json`,
   `m2_rewrap_calibration.csv`, `fig_exposure.svg`
 - `paper/artifacts/m3_gas.csv`, `m3_shred.json`
 - `paper/artifacts/env_notes.md`, `run_manifest.json`, `hypotheses.json`

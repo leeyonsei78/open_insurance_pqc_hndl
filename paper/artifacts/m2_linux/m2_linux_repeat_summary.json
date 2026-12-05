@@ -1,0 +1,48 @@
+{
+  "run_id": "20261205T135633Z-M2-m2_linux_repeat-seeds5",
+  "git_commit": "ec4d2a11a16b2c9441233b6f404272a2362844a1",
+  "dirty": false,
+  "measurement_type": "simulation_repeat_and_assumption_sensitivity",
+  "started_at": "2026-12-05T13:56:33.833333Z",
+  "finished_at": "2026-12-05T13:56:45.552525Z",
+  "host": {
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "cpu_count": 4
+  },
+  "params": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "n": 10000,
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "rho_values": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "ci_z": 1.96,
+    "io_parameter_status": "assumed model parameter"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
+    "wrap_p50_us": 39.0,
+    "unwrap_p50_us": 55.05,
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "/mnt/opencode_repo/paper/artifacts/microbench.csv;/mnt/opencode_repo/paper/artifacts/m2_rewrap_calibration.csv"
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/m2_linux/m2_linux_repeat_runs.csv",
+    "summary": "paper/artifacts/m2_linux/m2_linux_repeat_summary.csv",
+    "rho": "paper/artifacts/m2_linux/m2_linux_repeat_rho_sensitivity.csv"
+  }
+}

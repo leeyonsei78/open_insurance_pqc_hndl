@@ -209,6 +209,9 @@ M0–M4 산출물이 생성되었으며, 실험 수치는 `paper/artifacts/` 산
 Windows와 Ubuntu VM의 storage 결과는 각각 `m1_storage_e2e.csv`와
 `m1_storage_e2e_linux.csv`로 분리하며, 두 실행환경의 지연 분포를 합치지
 않습니다.
+Ubuntu VM의 전체 M2 runtime 재현 결과는 `paper/artifacts/m2_linux/`에
+별도 manifest와 함께 보관하며, 동일 물리 호스트 위 VM이므로 독립 하드웨어
+replication으로 해석하지 않습니다.
 
 ## 9. English summary
 
