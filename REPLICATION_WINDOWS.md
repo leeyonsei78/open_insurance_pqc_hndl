@@ -449,6 +449,24 @@ AGENTS.md, PLAN.md, REPLICATION_WINDOWS.md를 먼저 읽어라.
 주 artifact를 덮어쓰지 말고 모든 새 결과를
 paper/artifacts/replication/windows_host2/ 아래에 저장하라.
 
+이 요청은 계획만 작성하는 것이 아니라 문서의 절차를 실제로 수행하는
+요청이다. REPLICATION_WINDOWS.md §2부터 순서대로 실행하고, 각 단계의
+명령을 실제로 실행한 뒤 성공 여부와 생성된 artifact를 확인하라. 이미
+완료된 단계는 결과를 확인하고 중복 실행으로 기존 파일을 덮어쓰지 마라.
+실패를 숨기거나 테스트를 건너뛰지 말고, 실패하면 원인과 다음 조치를
+보고한 뒤 해당 단계에서 멈춰라. 관리자 권한·인증정보·사용자 확인이
+필요한 경우에만 질문하고, 그 외에는 문서의 지시에 따라 자율적으로
+진행하라.
+
+forge 또는 anvil 명령이 없으면 실험을 시작하지 말고 §3.2의 Foundry
+설치를 먼저 수행하라. 현재 OpenCode의 Windows 셸이 PowerShell이면
+§3.2 경로 A(Windows prebuilt installer)를 사용하라. PowerShell에서
+`curl ... | bash`를 실행하지 마라. Git Bash 또는 WSL을 사용해야 하는
+경로 B만 가능한 환경이면 사용자에게 Git Bash/WSL에서 해당 설치 명령을
+실행하도록 요청한 뒤, 설치가 끝나면 PowerShell에서 `forge --version`과
+`anvil --version`을 다시 확인하라. 설치 후 §3.3의 `forge build`와
+`forge test -vv`가 성공하는지 확인하라.
+
 중요한 실행 제약:
 1. Ollama를 사용하지 마라. Ollama 설치 확인, localhost:11434 호출,
    LLM/API 호출, 외부 데이터 생성, 외부 RPC를 하지 마라.
