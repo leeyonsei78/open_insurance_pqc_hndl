@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import platform
 import socket
 import subprocess
@@ -162,11 +163,18 @@ def _deploy(rpc: str) -> str:
         ],
         cwd=CONTRACTS,
     )
-    payload = json.loads(result.stdout)
+    output = f"{result.stdout}\n{result.stderr}"
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        payload = {}
     address = payload.get("deployedTo") or payload.get("contractAddress")
-    if not address:
-        raise ValueError("forge create returned no contract address")
-    return str(address)
+    if address:
+        return str(address)
+    match = re.search(r"deployed\s+to:\s*(0x[a-fA-F0-9]{40})", output, re.IGNORECASE)
+    if match:
+        return match.group(1)
+    raise ValueError("forge create returned no contract address")
 
 
 def _start_anvil(port: int) -> subprocess.Popen[str]:
