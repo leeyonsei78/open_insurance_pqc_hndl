@@ -64,12 +64,9 @@ def summarize(records: list[SyntheticRecord], result: ScheduleResult) -> dict[st
         "rewrite_bytes": result.rewrite_bytes,
         "payload_bytes_rewritten": (
             sum(
-                record.payload_bytes
-                for record in records
-                if completion_by_id[record.record_id].eligible
+                max(0, item.rewrite_bytes - result.timing.wrapped_dek_bytes)
+                for item in result.completions
             )
-            if result.arm == "A3"
-            else 0
         ),
         "kms_utilization_pct": (
             100.0 * result.kms_busy_seconds / result.makespan_seconds

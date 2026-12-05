@@ -2,7 +2,14 @@ from __future__ import annotations
 
 import math
 
-from simulator.ledger import generate_ledger, generate_workload, ledger_sha256
+from simulator.arm_factorization import select_factorization
+from simulator.ledger import (
+    WorkloadSpec,
+    generate_ledger,
+    generate_workload,
+    generate_workload_from_spec,
+    ledger_sha256,
+)
 from simulator.metrics import summarize
 from simulator.policy import select_continuous, select_records
 from simulator.repeat import _effective_ew
@@ -125,3 +132,37 @@ def test_fast_a3_order_matches_registered_order() -> None:
     assert [record.record_id for record in regular.ordered] == [
         record.record_id for record in fast.ordered
     ]
+
+
+def test_explicit_workload_spec_preserves_requested_class_mix() -> None:
+    spec = WorkloadSpec(
+        "test_mix",
+        (("P5", 0.65), ("P10", 0.30), ("P30", 0.05)),
+        4096,
+        1.0,
+        "baseline",
+        "synthetic test mix",
+    )
+    records = generate_workload_from_spec(1000, 42, spec)
+    assert sum(record.retention_class == "P5" for record in records) == 650
+    assert sum(record.retention_class == "P10" for record in records) == 300
+    assert sum(record.retention_class == "P30" for record in records) == 50
+    assert records == generate_workload_from_spec(1000, 42, spec)
+
+
+def test_factorization_keeps_a2_eligibility_and_toggles_rotation() -> None:
+    records = generate_ledger(1000, 42)
+    a2 = select_factorization(records, "A2", 2033)
+    a3 = select_factorization(records, "A3", 2033)
+    order_only = select_factorization(records, "A3-order-only", 2033)
+    a2_rotate = select_factorization(records, "A2-rotate", 2033)
+    a3_full = select_factorization(records, "A3-full", 2033)
+
+    assert order_only.eligible_ids == a3.eligible_ids == a2.eligible_ids
+    assert order_only.excluded_ids == a2.excluded_ids
+    assert order_only.ordered == a3.ordered
+    assert a2_rotate.ordered == a2.ordered
+    assert a3_full.ordered == a3.ordered
+    assert order_only.rotation is False
+    assert a2_rotate.rotation is True
+    assert a3_full.rotation is True

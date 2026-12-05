@@ -146,9 +146,31 @@ def generate_workload(
         raise ValueError(f"unknown workload profile: {profile}")
     if profile == "default_reference":
         return generate_ledger(n, seed)
+    return generate_workload_from_spec(n, seed, WORKLOAD_SPECS[profile])
+
+
+def generate_workload_from_spec(
+    n: int, seed: int, spec: WorkloadSpec
+) -> list[SyntheticRecord]:
+    """Generate a deterministic ledger from an explicit synthetic workload spec."""
+
     if n <= 0:
         raise ValueError("n must be positive")
-    spec = WORKLOAD_SPECS[profile]
+    if not spec.class_shares:
+        raise ValueError("class_shares must not be empty")
+    if any(
+        retention_class not in CLASS_RETENTION or share < 0.0
+        for retention_class, share in spec.class_shares
+    ):
+        raise ValueError("class_shares contains an unknown class or negative share")
+    if not math.isclose(
+        sum(share for _, share in spec.class_shares), 1.0, abs_tol=1e-9
+    ):
+        raise ValueError("class_shares must sum to 1.0")
+    if spec.payload_median_bytes <= 0 or spec.payload_sigma < 0:
+        raise ValueError("payload parameters must be non-negative and non-zero")
+    if spec.expiry_mode not in {"baseline", "recent_records"}:
+        raise ValueError(f"unknown expiry mode: {spec.expiry_mode}")
     rng = random.Random(seed)
     classes = _class_list_for_shares(n, spec.class_shares)
     rng.shuffle(classes)
