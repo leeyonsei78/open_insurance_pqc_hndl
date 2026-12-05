@@ -31,16 +31,14 @@
 
 | 구분 | 선행 | 본 연구의 차이 |
 | --- | --- | --- |
-| PQC 재래핑 벤치마크 | Razzaq (2026-11, `TO-VERIFY`) 등 최근 HNDL 대응 재래핑 연구 | 사내 실데이터 0%: **합성 보험 원장 + 공개 보존기한 정책**만 사용해 재현 가능 |
-| 이관 전략 | TeleZK-L2, SCDE (`TO-VERIFY`) 등 일괄/일반 배치 이관 | **보존기한 우선순위(장기 HNDL 고위험 우선)** vs 일괄의 노출 시간·KMS/CPU/스토리지 병목을 같은 원장에서 직접 비교 |
+| PQC 재래핑 벤치마크 | Lingala et al. [11]의 객체 스토리지 실측, Razzaq [12]의 분석 모델 | 사내 실데이터 0%: **합성 보험 원장 + 공개 보존기한 정책**만 사용해 재현 가능하며, 측정 대상과 모델을 분리해 비교 |
+| 이관 전략 | Pavliv의 SCDE [16]와 TeleZK-L2 [17]의 crypto-shredding 관련 설계 | **보존기한 우선순위(장기 HNDL 고위험 우선)** vs 일괄의 노출 시간·KMS/CPU/스토리지 병목을 같은 원장에서 직접 비교 |
 | 파기 증거 | `capstone_project_beta`의 온체인 기록(평문 저장 한계) | 온체인에는 **암호문 해시·만료 시각·상태만** 기록, DEK는 `ML-KEM-768`/Hybrid로 래핑, 만료 시 키 파기 후 **복호화 불가·가스 실측** |
 
-> 표준·공식 배경은 NIST IR 8547(양자내성 전환), FIPS 203(ML-KEM),
-> NIST SP 800-38D(AES-GCM), RFC 7748(X25519)을 원문 대조해 원고에 반영했다.
-> 선행연구 표의 `TO-VERIFY` 항목은 여전히 확정 인용하지 않는다.
-
-> 위 선행연구의 서지 정보는 아직 원문 대조 전이다. `TO-VERIFY`가 해제되기 전에는 논문·문서에서
-> 연도·학회·DOI를 확정해 쓰지 않는다(부록 A).
+> 표준·공식 배경과 선행연구의 검증 상태는
+> [`paper/references_verified.md`](paper/references_verified.md)에 기록했다.
+> 원고는 검증된 범위만 인용하고, 분석 모델·프리프린트·벤더 문서·규범 자료를
+> 실측 연구와 동일한 근거 수준으로 취급하지 않는다.
 
 ### 1.3 연구 질문
 
@@ -97,7 +95,9 @@
 | `P10` | 일반 계약 기록 | 10년 | 10 |
 | `P30` | 장기·종신·건강보험 계약 | 30년+ (30~50년) | 30 (또는 잔여연수) |
 
-- 보존기한 값은 **공개 정책 인용 대상**이며, 출처 확정 전까지 `TO-VERIFY`다(부록 A).
+- P5/P10의 공개 근거는 신용정보법·금소법 시행령·상법의 확인된 조문을 참고한다.
+  P30의 30년 수치는 법정 고정값이 아니라 장기 보장기간을 나타내는 **모델링 가정**이다
+  (상세 검증 기록: `paper/references_verified.md` [22]–[24]).
 - `w_i`는 잔여 보존연수 `r_i = max(0, e_i - t0)`로 두는 것을 기본으로 하고, 민감도 분석에서
   등급 고정값(5/10/30)과 비교한다.
 - **정책 가정:** 보존기한이 끝난 기록에 대한 법적·규제적 기밀 의무도 종료된다(ρ=0).
@@ -453,7 +453,7 @@ struct PolicyRecord {
 
 1. Introduction — HNDL, 장기 보험 기록, 재래핑 비용, 기여 3가지
 2. Background & Threat Model — 봉투 암호화, KEK 회전, Q-day 시나리오, 효력 범위
-3. Related Work — 재래핑 벤치마크, 이관 전략, crypto-shredding (부록 A 검증 후 확정)
+3. Related Work — 재래핑 벤치마크, 이관·만료 설계, crypto-shredding 및 증거 경계
 4. Policy-Aware Tiered Re-wrapping — 노출 모형, 스케줄러, 알고리즘
 5. On-Chain Crypto-Shredding Registry — 설계, 가스, 증거의 한계
 6. Evaluation — M1 비용, M2 노출·병목, M3 가스, H1–H5
@@ -471,7 +471,7 @@ Appendix — 규격값, 원장 생성 규격, 기각 가설, 재현 명령
 - [ ] 모든 표의 수치가 `paper/artifacts/` CSV와 1:1 대응, 스크립트·커밋 표기
 - [ ] `run_manifest.json`의 `dirty`가 모두 `false`
 - [ ] 가정값(Q-day, 보존기한, QPS)이 본문에 명시되고 결과표에 함께 표기
-- [ ] 인용·DOI·arXiv 전수 원문 대조 (부록 A 해제)
+- [x] 검증된 인용 목록과 원고 References 대조 — `paper/references_verified.md`; 남은 부분확인은 원고의 한계·귀속 문장으로 표시
 - [ ] 파기 증거의 한계(§4.5)가 본문에 있음
 - [ ] 실데이터·실키·실자금 미사용 확인
 - [ ] 저자·소속·CRediT·funding·competing interests 확정
@@ -483,26 +483,27 @@ Appendix — 규격값, 원장 생성 규격, 기각 가설, 재현 명령
 1. 제목 확정: 현재 안은 "Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for
    Long-Term Insurance Records against Harvest-Now-Decrypt-Later (HNDL) Threats". 축약형 필요 여부.
 2. 투고 후보: `KSII TIIS` / `IEEE Access` / `Applied Sciences` / 국내 KCI — 1편(순환담보) 투고 일정과 겹치지 않게 순서 조정.
-3. 보존기한 5/10/30년의 공개 출처 확정(부록 A) — 사내 규정을 인용할 수 없는지.
+3. 보존기한 5/10/30년 모델의 법률·정책 적용 관계 검토 — 30년은 법정 숫자가 아닌 모델링 가정으로 유지.
 4. Q-day 시나리오 기본값(2033)과 민감도 범위(2030–2040) 동의 여부.
 5. 온체인 파기 증거에 KMS 감사 로그 해시를 포함할지(M3 선택 과제).
 
 ---
 
-## 부록 A. `TO-VERIFY` 목록 (원문 대조 필요)
+## 부록 A. 참고문헌 검증 잔여 항목
 
 | ID | 내용 | 상태 |
 | --- | --- | --- |
-| V1 | Razzaq (2026-11) HNDL 재래핑 연구의 서지(저자·학회·DOI) | 미확인 — 인용 금지 |
-| V2 | TeleZK-L2의 이관 전략·성능 주장 | 미확인 |
-| V3 | SCDE의 정의와 원문 | 미확인 |
-| V4 | 보존기한 5년/10년/30년+의 공개 근거(보험업법·감독규정·개인정보보호법 등) | 미확인 — 조항 인용 금지 |
-| V5 | FIPS 203 ML-KEM-768 파라미터·바이트 | 확인 완료 — FIPS 203 원문 대조 |
-| V6 | X25519+ML-KEM-768 결합 방식(X-Wing 등) 표준화 상태 | 미확인 |
+| V1 | Razzaq (2026-11) HNDL 재래핑 연구의 서지(저자·학회·DOI) | 해소 — `references_verified.md` [12] |
+| V2 | TeleZK-L2의 이관 전략·성능 주장 | 부분 해소 — 실재·성격은 확인했으나 이관 전략 선행으로 사용하지 않음 [17] |
+| V3 | SCDE의 정의와 원문 | 해소 — `references_verified.md` [16] |
+| V4 | 보존기한 5년/10년/30년+의 공개 근거 | 해소 — [22]–[24]; 30년은 모델링 가정 |
+| V5 | FIPS 203 ML-KEM-768 파라미터·바이트 | 부분 해소 — 표준·파라미터 집합 확인; 본문 바이트는 M1 실측값만 사용 |
+| V6 | X25519+ML-KEM-768 결합 방식(X-Wing 등) 표준화 상태 | 부분 해소 — X-Wing은 개별 Internet-Draft이며 로컬 결합과 동일하지 않음 |
 | V7 | `cryptography` ML-KEM 지원 버전과 Windows 휠 포함 여부 | 확인 완료 — M0 artifact |
 | V8 | `kyber-py` API·버전·저장 형식(seed/expanded) | 확인 완료 — M0 artifact |
 
-> `TO-VERIFY`가 남아 있는 항목은 논문 본문에서 `[TO-VERIFY]`로 표시하고, 확정 전 인용하지 않는다.
+> 부분 해소 항목은 논문에서 표준·법적 사실·실측값으로 과장하지 않고, 자료 유형과
+> 불확실성을 함께 표시한다. 보류 문헌은 `paper/references_verified.md`에 별도로 남긴다.
 
 ## 부록 B. Windows 11 환경 체크 (M0에서 스크립트로 자동화)
 

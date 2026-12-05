@@ -210,6 +210,23 @@ ML-KEM은 FIPS 203, AES-GCM은 NIST SP 800-38D, X25519는 RFC 7748의
 보존정책의 법적 유효성을 보증하지 않는다. Hybrid 결합은 표준 프로토콜로
 주장하지 않는다.
 
+P5/P10/P30은 단일 법정 보존표가 아니라 모델링 등급이다. 공개 법령에는
+개인신용정보와 금융소비자 자료에 서로 다른 보유기간 구조가 있고, 상법에도
+자료 유형별 보존기간이 있으므로, P30의 30년은 특정 법정 숫자가 아니라
+장기 보장기간 시나리오로 해석한다. 법령 간 적용 관계는 본 연구가 판단하지
+않는다.
+
+가장 가까운 선행은 Pavliv의 SCDE(만료 스마트컨트랙트·키 파기)지만,
+본 연구는 보험 보존등급, ML-KEM DEK 재래핑 순서, 등급별 gas, 그리고
+파기 증거의 한계를 함께 평가한다. Lingala 등의 객체 스토리지 ML-KEM
+benchmark와 Razzaq의 엔터프라이즈 PQC 모델은 각각 저장·처리 성능과
+장기 데이터 보호를 다루지만, 보존기한 인지형 이관 스케줄러는 다루지
+않는다. Boneh–Lipton의 revocable backup은 키 통제에 의한 파기의
+기초 개념을 제공한다. EDPB blockchain guideline과 BIS Project Leap은
+각각 개인정보·금융권 전환의 외부 제약을 제공하며, 본 실험의 성능을
+검증하는 자료는 아니다. 세부 서지는 `paper/references_verified.md`와
+영문 원고의 References에 기록했다.
+
 ## 7. 사전등록 가설 판정
 
 `hypotheses.json`의 artifact-derived 판정은 H1–H5 모두 `accepted=true`이다.
@@ -243,7 +260,8 @@ H5는 native M1 측정 행에 조건부이다.
 반대로 이번 결과는 과거에 수확된 사본을 되돌리지 않고, 법적 보존정책의
 유효성을 판정하지 않으며, 운영 KMS/HSM 성능이나 메인넷 gas를 예측하지
 않는다. Crypto-Shredding도 모든 외부 키 사본의 부재를 증명하지 않는다.
-Hybrid 결합 방식의 표준화 상태는 PLAN.md V6 `TO-VERIFY`로 남아 있다.
+Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구성으로,
+표준 프로토콜로 주장하지 않는다(`paper/references_verified.md` V6).
 
 ## 수치 출처
 
@@ -272,6 +290,7 @@ Hybrid 결합 방식의 표준화 상태는 PLAN.md V6 `TO-VERIFY`로 남아 있
 - D. Moody et al., *Transition to Post-Quantum Cryptography Standards*,
   NIST IR 8547 (2026), https://doi.org/10.6028/NIST.IR.8547
 
-외부 법조문·Q-day 예측·운영 gas 수치는 추가하지 않았다. PLAN.md에서
-`TO-VERIFY`로 남은 Hybrid 표준화 상태와 보존기한 법적 해석은 확정된
-사실처럼 쓰지 않았다.
+외부 법조문은 모델의 맥락으로만 검토했으며, P30을 법정 30년으로
+주장하지 않았다. Q-day와 운영 gas는 측정·확정값으로 쓰지 않았고,
+검증 잔여 항목은 `paper/references_verified.md`와 PLAN.md 부록 A에
+명시했다.

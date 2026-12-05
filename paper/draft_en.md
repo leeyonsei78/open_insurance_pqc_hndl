@@ -122,6 +122,16 @@ fact. If the obligation continues after expiry, the A2 exclusion benefit is
 not valid. The contract separately models legal hold as a reason to reject
 shredding.
 
+The P5/P10/P30 classes are modeling abstractions rather than a claim that
+one universal insurance schedule applies. Korean public sources provide
+different retention structures, including a five-year upper bound for certain
+personal-credit information and a ten-year or coverage-period structure for
+financial-consumer records [14], [15], while the Commercial Act provides
+ten-year and five-year categories for commercial records [16]. Accordingly,
+P30 represents a long coverage-period scenario; it is not presented as a
+statutory thirty-year requirement. The model also does not resolve the
+interaction among sector-specific rules.
+
 ### 2.3 Related standards and research position
 
 NIST's transition guidance treats migration from quantum-vulnerable
@@ -140,6 +150,32 @@ and a crypto-shredding audit experiment with its evidence boundary. This
 paper does not claim a new KEM, a new hybrid standard, a legal interpretation
 of retention, or a proof of universal deletion. The hybrid combination is
 treated as a local research construction, not as a standardized protocol.
+
+Table 1 positions the study against the closest verified sources. The
+comparison is by problem scope and evidence type; it is not a claim that the
+external studies used the same hardware, ledger, cryptographic suite, or
+metrics.
+
+| Source | Primary scope | Evidence type | Boundary relative to this study |
+|---|---|---|---|
+| NIST IR 8547 [4] | Organization-wide PQC transition | Standardization and migration guidance | Does not define record-level retention ordering or exposure-window metrics |
+| AWS envelope-encryption guidance [5] | DEK/KEK envelope encryption and DEK-only re-encryption | Operational guidance | Does not evaluate insurance retention classes, HNDL exposure areas, or on-chain evidence |
+| Mosca [6] | Long-term quantum-risk timing | Conceptual risk inequality | This study operationalizes the remaining-security horizon per synthetic record |
+| Lingala et al. [7] | ML-KEM in object-storage clients | Performance benchmark | Does not study archival DEK rewrapping order or crypto-shredding |
+| Razzaq [8] | Enterprise database PQC envelope migration | Analytical model | This study adds local cryptographic measurement, repeated scheduler runs, and gas verification |
+| Boneh and Lipton [9] | Revocable backups through key control | Foundational system design | Does not provide the present retention-aware scheduler or on-chain audit boundary |
+| Pavliv's SCDE [10] | Smart-contract data expiry and key shredding | Blockchain/GDPR design | This study adds insurance retention classes, ML-KEM wrapping, measured gas, and explicit evidence limitations |
+| Ghaly et al. [11] | Cryptographic deletion audit | Cryptographic audit framework | This study intentionally uses a lower-cost commitment/state-transition evidence boundary rather than a deletion proof |
+| EDPB Guidelines [12] | Blockchain and personal-data governance | Regulatory guidance | Provides governance constraints, not a migration-performance experiment |
+| BIS Project Leap [13] | Financial-sector PQC transition | Operational payment-system demonstration | Addresses payment-system transition, not long-retention storage records |
+
+The SCDE work is the closest conceptual predecessor, but it is not a
+substitute for the present evaluation: the research questions here concern
+which records to migrate first, how the exposure window changes under an
+expiry assumption, and what a local registry can and cannot evidence. The
+TeleZK-L2 source listed in the repository's verification file is not used as
+a scheduling baseline because its primary contribution is a telehealth
+zk-SNARK Layer-2 framework rather than an archival migration policy.
 
 ### 2.4 Crypto-shredding boundary
 
@@ -545,6 +581,59 @@ RFC 7748, RFC Editor, 2016, https://www.rfc-editor.org/rfc/rfc7748.
 [4] D. Moody, R. Perlner, A. Regenscheid, A. Robinson, and D. Cooper,
 *Transition to Post-Quantum Cryptography Standards*, NIST IR 8547, 2026,
 https://doi.org/10.6028/NIST.IR.8547.
+
+[5] Amazon Web Services, *AWS KMS cryptography essentials* and *Post-quantum
+keys in AWS KMS*, AWS KMS Developer Guide, accessed 2026-12-05,
+https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html.
+
+[6] M. Mosca, “Cybersecurity in an Era with Quantum Computers: Will We Be
+Ready?”, *IEEE Security & Privacy*, 16(5), 38–41, 2018,
+https://doi.org/10.1109/MSP.2018.3761723.
+
+[7] R. R. Lingala, K. Gangadhara Rao, P. Srujan, S. Manocha, and V. Venkat,
+“Benchmarking Post-Quantum Key Encapsulation in S3-Compatible Object Storage
+under Client Concurrency”, arXiv:2610.21457, 2026,
+https://arxiv.org/abs/2610.21457.
+
+[8] H. H. Razzaq, “Post-Quantum Lattice-Based Cryptographic Schemes for
+Long-Term Data-at-Rest Protection in Enterprise Database Systems”, *STAP
+Journal of Security Risk Management*, 2026,
+https://doi.org/10.63180/jsrm.thestap.2026.1.9.
+
+[9] D. Boneh and R. J. Lipton, “A Revocable Backup System”, in *Proceedings
+of the 6th USENIX Security Symposium*, 1996,
+https://www.usenix.org/conference/6th-usenix-security-symposium/revocable-backup-system.
+
+[10] A. S. Pavliv, “Blockchain-Based Anonymization Methods with Smart Contract
+for Data Expiry: Toward GDPR-Compliant Lifecycle Management”, *Academic
+Journals and Conferences*, 10(2), 173–177, 2025,
+https://doi.org/10.23939/acps2025.02.173.
+
+[11] P. Ghaly, H. Gjermundrød, and I. Dionysiou, “Privacy-Preserving ‘Right
+to Be Forgotten’ in Configurable Blockchain Tokenization: A Cryptographic
+Audit Framework”, *2025 IEEE International Conference on Blockchain and
+Distributed Systems*, 2025,
+https://doi.org/10.1109/BRAINS67003.2025.11302955.
+
+[12] European Data Protection Board, *Guidelines 02/2025 on processing of
+personal data through blockchain technologies*, Version 2.0, 2026,
+https://www.edpb.europa.eu/documents/guideline/guidelines-022025-on-processing-of-personal-data-through-blockchain_en.
+
+[13] BIS Innovation Hub et al., *Project Leap phase 2: quantum-proofing
+payment systems*, Bank for International Settlements, 2025,
+https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems.
+
+[14] Financial Consumer Protection Act Enforcement Decree, Article 26,
+Republic of Korea, current public-law text accessed 2026-12-05,
+https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lspttninfSeq=166901.
+
+[15] Credit Information Use and Protection Act, Article 20-2, Republic of
+Korea, current public-law text accessed 2026-12-05,
+https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1020414797.
+
+[16] Commercial Act, Article 33, Republic of Korea, current public-law text
+accessed 2026-12-05,
+https://www.law.go.kr/lsLinkProc.do?joNo=003300&lsClsCd=L&lsNm=%EC%83%81%EB%B2%95&mode=11.
 
 The standards references define the cryptographic components and migration
 context; they do not validate this repository's measured performance or
