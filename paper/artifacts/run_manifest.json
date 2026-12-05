@@ -1,0 +1,37 @@
+[
+  {
+    "run_id": "20261205T080038Z-M1-microbench-n1000-warmup50",
+    "git_commit": "f054d33eb3c85a1cf2cfc22e4acc0bbd59eeb850",
+    "dirty": false,
+    "python": "3.13.3",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "cpu_count": 12
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "suites": [
+        "rsa-2048-oaep",
+        "rsa-3072-oaep",
+        "ml-kem-768-native",
+        "ml-kem-768-python",
+        "hybrid-x25519-ml-kem-768"
+      ],
+      "payload_plaintext_bytes": 4104,
+      "aad": "synthetic-policy-id"
+    },
+    "started_at": "2026-12-05T07:56:03.208702Z",
+    "finished_at": "2026-12-05T08:00:38.499095Z",
+    "artifacts": {
+      "microbench": "paper/artifacts/microbench.csv",
+      "sizes": "paper/artifacts/size_table.csv",
+      "microbench_sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
+      "sizes_sha256": "7c05a585de562fbc6623a51d52be2e073532cdb14c7d59a1a8377d7c00f5541c"
+    }
+  }
+]
