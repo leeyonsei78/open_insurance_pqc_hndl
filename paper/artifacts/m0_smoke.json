@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-12-05T07:50:41.447018Z",
+  "python": {
+    "version": "3.13.3",
+    "implementation": "CPython",
+    "executable": "C:\\Python313\\python.exe"
+  },
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "system": "Windows",
+    "release": "11",
+    "processor": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count": 12,
+    "ram_gb": 31.838
+  },
+  "temporary_directory": "C:\\Users\\user\\AppData\\Local\\Temp",
+  "cryptography": {
+    "version": "51.0.1",
+    "native_mlkem_768": {
+      "available": true,
+      "round_trip": true,
+      "ciphertext_bytes": 1088,
+      "shared_secret_bytes": 32,
+      "reason": null
+    }
+  },
+  "kyber_py": {
+    "installed": true,
+    "version": "1.2.0",
+    "version_expected": "1.2.0",
+    "version_ok": true,
+    "round_trip": true,
+    "ciphertext_bytes": 1088,
+    "shared_secret_bytes": 32,
+    "public_key_bytes": 1184,
+    "private_key_bytes": 2400,
+    "reason": null
+  },
+  "selected_backend": "native",
+  "fallback_ok": true,
+  "symmetric": {
+    "aes_256_gcm_round_trip": true,
+    "aes_ciphertext_bytes": 42,
+    "x25519_round_trip": true
+  },
+  "foundry": {
+    "forge": {
+      "available": true,
+      "version": "forge Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+      "error": null
+    },
+    "anvil": {
+      "available": true,
+      "version": "anvil Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+      "error": null
+    }
+  },
+  "git": {
+    "commit": "2853c186a97e28ba8356c3a00437acb74307b07b",
+    "dirty_before_outputs": false
+  }
+}
