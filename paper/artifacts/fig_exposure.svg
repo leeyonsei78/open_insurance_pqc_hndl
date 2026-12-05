@@ -40,11 +40,11 @@
 <circle cx="336.67" cy="398.50" r="4" fill="#16a34a"/>
 <circle cx="583.33" cy="402.65" r="4" fill="#16a34a"/>
 <circle cx="830.00" cy="405.46" r="4" fill="#16a34a"/>
-<polyline points="90.00,386.30 336.67,403.57 583.33,408.49 830.00,410.13" fill="none" stroke="#c2410c" stroke-width="3"/>
-<circle cx="90.00" cy="386.30" r="4" fill="#c2410c"/>
+<polyline points="90.00,386.31 336.67,403.57 583.33,408.50 830.00,410.14" fill="none" stroke="#c2410c" stroke-width="3"/>
+<circle cx="90.00" cy="386.31" r="4" fill="#c2410c"/>
 <circle cx="336.67" cy="403.57" r="4" fill="#c2410c"/>
-<circle cx="583.33" cy="408.49" r="4" fill="#c2410c"/>
-<circle cx="830.00" cy="410.13" r="4" fill="#c2410c"/>
+<circle cx="583.33" cy="408.50" r="4" fill="#c2410c"/>
+<circle cx="830.00" cy="410.14" r="4" fill="#c2410c"/>
 <polyline points="90.00,55.00 336.67,55.00 583.33,55.00 830.00,55.00" fill="none" stroke="#9333ea" stroke-width="3"/>
 <circle cx="90.00" cy="55.00" r="4" fill="#9333ea"/>
 <circle cx="336.67" cy="55.00" r="4" fill="#9333ea"/>
