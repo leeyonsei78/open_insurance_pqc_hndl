@@ -43,8 +43,11 @@ git rev-parse HEAD
 
 ## 3. Windows 환경 준비
 
-Python 3.13.x, Git, PowerShell을 준비한다. Foundry 실험까지 수행하려면
-`forge`와 `anvil`도 설치한다.
+Python 3.13.x, Git, PowerShell을 준비한다. M3 컨트랙트 build/test와 Anvil
+검증을 수행하려면 Foundry의 `forge`와 `anvil`도 설치한다. Ollama는
+필요하지 않다.
+
+### 3.1 Python 환경
 
 ```powershell
 python --version
@@ -53,9 +56,67 @@ python -m venv .venv
 python -m pip install -U pip
 pip install -r requirements.txt
 python -m pytest -q
+```
+
+### 3.2 Windows PowerShell에서 Foundry 설치
+
+공식 설치 문서:
+
+<https://www.getfoundry.sh/introduction/installation>
+
+현재 x86-64 Windows에서는 다음 PowerShell 명령으로 `foundryup`을
+설치한다. PowerShell을 새로 열어도 사용할 수 있도록 사용자 PATH에도
+`.foundry\bin`을 추가한다.
+
+```powershell
+$foundryBin = "$env:USERPROFILE\.foundry\bin"
+New-Item -ItemType Directory -Force -Path $foundryBin | Out-Null
+Invoke-WebRequest `
+  https://github.com/foundry-rs/foundryup/releases/latest/download/foundryup_win32_amd64.exe `
+  -OutFile "$foundryBin\foundryup.exe"
+[Environment]::SetEnvironmentVariable(
+  "Path",
+  "$foundryBin;" + [Environment]::GetEnvironmentVariable("Path", "User"),
+  "User"
+)
+$env:Path = "$foundryBin;$env:Path"
+foundryup
+```
+
+저장소의 기존 측정 환경과 버전을 맞출 수 있으면 다음처럼 고정한다.
+
+```powershell
+foundryup --install 1.10.1
+```
+
+해당 버전을 배포 목록에서 찾지 못하면 최신 stable을 사용하고, 실제
+설치된 버전을 manifest와 `host2_comparison.md`에 기록한다. 새 PowerShell
+창에서 PATH가 반영되지 않으면 현재 창에서 다음을 실행하거나 PowerShell을
+다시 연다.
+
+```powershell
+$env:Path = "$env:USERPROFILE\.foundry\bin;$env:Path"
 forge --version
 anvil --version
 ```
+
+Windows ARM 또는 위 설치 파일을 사용할 수 없는 환경은 공식 문서의 Git Bash,
+WSL, 또는 source-build 경로를 사용한다. source build는 Rust와 Windows
+Visual Studio의 **Desktop Development With C++** workload가 필요하므로,
+일반적인 재현 노트북에서는 PowerShell prebuilt installer를 우선 사용한다.
+
+### 3.3 Foundry 설치 확인
+
+```powershell
+Set-Location .\contracts
+forge build
+forge test -vv
+Set-Location ..
+```
+
+`forge build`의 lint warning은 출력될 수 있지만 build가 성공해야 한다.
+테스트가 실패하면 결과를 저장하거나 논문 수치에 사용하지 않고, Foundry
+버전·Python 환경·commit을 먼저 기록한다.
 
 PowerShell 실행 정책 때문에 가상환경 활성화가 막히면, 현재 사용자 범위에서
 한 번만 다음을 실행한 뒤 다시 활성화한다.
