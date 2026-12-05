@@ -64,8 +64,14 @@ python -m pytest -q
 
 <https://www.getfoundry.sh/introduction/installation>
 
-현재 x86-64 Windows에서는 다음 PowerShell 명령으로 `foundryup`을
-설치한다. PowerShell을 새로 열어도 사용할 수 있도록 사용자 PATH에도
+현재 x86-64 Windows에서는 아래 두 설치 경로 중 하나를 선택한다.
+`curl ... | bash` 방식은 **Git Bash 또는 WSL에서만** 실행하고,
+Windows용 prebuilt installer 방식은 **PowerShell에서** 실행한다. 두
+방식을 모두 실행할 필요는 없다.
+
+#### 경로 A: PowerShell용 Windows prebuilt installer
+
+PowerShell을 새로 열어도 사용할 수 있도록 사용자 PATH에도
 `.foundry\bin`을 추가한다.
 
 ```powershell
@@ -100,8 +106,26 @@ forge --version
 anvil --version
 ```
 
-Windows ARM 또는 위 설치 파일을 사용할 수 없는 환경은 공식 문서의 Git Bash,
-WSL, 또는 source-build 경로를 사용한다. source build는 Rust와 Windows
+#### 경로 B: Git Bash 또는 WSL의 전통적인 `foundryup` 설치
+
+PowerShell에서 아래 `curl ... | bash` 명령을 실행하지 않는다. Git Bash를
+열거나 WSL 터미널에서 실행한다.
+
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+source ~/.bashrc
+foundryup
+forge --version
+anvil --version
+```
+
+Git Bash/WSL에서 설치한 뒤에는 새 PowerShell 창에서도 PATH가 잡혀
+`forge --version`과 `anvil --version`이 동작하는지 확인한다. PATH가 잡히지
+않으면 Foundry의 `~/.foundry/bin`(Windows 사용자 설치에서는
+`%USERPROFILE%\.foundry\bin`)을 사용자 PATH에 추가한다.
+
+Windows ARM 또는 위 두 prebuilt 경로를 사용할 수 없는 환경은 공식 문서의
+Git Bash, WSL, 또는 source-build 경로를 사용한다. source build는 Rust와 Windows
 Visual Studio의 **Desktop Development With C++** workload가 필요하므로,
 일반적인 재현 노트북에서는 PowerShell prebuilt installer를 우선 사용한다.
 
