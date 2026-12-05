@@ -282,6 +282,26 @@ C1은 네 가지 크기와 다섯 seed의 20회 실행 모두에서 열거 oracl
 A1과 A3의 nonzero gap은 이 정책들이 소규모 instance에서도 exact
 optimizer는 아님을 보여준다. 전체 M2 규모의 전역 최적해를 뜻하지 않는다.
 
+### 6.3 KMS QPS × IO 2요인 민감도
+
+별도 IO 민감도는 KMS 용량을 고정했고, 기존 bottleneck 실험은 두 자원을
+동시에 바꾸지 않았다. 따라서 KMS `50`, `200`, `1000` QPS와 가정 IO
+속도 `1`, `5`, `50`, `500` MB/s를 factorial로 조합해 같은 30개 seed,
+Q-day `2033`, 워커 `1`에서 실행했다. 아래는 30-seed 평균
+`A3 E_w - A2 E_w`이며, 음수는 A3가 유리함을 뜻한다.
+
+| KMS QPS \ IO (MB/s) | 1 | 5 | 50 | 500 |
+|---:|---:|---:|---:|---:|
+| 50 | -4.000690845344651e-05 | -6.276619248685216e-05 | -6.788703139438387e-05 | -6.83991152851328e-05 |
+| 200 | 1.116782426040888e-05 | -1.159145977301208e-05 | -1.67122986805295e-05 | -1.7224382571280194e-05 |
+| 1000 | 2.481441965077436e-05 | 2.0551356173553176e-06 | -3.0657032901646835e-06 | -3.577787180916672e-06 |
+
+상호작용은 명확하다. 50 QPS에서는 네 IO 조건 모두 A3가 A2보다 낮고,
+200 QPS에서는 5 MB/s 이상에서만 낮으며, 1000 QPS에서는 50 MB/s
+이상에서만 낮다. A1·A2·C1의 상대 순서는 12개 cell에서 유지됐다.
+QPS와 IO 모두 assumed model parameter이며 vendor 측정값이 아니다. 전체
+arm별 평균과 구간은 `m2_qps_io_sensitivity_summary.csv`에 기록했다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -406,6 +426,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_exact_oracle_runs.csv`, `m2_exact_oracle_summary.csv`,
   `m2_exact_oracle_summary.json`,
   `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
+  `m2_qps_io_sensitivity_runs.csv`, `m2_qps_io_sensitivity_summary.csv`,
+  `m2_qps_io_sensitivity_summary.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`

@@ -619,6 +619,29 @@ their practical policy rules are not exact optimizers even on these small
 instances. The result does not establish a global optimum for the full-scale
 M2 workload.
 
+### 4.11 KMS-QPS by IO-rate two-factor sensitivity
+
+The separate IO sensitivity held KMS capacity fixed, while the earlier
+bottleneck experiment did not vary both resources jointly. We therefore ran a
+factorial sensitivity over KMS `50`, `200`, and `1000` QPS and assumed IO
+rates `1`, `5`, `50`, and `500` MB/s, using the same 30 seeds, Q-day `2033`,
+and one worker. The table reports the 30-seed mean difference
+`A3 E_w - A2 E_w` in modeled exposure-days; negative values favor A3.
+
+| KMS QPS \ IO (MB/s) | 1 | 5 | 50 | 500 |
+|---:|---:|---:|---:|---:|
+| 50 | -4.000690845344651e-05 | -6.276619248685216e-05 | -6.788703139438387e-05 | -6.83991152851328e-05 |
+| 200 | 1.116782426040888e-05 | -1.159145977301208e-05 | -1.67122986805295e-05 | -1.7224382571280194e-05 |
+| 1000 | 2.481441965077436e-05 | 2.0551356173553176e-06 | -3.0657032901646835e-06 | -3.577787180916672e-06 |
+
+The interaction is substantive rather than a formatting artifact. At `50`
+QPS, A3 is below A2 at all four IO rates; at `200` QPS it is below A2 from
+`5` MB/s upward; and at `1000` QPS it is below A2 only from `50` MB/s
+upward. A1, A2, and C1 retain the same relative ordering in all 12 cells.
+Both QPS and IO are assumed model parameters, not vendor measurements; the
+full arm-by-cell means and intervals are in
+`m2_qps_io_sensitivity_summary.csv`.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -661,7 +684,11 @@ the IO rate is an assumed model parameter and CPU service is drawn from M1
 measurements. The IO sensitivity makes the tradeoff explicit: at the lowest
 assumed rate, A3 loses its advantage over A2. A deployment decision therefore
 requires a storage-throughput estimate rather than treating payload rotation
-as universally beneficial. The local calibration is useful as a host-specific
+as universally beneficial. The two-factor sensitivity further shows that the
+crossover depends on KMS capacity: increasing QPS can make payload IO the
+binding constraint, while low QPS can hide that penalty behind KMS service
+time. A deployment decision therefore requires both a storage-throughput and
+KMS-capacity estimate. The local calibration is useful as a host-specific
 sanity check, but its temporary-filesystem scope prevents direct substitution
 for an operational storage benchmark.
 
@@ -734,6 +761,8 @@ committed artifacts:
   `m2_exact_oracle_runs.csv`, `m2_exact_oracle_summary.csv`,
   `m2_exact_oracle_summary.json`,
   `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
+  `m2_qps_io_sensitivity_runs.csv`, `m2_qps_io_sensitivity_summary.csv`,
+  `m2_qps_io_sensitivity_summary.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;
