@@ -114,7 +114,7 @@ python -m venv .venv
 python -m pip install -U pip
 pip install -r requirements.txt
 
-# 3) 확인
+# 3) 확인 (M0에서 테스트가 추가되기 전에는 "no tests ran"이 정상입니다)
 python -m pytest -q
 
 # 4) Foundry 확인 (M3)
