@@ -203,6 +203,19 @@ Anvil gas 실측은 다음과 같다.
 모든 seed가 같은 원장 생성모형·호스트를 공유하므로 외부 일반화의 증거가
 아닌 강건성 확인으로 해석한다.
 
+같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
+E_w가 낮다는 뜻이다.
+
+| 비교 | 평균 상대 E_w 감소 | paired 95% 구간 |
+|---|---:|---:|
+| A1 대 A0 | 0.44637011855989844 | 0.4448651800965276–0.4478750570232693 |
+| A2 대 A1 | 0.6896664414561678 | 0.6890426008493568–0.6902902820629789 |
+| A3 대 A1 | 0.7245936211100769 | 0.723741213501072–0.7254460287190817 |
+| B1 대 A0 | -0.5904777808824426 | -0.594429166258579–-0.5865263955063063 |
+
+이는 paired seed 차이에 대한 정규근사 구간이며, 운영 보험사 모집단에 대한
+유의성 검정이 아니다.
+
 `rho`는 A2/A3에서 제외한 레코드의 노출이 어느 정도 남는지를 나타내는
 잔여 기밀성 비율이다. seed `42`, Q-day `2033`, KMS `200` QPS, 워커
 `1`의 민감도는 다음과 같다.
@@ -293,7 +306,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_rho_sensitivity.csv`, `m2_rewrap_calibration.csv`,
   `m2_rewrap_calibration.json`, `m2_robustness_runs.csv`,
   `m2_robustness_summary.csv`, `m2_robustness_summary.json`,
-  `m2_robustness_rho_sensitivity.csv`, `fig_exposure.svg`
+  `m2_robustness_rho_sensitivity.csv`, `m2_robustness_effects.csv`,
+  `m2_robustness_effects.json`, `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`
 - 실행 provenance: `run_manifest.json`
