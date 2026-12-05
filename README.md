@@ -82,7 +82,7 @@ open_insurance_pqc_hndl/
 | 경로 | 역할 | 채울 시점 |
 | --- | --- | --- |
 | `crypto/` | `kem.py`(S 백엔드), `envelope.py`(seal/rewrap/shred), `bench.py`(M1), `env_check.py`(M0) | M0–M1 |
-| `simulator/` | `ledger.py`(합성 원장), `policy.py`(A0–A3/B1/C1), `scheduler.py`, `repeat.py`·`effects.py`·`continuous_baseline.py`·`io_sensitivity.py`·`qps_io_sensitivity.py`·`worker_sensitivity.py` | M2 |
+| `simulator/` | `ledger.py`(합성 원장), `policy.py`(A0–A3/B1/C1), `scheduler.py`, `repeat.py`·`effects.py`·`continuous_baseline.py`·`io_sensitivity.py`·`qps_io_sensitivity.py`·`worker_sensitivity.py`·`scale_sensitivity.py` | M2 |
 | `contracts/` | `EncryptedPolicyRegistry.sol` + 가스 계측 스크립트 | M3 |
 | `tests/` | 시드 고정 회귀, 노출 수식 단위 테스트, 컨트랙트-시뮬레이터 교차검증 | M0부터 계속 |
 | `paper/artifacts/` | 표·그림 원천 데이터와 `run_manifest.json` | M0부터 누적 |
@@ -144,6 +144,7 @@ python -m simulator.effects --input paper/artifacts/m2_continuous_baseline_runs.
 python -m simulator.io_sensitivity --out paper/artifacts
 python -m simulator.qps_io_sensitivity --out paper/artifacts
 python -m simulator.worker_sensitivity --out paper/artifacts
+python -m simulator.scale_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
 python -m crypto.storage_e2e --out paper/artifacts
 python -m simulator.exact_oracle --out paper/artifacts

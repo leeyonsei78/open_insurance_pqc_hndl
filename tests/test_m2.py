@@ -9,6 +9,7 @@ from simulator.repeat import _effective_ew
 from simulator.scheduler import M1Timing, simulate, simulate_selection
 from simulator.exact_oracle import exact_oracle
 from simulator.bootstrap_effects import _bootstrap_mean
+from simulator.scale_sensitivity import select_adaptive_fast
 
 
 def test_synthetic_ledger_is_deterministic_and_class_balanced() -> None:
@@ -93,3 +94,12 @@ def test_paired_bootstrap_is_deterministic_and_contains_point_estimate() -> None
     )
     assert point == sum(values) / len(values)
     assert low <= point <= high
+
+
+def test_fast_a3_order_matches_registered_order() -> None:
+    records = generate_ledger(1000, 42)
+    regular = select_records(records, "A3", 2033)
+    fast = select_adaptive_fast(records, 2033)
+    assert [record.record_id for record in regular.ordered] == [
+        record.record_id for record in fast.ordered
+    ]
