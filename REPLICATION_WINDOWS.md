@@ -314,6 +314,45 @@ git commit -m "M2: add Windows host2 continuous baseline"
 논문에 있는 모든 M2 민감도를 재현하려면 다음 명령을 `$out`에 대해
 차례로 실행한다. 각 명령이 끝날 때마다 `git add $out`과 commit을 수행한다.
 
+### 8.1 실험 1: A3 요인분해
+
+A3 adaptive ordering과 payload rotation의 효과를 분리한다. 현재 저장소에
+실행기가 포함되어 있으므로 새로 구현하지 말고 다음 명령을 실행한다.
+
+```powershell
+python -m simulator.arm_factorization `
+  --out $out `
+  --seeds 42,43,44,45,46 `
+  --prefix m2_arm_factorization_windows_host2
+git add $out
+git commit -m "M4: add Windows host2 arm factorization"
+```
+
+생성물은 `A0`, `A1`, `A2`, 기존 `A3`, `A3-order-only`, `A2-rotate`,
+`A3-full`을 포함한다. `A3-order-only`는 DEK-only, `A2-rotate`는 A2
+순서와 payload rotation, `A3-full`은 A3 순서와 payload rotation이다.
+
+### 8.2 실험 3: 보존등급 비율 sweep
+
+P5/P10/P30 비율만 바꾼 5개 synthetic scenario를 30개 seed로 실행한다.
+payload median, sigma, expiry mode, Q-day, KMS QPS, worker, IO 조건은
+고정된다.
+
+```powershell
+python -m simulator.class_mix_sensitivity `
+  --out $out `
+  --seeds 42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71 `
+  --prefix m2_class_mix_windows_host2
+git add $out
+git commit -m "M4: add Windows host2 class mix sensitivity"
+```
+
+두 실험의 CSV·JSON에는 실행 조건, seed, host, M1 timing source,
+`workload_parameter_status`, 평균·표준편차·95% CI가 기록된다. `dirty:false`
+manifest entry가 아닌 결과는 논문 수치로 사용하지 않는다.
+
+### 8.3 기존 민감도 실행기
+
 ```powershell
 python -m simulator.io_sensitivity --out $out
 python -m simulator.qps_io_sensitivity --out $out
@@ -486,6 +525,10 @@ forge 또는 anvil 명령이 없으면 실험을 시작하지 말고 §3.2의 Fo
 - python -m crypto.env_check --out paper/artifacts/replication/windows_host2
 
 실험 1: A3 요인분해
+- 현재 저장소에 `simulator.arm_factorization` 실행기가 있으면 새 코드를
+  다시 만들지 말고 아래 명령을 실행하라. 실행기가 없을 때만 필요한 최소
+  구현을 추가하라.
+- `python -m simulator.arm_factorization --out paper/artifacts/replication/windows_host2 --seeds 42,43,44,45,46 --prefix m2_arm_factorization_windows_host2`
 - 기존 A2와 A3의 eligibility를 유지하라.
 - 다음 세 변형을 별도 arm으로 구현하라.
   a) A3-order-only: A3 adaptive order, rotation=False(DEK-only)
@@ -502,6 +545,10 @@ forge 또는 anvil 명령이 없으면 실험을 시작하지 말고 §3.2의 Fo
   테스트를 추가하라.
 
 실험 3: 보존등급 비율 parameter sweep
+- 현재 저장소에 `simulator.class_mix_sensitivity` 실행기가 있으면 새 코드를
+  다시 만들지 말고 아래 명령을 실행하라. 실행기가 없을 때만 필요한 최소
+  구현을 추가하라.
+- `python -m simulator.class_mix_sensitivity --out paper/artifacts/replication/windows_host2 --seeds 42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71 --prefix m2_class_mix_windows_host2`
 - payload median=4096, payload sigma=1.0, expiry_mode=baseline을 고정하라.
 - P5/P10/P30 class share만 바꿔라.
 - 최소한 다음 비율을 사용하라.
