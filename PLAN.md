@@ -362,6 +362,8 @@ struct PolicyRecord {
   `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
   `m2_qps_io_sensitivity_runs.csv`, `m2_qps_io_sensitivity_summary.csv`,
   `m2_qps_io_sensitivity_summary.json`,
+  `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
+  `m2_worker_sensitivity_summary.json`,
   `m2_rewrap_calibration.csv`, `fig_exposure.svg`
 - `paper/artifacts/m3_gas.csv`, `m3_shred.json`
 - `paper/artifacts/env_notes.md`, `run_manifest.json`, `hypotheses.json`
@@ -394,7 +396,8 @@ struct PolicyRecord {
   `rewrite_bytes` CSV, 실제 rewrap calibration, 5-seed CI·ρ 민감도 및
   30-seed robustness artifact와 paired effect CI, 연속형 위험 우선 baseline,
   IO 가정 민감도, N≤8 exact scheduling oracle, paired percentile-bootstrap
-  robustness interval, KMS-QPS × IO two-factor sensitivity.
+  robustness interval, KMS-QPS × IO two-factor sensitivity, worker-parallelism
+  sensitivity.
   같은 시드 재실행 시 CSV 동일(해시 비교). §3.6 모형값과 방향이 맞는지 교차검증.
 
 ### M3 — 온체인 Crypto-Shredding
