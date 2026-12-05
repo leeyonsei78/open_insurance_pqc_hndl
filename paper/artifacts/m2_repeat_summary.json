@@ -1,10 +1,10 @@
 {
-  "run_id": "20261205T090251Z-M2-repeat-seeds5",
-  "git_commit": "be14455ab6a5eba9d7a91fe8203e16815446b667",
+  "run_id": "20261205T090619Z-M2-repeat-seeds5",
+  "git_commit": "d66d5ec69cd003e703b7161bd301d534489f64a8",
   "dirty": false,
   "measurement_type": "simulation_repeat_and_assumption_sensitivity",
-  "started_at": "2026-12-05T09:02:51.418527Z",
-  "finished_at": "2026-12-05T09:03:08.864103Z",
+  "started_at": "2026-12-05T09:06:19.415490Z",
+  "finished_at": "2026-12-05T09:06:28.061504Z",
   "host": {
     "os": "Windows-11-10.0.26200-SP0",
     "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
@@ -36,7 +36,9 @@
     "path": "paper/artifacts/microbench.csv",
     "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
     "wrap_p50_us": 39.0,
-    "unwrap_p50_us": 55.05
+    "unwrap_p50_us": 55.05,
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv"
   },
   "artifacts": {
     "runs": "paper/artifacts/m2_repeat_runs.csv",
