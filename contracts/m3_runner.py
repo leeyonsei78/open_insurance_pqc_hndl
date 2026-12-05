@@ -99,6 +99,10 @@ def _word(value: int) -> str:
 
 
 def _send(rpc: str, address: str, signature: str, *arguments: object) -> dict[str, Any]:
+    encoded_arguments = [
+        str(argument).lower() if isinstance(argument, bool) else str(argument)
+        for argument in arguments
+    ]
     return _receipt(
         [
             "cast",
@@ -110,12 +114,16 @@ def _send(rpc: str, address: str, signature: str, *arguments: object) -> dict[st
             ANVIL_PRIVATE_KEY,
             address,
             signature,
-            *(str(argument) for argument in arguments),
+            *encoded_arguments,
         ]
     )
 
 
 def _call(rpc: str, address: str, signature: str, *arguments: object) -> str:
+    encoded_arguments = [
+        str(argument).lower() if isinstance(argument, bool) else str(argument)
+        for argument in arguments
+    ]
     result = _run(
         [
             "cast",
@@ -124,13 +132,17 @@ def _call(rpc: str, address: str, signature: str, *arguments: object) -> str:
             rpc,
             address,
             signature,
-            *(str(argument) for argument in arguments),
+            *encoded_arguments,
         ]
     )
     return result.stdout.strip()
 
 
 def _expect_revert(rpc: str, address: str, signature: str, *arguments: object) -> bool:
+    encoded_arguments = [
+        str(argument).lower() if isinstance(argument, bool) else str(argument)
+        for argument in arguments
+    ]
     result = _run(
         [
             "cast",
@@ -142,7 +154,7 @@ def _expect_revert(rpc: str, address: str, signature: str, *arguments: object) -
             ANVIL_PRIVATE_KEY,
             address,
             signature,
-            *(str(argument) for argument in arguments),
+            *encoded_arguments,
         ],
         check=False,
     )
