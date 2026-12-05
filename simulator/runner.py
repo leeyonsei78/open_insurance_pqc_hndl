@@ -336,6 +336,8 @@ def run_m2(
             "sha256": hashlib.sha256(M1_CSV.read_bytes()).hexdigest(),
             "wrap_p50_us": timing.wrap_us,
             "unwrap_p50_us": timing.unwrap_us,
+            "rewrap_p50_us_used": timing.rewrap_us,
+            "timing_source": timing.source,
             "wrapped_dek_bytes": timing.wrapped_dek_bytes,
         },
         "cross_checks": {

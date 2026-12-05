@@ -41,7 +41,7 @@ def test_scheduler_metrics_keep_excluded_records_at_zero_exposure() -> None:
         kms_qps=200,
         workers=1,
         io_bytes_per_second=5_000_000,
-        timing=M1Timing(39.0, 55.0, 1148, "test"),
+        timing=M1Timing(39.0, 55.0, 92.8, 1148, "test"),
     )
     metrics = summarize(records, result)
     assert metrics["excluded_records"] > 0

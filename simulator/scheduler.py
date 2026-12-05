@@ -15,6 +15,7 @@ from .policy import select_records
 class M1Timing:
     wrap_us: float
     unwrap_us: float
+    rewrap_us: float
     wrapped_dek_bytes: int
     source: str
 
@@ -57,6 +58,16 @@ def load_m1_timing(path: Path) -> M1Timing:
     }
     if "wrap" not in target or "unwrap" not in target:
         raise ValueError("M1 native ML-KEM wrap/unwrap rows are missing")
+    calibration_path = path.with_name("m2_rewrap_calibration.csv")
+    rewrap_us = float(target["rewrap"]["p50_us"])
+    source = str(path).replace("\\", "/")
+    if calibration_path.exists():
+        calibration_rows = list(
+            csv.DictReader(calibration_path.open(encoding="utf-8", newline=""))
+        )
+        if calibration_rows:
+            rewrap_us = float(calibration_rows[0]["p50_us"])
+            source = f"{source};" f"{str(calibration_path).replace(chr(92), '/')}"
     size_path = path.with_name("size_table.csv")
     size_rows = list(csv.DictReader(size_path.open(encoding="utf-8", newline="")))
     size_row = next(
@@ -72,8 +83,9 @@ def load_m1_timing(path: Path) -> M1Timing:
     return M1Timing(
         wrap_us=float(target["wrap"]["p50_us"]),
         unwrap_us=float(target["unwrap"]["p50_us"]),
+        rewrap_us=rewrap_us,
         wrapped_dek_bytes=int(size_row["wrapped_dek_bytes"]),
-        source=str(path).replace("\\", "/"),
+        source=source,
     )
 
 
@@ -118,7 +130,7 @@ def simulate(
                 max(0.0, wrap_start - unwrap_finish),
             ]
         )
-        cpu_seconds = (timing.unwrap_us + timing.wrap_us) / 1_000_000.0
+        cpu_seconds = timing.rewrap_us / 1_000_000.0
         rewrite_bytes = (
             record.payload_bytes + timing.wrapped_dek_bytes
             if selection.rotation

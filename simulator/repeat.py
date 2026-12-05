@@ -250,6 +250,8 @@ def run_repeats(out: Path = ARTIFACTS) -> dict[str, Any]:
             "sha256": hashlib.sha256(M1_CSV.read_bytes()).hexdigest(),
             "wrap_p50_us": timing.wrap_us,
             "unwrap_p50_us": timing.unwrap_us,
+            "rewrap_p50_us_used": timing.rewrap_us,
+            "timing_source": timing.source,
         },
         "artifacts": {
             "runs": "paper/artifacts/m2_repeat_runs.csv",
