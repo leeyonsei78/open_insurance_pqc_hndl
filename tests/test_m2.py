@@ -4,9 +4,9 @@ import math
 
 from simulator.ledger import generate_ledger, ledger_sha256
 from simulator.metrics import summarize
-from simulator.policy import select_records
+from simulator.policy import select_continuous, select_records
 from simulator.repeat import _effective_ew
-from simulator.scheduler import M1Timing, simulate
+from simulator.scheduler import M1Timing, simulate, simulate_selection
 
 
 def test_synthetic_ledger_is_deterministic_and_class_balanced() -> None:
@@ -49,3 +49,21 @@ def test_scheduler_metrics_keep_excluded_records_at_zero_exposure() -> None:
     assert metrics["rewrite_bytes"] == metrics["kms_operations"] // 2 * 1148
     assert math.isclose(_effective_ew(records, result, 0.0), metrics["E_w_days"])
     assert _effective_ew(records, result, 1.0) >= metrics["E_w_days"]
+
+
+def test_continuous_priority_baseline_is_deterministic() -> None:
+    records = generate_ledger(1000, 42)
+    selection = select_continuous(records)
+    remaining = [record.remaining_years for record in selection.ordered]
+    assert remaining == sorted(remaining, reverse=True)
+    result = simulate_selection(
+        records,
+        selection=selection,
+        arm="C1",
+        q_day=2033,
+        kms_qps=200,
+        workers=1,
+        io_bytes_per_second=5_000_000,
+        timing=M1Timing(39.0, 55.0, 92.8, 1148, "test"),
+    )
+    assert result.policy_definition.startswith("continuous remaining-retention")

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .ledger import SyntheticRecord
-from .policy import select_records
+from .policy import PolicySelection, select_records
 
 
 @dataclass(frozen=True)
@@ -89,9 +89,10 @@ def load_m1_timing(path: Path) -> M1Timing:
     )
 
 
-def simulate(
+def _simulate_selection(
     records: list[SyntheticRecord],
     *,
+    selection: PolicySelection,
     arm: str,
     q_day: int,
     kms_qps: int,
@@ -99,11 +100,10 @@ def simulate(
     io_bytes_per_second: int,
     timing: M1Timing,
 ) -> ScheduleResult:
-    """Run a two-KMS-call-per-record migration simulation."""
+    """Run a two-KMS-call-per-record simulation for a chosen selection."""
 
     if kms_qps <= 0 or workers <= 0 or io_bytes_per_second <= 0:
         raise ValueError("kms_qps, workers, and io_bytes_per_second must be positive")
-    selection = select_records(records, arm, q_day)
     worker_heap = [(0.0, worker_id) for worker_id in range(workers)]
     heapq.heapify(worker_heap)
     kms_available = 0.0
@@ -169,4 +169,53 @@ def simulate(
         kms_operations=2 * len(selection.eligible_ids),
         rewrite_bytes=sum(item.rewrite_bytes for item in completions.values()),
         policy_definition=selection.definition,
+    )
+
+
+def simulate(
+    records: list[SyntheticRecord],
+    *,
+    arm: str,
+    q_day: int,
+    kms_qps: int,
+    workers: int,
+    io_bytes_per_second: int,
+    timing: M1Timing,
+) -> ScheduleResult:
+    """Run a two-KMS-call-per-record migration simulation."""
+
+    return _simulate_selection(
+        records,
+        selection=select_records(records, arm, q_day),
+        arm=arm,
+        q_day=q_day,
+        kms_qps=kms_qps,
+        workers=workers,
+        io_bytes_per_second=io_bytes_per_second,
+        timing=timing,
+    )
+
+
+def simulate_selection(
+    records: list[SyntheticRecord],
+    *,
+    selection: PolicySelection,
+    arm: str,
+    q_day: int,
+    kms_qps: int,
+    workers: int,
+    io_bytes_per_second: int,
+    timing: M1Timing,
+) -> ScheduleResult:
+    """Run the scheduler with an externally constructed deterministic policy."""
+
+    return _simulate_selection(
+        records,
+        selection=selection,
+        arm=arm,
+        q_day=q_day,
+        kms_qps=kms_qps,
+        workers=workers,
+        io_bytes_per_second=io_bytes_per_second,
+        timing=timing,
     )

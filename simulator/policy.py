@@ -57,6 +57,29 @@ def _adaptive_order(records: Iterable[SyntheticRecord]) -> tuple[SyntheticRecord
     return tuple(ordered)
 
 
+def select_continuous(records: list[SyntheticRecord]) -> PolicySelection:
+    """Select all records by descending continuous remaining retention."""
+
+    ordered = tuple(
+        sorted(
+            records,
+            key=lambda record: (
+                -record.remaining_years,
+                record.expires_at,
+                record.record_id,
+            ),
+        )
+    )
+    eligible = frozenset(record.record_id for record in ordered)
+    return PolicySelection(
+        ordered,
+        eligible,
+        frozenset(),
+        False,
+        "continuous remaining-retention priority (descending r_i)",
+    )
+
+
 def select_records(
     records: list[SyntheticRecord], arm: str, q_day: int
 ) -> PolicySelection:
