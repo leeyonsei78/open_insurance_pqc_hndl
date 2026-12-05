@@ -1,0 +1,28 @@
+{
+  "run_id": "20261205T102322Z-M1-storage-calibration",
+  "git_commit": "1792a13b582ac5ccb259223a22ae85100f185607",
+  "dirty": false,
+  "measurement_type": "local_synthetic_envelope_storage_calibration",
+  "started_at": "2026-12-05T10:23:22.982375Z",
+  "finished_at": "2026-12-05T10:23:30.999010Z",
+  "python": "3.13.3",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count": 12
+  },
+  "params": {
+    "n": 1000,
+    "warmup": 50,
+    "suite": "ml-kem-768-native",
+    "backend": "native",
+    "source_size_table": "paper/artifacts/size_table.csv",
+    "source_size_table_sha256": "7c05a585de562fbc6623a51d52be2e073532cdb14c7d59a1a8377d7c00f5541c",
+    "storage_scope": "local tempfile filesystem",
+    "fsync": true,
+    "payload_fixture": "synthetic random ciphertext bytes; not retained"
+  },
+  "artifacts": {
+    "calibration": "paper/artifacts/m1_storage_calibration.csv"
+  }
+}

@@ -237,6 +237,24 @@ payload 재작성 부담 때문에 A3가 A2보다 높다. 따라서 A3는 항상
 순서는 네 IO 시나리오에서 유지됐다. 전체 구간은
 `m2_io_sensitivity_summary.csv`에 기록했다.
 
+### 6.1 합성 envelope 로컬 저장소 calibration
+
+native M1 artifact의 envelope 크기를 사용해 합성 ciphertext와 wrapped-DEK
+바이트만으로 Windows 임시 파일시스템의 실제 파일 연산을 별도 측정했다.
+DEK-only 연산은 wrapped-DEK 영역만 in-place로 쓰고, rotation은 전체
+envelope을 임시 파일에 쓴 뒤 atomic replace했다. 각 연산은 워밍업 50회
+후 1,000회 측정했으며 `fsync`를 사용했다.
+
+| 연산 | 논리 재작성 바이트 | 파일 쓰기 바이트 | p50 (µs) | p95 (µs) | p50 기준 논리 처리량 (MiB/s) |
+|---|---:|---:|---:|---:|---:|
+| DEK-only in-place | 1148 | 1148 | 3968.8500000000004 | 5010.110000000001 | 0.2758527319587223 |
+| Payload rotation + atomic replace | 5280 | 5280 | 3855.55 | 4609.084999999999 | 1.3060135105562112 |
+
+이는 해당 호스트의 임시 파일시스템·buffering·`fsync` 동작을 측정한
+것이며, 운영 object storage나 KMS benchmark가 아니다. 따라서 M2의
+가정 IO 속도를 대체하지 않고, 두 저장 경로가 서로 다른 write footprint를
+갖는지 확인하는 host-specific calibration으로 해석한다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 

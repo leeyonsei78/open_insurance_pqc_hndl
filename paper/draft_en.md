@@ -239,8 +239,12 @@ approximation. A separate C1 baseline orders every eligible record by
 descending continuous remaining retention, without expiry exclusion or
 payload rotation. The assumed IO rate was varied over `1`, `5`, `50`, and
 `500` MB/s in a separate 30-seed sensitivity run; these are model scenarios,
-not storage measurements. M3 used a local Anvil chain with chain ID `31337`
-and record levels `1`, `100`, and `1000`.
+not storage measurements. A separate local storage calibration used the
+synthetic native ML-KEM envelope sizes, `1000` observations, `50` warm-ups,
+and `fsync` on a Windows temporary filesystem; it was not substituted into
+the M2 model because it is not an end-to-end storage benchmark. M3 used a
+local Anvil chain with chain ID `31337` and record levels `1`, `100`, and
+`1000`.
 
 ### 3.2 M1 envelope benchmark
 
@@ -555,6 +559,24 @@ slower assumed storage rate. A1, A2, and C1 preserve their relative ordering
 across all four scenarios. Thus A3 is a storage-dependent optimization, not
 a uniformly superior policy.
 
+### 4.9 Local synthetic-envelope storage calibration
+
+The storage calibration measured actual local file operations using only
+synthetic ciphertext and wrapped-DEK bytes sized from the native M1 artifact.
+DEK-only re-wrapping updated the wrapped-DEK region in place; rotation wrote a
+complete temporary envelope and atomically replaced the original.
+
+| Operation | Logical rewrite bytes | File-write bytes | p50 (µs) | p95 (µs) | Logical throughput at p50 (MiB/s) |
+|---|---:|---:|---:|---:|---:|
+| DEK-only in-place | 1148 | 1148 | 3968.8500000000004 | 5010.110000000001 | 0.2758527319587223 |
+| Payload rotation + atomic replace | 5280 | 5280 | 3855.55 | 4609.084999999999 | 1.3060135105562112 |
+
+These values characterize this host's temporary filesystem, buffering, and
+`fsync` behavior for the synthetic fixture. They do not estimate production
+object storage, a vendor KMS, or a durable storage service. The calibration
+nevertheless confirms that DEK-only and payload rotation have distinct write
+paths and should not be represented by one universal IO assumption.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -597,7 +619,9 @@ the IO rate is an assumed model parameter and CPU service is drawn from M1
 measurements. The IO sensitivity makes the tradeoff explicit: at the lowest
 assumed rate, A3 loses its advantage over A2. A deployment decision therefore
 requires a storage-throughput estimate rather than treating payload rotation
-as universally beneficial.
+as universally beneficial. The local calibration is useful as a host-specific
+sanity check, but its temporary-filesystem scope prevents direct substitution
+for an operational storage benchmark.
 
 ### 5.4 Crypto-shredding evidence
 
@@ -616,9 +640,10 @@ deterministic scheduler simulation driven by an independent native rewrap
 calibration and assumed IO rates; it is not an end-to-end KMS or storage
 deployment. Third, the 30-seed robustness and IO sensitivity runs provide
 model robustness, not a population-level statistical guarantee. Fourth, the
-M1 native and
+local storage calibration is a single-host temporary-filesystem measurement.
+Fifth, the M1 native and
 pure-Python latency paths must not be interpreted as an algorithm-only
-comparison. Fifth, local Anvil gas is sensitive to compiler, optimizer, and
+comparison. Sixth, local Anvil gas is sensitive to compiler, optimizer, and
 execution configuration and is not a mainnet gas forecast. Finally, the
 local hybrid combination uses X25519, ML-KEM-768, and HKDF-SHA256 as recorded
 in the repository; its standardization status remains unresolved and the
@@ -663,6 +688,7 @@ committed artifacts:
   `m2_continuous_baseline_effects.csv`, `m2_continuous_baseline_effects.json`,
   `m2_io_sensitivity_runs.csv`, `m2_io_sensitivity_summary.csv`,
   `m2_io_sensitivity_summary.json`,
+  `m1_storage_calibration.csv`, `m1_storage_calibration.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

@@ -356,6 +356,7 @@ struct PolicyRecord {
   `m2_continuous_baseline_summary.json`, `m2_continuous_baseline_effects.csv`,
   `m2_continuous_baseline_effects.json`, `m2_io_sensitivity_runs.csv`,
   `m2_io_sensitivity_summary.csv`, `m2_io_sensitivity_summary.json`,
+  `m1_storage_calibration.csv`, `m1_storage_calibration.json`,
   `m2_rewrap_calibration.csv`, `fig_exposure.svg`
 - `paper/artifacts/m3_gas.csv`, `m3_shred.json`
 - `paper/artifacts/env_notes.md`, `run_manifest.json`, `hypotheses.json`
@@ -374,9 +375,11 @@ struct PolicyRecord {
 
 ### M1 — 봉투 암호화 마이크로벤치
 
-- `crypto/kem.py`(5체계 어댑터), `crypto/envelope.py`(seal/rewrap/rotate/shred), `crypto/bench.py`.
+- `crypto/kem.py`(5체계 어댑터), `crypto/envelope.py`(seal/rewrap/rotate/shred),
+  `crypto/bench.py`, `crypto/storage_calibration.py`.
 - **완료 기준**: N=1,000, 워밍업 50, p50/p95가 담긴 CSV 2종. seal→rewrap→unwrap→open 왕복 테스트.
-  바이트 표는 구현 저장형식(seed/expanded)을 구분해 기록.
+  바이트 표는 구현 저장형식(seed/expanded)을 구분해 기록하고, 합성 envelope의
+  DEK-only·payload rotation 로컬 파일 연산은 별도 calibration으로 기록한다.
 
 ### M2 — 합성 원장 재래핑 시뮬레이션
 

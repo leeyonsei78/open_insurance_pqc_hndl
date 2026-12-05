@@ -9,6 +9,7 @@
 - 검증 참고문헌 및 인용 경계: `references_verified.md`
 - M1 실측, M2 5-seed 사전등록 반복, 30-seed robustness, paired effect CI
 - 연속형 위험 우선 baseline C1 및 IO 속도 민감도
+- 합성 envelope의 DEK-only·payload rotation 로컬 저장소 calibration
 - M3 로컬 Anvil gas·상태전이·통제된 복호화 실패 검증
 - 실행 provenance: `paper/artifacts/run_manifest.json`
 - 모든 실험 데이터: 합성 원장과 로컬 산출물만 사용
@@ -30,6 +31,8 @@
 
 - M2는 실제 KMS/HSM·운영 스토리지 benchmark가 아닌 결정론적 시뮬레이션이다.
 - IO 속도는 가정 파라미터이며, 민감도에서 A3의 순위가 뒤집힐 수 있음을 확인했다.
+- 로컬 storage calibration은 단일 Windows 임시 파일시스템과 합성 envelope에
+  한정되며 운영 object storage 성능을 대표하지 않는다.
 - 30개 seed는 같은 합성 원장 생성모형과 호스트를 공유한다.
 - P5/P10/P30과 만료 제외는 법률 판단이 아닌 정책 모델이다.
 - Crypto-Shredding 결과는 통제된 DEK 참조 제거와 상태전이 감사 기록이지,
