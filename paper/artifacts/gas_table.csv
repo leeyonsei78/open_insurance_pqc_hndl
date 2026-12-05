@@ -1,0 +1,13 @@
+n,operation,storage_phase,gas_used
+1,register,new_slot_first,72882
+1,register,new_slot_steady,72882
+1,recordMigration,existing_record,52120
+1,shredPolicy,existing_record_expired,31634
+100,register,new_slot_first,72882
+100,register,new_slot_steady,72870
+100,recordMigration,existing_record,52108
+100,shredPolicy,existing_record_expired,31622
+1000,register,new_slot_first,72882
+1000,register,new_slot_steady,72882
+1000,recordMigration,existing_record,52108
+1000,shredPolicy,existing_record_expired,31634

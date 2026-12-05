@@ -1,0 +1,28 @@
+{
+  "run_id": "20261205T083449Z-M3-anvil",
+  "git_commit": "0a40705a91718d378f947e28486d974281809828",
+  "dirty": false,
+  "backend": "anvil-local",
+  "anvil": {
+    "rpc": "local-only",
+    "chain_id": 31337
+  },
+  "contract": "EncryptedPolicyRegistry",
+  "verification": {
+    "state_before_shred": 2,
+    "state_after_shred": 3,
+    "expected_shedded_state": 3,
+    "shred_ok": true,
+    "ciphertext_commitment_still_verifies": true,
+    "decrypt_fail_after_controlled_dek_discard": true,
+    "pre_expiry_shred_rejected": true,
+    "legal_hold_shred_rejected": true,
+    "register_gas": 72882,
+    "migration_gas": 52120,
+    "shred_gas": 31634
+  },
+  "caveat": "This records controlled DEK-reference removal plus an on-chain state transition; it is not a mathematical proof that every backup or external DEK copy was destroyed.",
+  "artifacts": {
+    "gas_table": "paper/artifacts/gas_table.csv"
+  }
+}

@@ -82,5 +82,31 @@
       "figure": "paper/artifacts/fig_exposure.svg"
     },
     "ledger_sha256": "b2839f17f81b746bb6432582b2e0593f6bfa30a08c893142bd10e07b1989daa0"
+  },
+  {
+    "run_id": "20261205T083449Z-M3-anvil",
+    "git_commit": "0a40705a91718d378f947e28486d974281809828",
+    "dirty": false,
+    "python": "3.13.3",
+    "backend": "anvil-local",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "cpu_count": 12
+    },
+    "params": {
+      "record_levels": [
+        1,
+        100,
+        1000
+      ],
+      "chain_id": 31337
+    },
+    "started_at": "2026-12-05T08:33:12.515390Z",
+    "finished_at": "2026-12-05T08:34:49.949855Z",
+    "artifacts": {
+      "gas_table": "paper/artifacts/gas_table.csv",
+      "shred_verification": "paper/artifacts/shred_verification.json"
+    }
   }
 ]
