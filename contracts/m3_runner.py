@@ -150,25 +150,27 @@ def _expect_revert(rpc: str, address: str, signature: str, *arguments: object) -
 
 
 def _deploy(rpc: str) -> str:
+    artifact = json.loads(REGISTRY_ARTIFACT.read_text(encoding="utf-8"))
+    bytecode = artifact["bytecode"]["object"]
     result = _run(
         [
-            "forge",
-            "create",
+            "cast",
+            "send",
+            "--create",
+            "0x" + bytecode,
             "--json",
             "--rpc-url",
             rpc,
             "--private-key",
             ANVIL_PRIVATE_KEY,
-            "src/EncryptedPolicyRegistry.sol:EncryptedPolicyRegistry",
         ],
-        cwd=CONTRACTS,
     )
     output = f"{result.stdout}\n{result.stderr}"
     try:
         payload = json.loads(result.stdout)
     except json.JSONDecodeError:
         payload = {}
-    address = payload.get("deployedTo") or payload.get("contractAddress")
+    address = payload.get("contractAddress") or payload.get("contract_address")
     if address:
         return str(address)
     match = re.search(r"deployed\s+to:\s*(0x[a-fA-F0-9]{40})", output, re.IGNORECASE)
