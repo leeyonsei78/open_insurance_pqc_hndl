@@ -1,0 +1,352 @@
+# 다른 Windows 노트북에서 재현 실험하기
+
+이 문서는 저장소의 합성 원장·로컬 암호·로컬 시뮬레이터를 **다른 물리적
+Windows PC**에서 재실행하고, 결과를 GitHub에 보존하는 절차를 정의한다.
+실험자는 먼저 GitHub의 이 파일을 연다.
+
+<https://github.com/leeyonsei78/open_insurance_pqc_hndl/blob/main/REPLICATION_WINDOWS.md>
+
+이 실험은 실제 보험 데이터, 고객 식별자, DEK·개인키, 운영 KMS/HSM,
+외부 RPC, 메인넷·테스트넷을 사용하지 않는다. 모든 입력은 시드가 고정된
+합성 데이터다.
+
+## 1. 다른 PC의 역할과 결과 해석
+
+다른 노트북은 `host2`라는 **독립 물리 호스트**로 기록한다.
+
+- Windows 11이 권장된다. Windows 버전, CPU, RAM, 논리 코어 수는 반드시
+  `run_manifest.json`에 남긴다.
+- 같은 Windows라도 다른 물리 PC이면 replication으로 사용할 수 있다.
+- M1 지연과 파일시스템 지연은 호스트별 값이다. 주 호스트와 합쳐 평균내지
+  않는다.
+- M2 결정론적 시뮬레이션의 `E_w`, arm 순위, 정책 출력은 주 호스트와
+  비교한다. QPS·IO는 시뮬레이터 파라미터이며 운영 KMS 성능이 아니다.
+- 두 번째 PC의 native ML-KEM 지원 여부가 달라도 실패가 아니다. backend와
+  환경을 기록하고, native와 pure-Python 지연을 서로 비교하지 않는다.
+
+## 2. GitHub에서 코드 받기
+
+PowerShell에서 저장소를 받을 위치를 정하고, 작업 브랜치를 만든다.
+
+```powershell
+Set-Location C:\work
+git clone https://github.com/leeyonsei78/open_insurance_pqc_hndl.git
+Set-Location .\open_insurance_pqc_hndl
+git pull --rebase
+git switch -c experiment/windows-host2
+git rev-parse HEAD
+```
+
+`git rev-parse HEAD`의 결과를 실험 기록에 적는다. 실험 중에는 코드를
+수정하지 않는다. 재현 대상 commit이 정해져 있으면 `git checkout <commit>`
+으로 고정하고, 마지막에 그 hash를 `host2_comparison.md`에 기록한다.
+
+## 3. Windows 환경 준비
+
+Python 3.13.x, Git, PowerShell을 준비한다. Foundry 실험까지 수행하려면
+`forge`와 `anvil`도 설치한다.
+
+```powershell
+python --version
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -U pip
+pip install -r requirements.txt
+python -m pytest -q
+forge --version
+anvil --version
+```
+
+PowerShell 실행 정책 때문에 가상환경 활성화가 막히면, 현재 사용자 범위에서
+한 번만 다음을 실행한 뒤 다시 활성화한다.
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+## 4. 결과 저장 위치를 먼저 만든다
+
+주 호스트의 기존 artifact를 덮어쓰지 않도록 반드시 별도 디렉터리를 사용한다.
+중괄호 확장은 사용하지 않는다.
+
+```powershell
+$out = "paper\artifacts\replication\windows_host2"
+New-Item -ItemType Directory -Force -Path $out
+```
+
+GitHub에 저장할 최종 위치는 다음과 같다.
+
+```text
+paper/artifacts/replication/windows_host2/
+├── run_manifest.json
+├── m0_smoke.json
+├── env_notes.md
+├── microbench.csv
+├── size_table.csv
+├── m2_rewrap_calibration.csv
+├── m2_rewrap_calibration.json
+├── m1_storage_e2e_windows_host2.csv
+├── m1_storage_e2e_windows_host2.json
+├── m2_*.csv
+├── m2_*.json
+└── host2_comparison.md
+```
+
+주 호스트의 `paper/artifacts/microbench.csv`, `m2_*.csv`,
+`run_manifest.json`은 덮어쓰지 않는다.
+
+## 5. M0 환경 확인
+
+```powershell
+python -m crypto.env_check --out $out
+```
+
+`m0_smoke.json`과 `env_notes.md`에 OS, Python, cryptography,
+`kyber-py`, backend, CPU, RAM을 기록한다. 비밀키·DEK·평문은 파일에
+생기지 않는다.
+
+`run_manifest.json`의 `dirty: false` 원칙을 지키려면, 새 산출물이 생긴
+뒤 다음 단계로 넘어가기 전에 commit한다.
+
+```powershell
+git add $out
+git commit -m "M4: record Windows host2 environment"
+```
+
+## 6. M1 암호·저장소 실험
+
+각 명령은 기존 artifact를 덮어쓰지 않고 `$out` 아래에 결과를 만든다.
+manifest의 `dirty: false`를 유지하려면 각 명령 뒤에 산출물을 commit한다.
+
+### 6.1 암호 suite benchmark
+
+```powershell
+python -m crypto.bench --out $out
+git add $out
+git commit -m "M1: measure Windows host2 crypto benchmark"
+```
+
+이 명령은 `microbench.csv`, `size_table.csv`를 생성한다. 내부적으로
+조합별 워밍업과 1,000회 측정을 수행한다.
+
+### 6.2 native rewrap calibration
+
+```powershell
+python -m crypto.calibration --out $out
+git add $out
+git commit -m "M1: record Windows host2 rewrap calibration"
+```
+
+native ML-KEM이 없는 PC에서는 명령 실패를 숨기지 않는다. `env_notes.md`에
+fallback을 기록하고, 해당 PC의 native 지연 결과를 논문 수치로 사용하지 않는다.
+
+### 6.3 local storage calibration
+
+```powershell
+python -m crypto.storage_calibration --out $out
+git add $out
+git commit -m "M1: record Windows host2 storage calibration"
+```
+
+### 6.4 end-to-end envelope storage benchmark
+
+`--prefix`로 host2 전용 파일명을 사용한다.
+
+```powershell
+python -m crypto.storage_e2e --out $out --prefix m1_storage_e2e_windows_host2
+git add $out
+git commit -m "M1: measure Windows host2 envelope storage"
+```
+
+이 결과는 주 호스트와 합산하지 않고, payload 크기·write footprint·검증
+성공 여부를 호스트별로 비교한다.
+
+## 7. M2 독립 물리 호스트 실험
+
+### 중요: M2 timing 입력의 출처
+
+`simulator.runner`와 `simulator.repeat`는 저장소 루트의 커밋된
+`paper/artifacts/microbench.csv`를 M1 timing 입력으로 읽는다. 따라서
+host2의 `microbench.csv`를 루트에 복사하지 않는다.
+
+이 절차에서는:
+
+1. host2의 M1 benchmark는 host-specific artifact로 보존하고,
+2. M2 scheduler는 주 호스트와 동일한 커밋된 timing input으로 실행해
+   OS·호스트가 바뀌어도 정책 출력과 결정론이 유지되는지 확인한다.
+
+### 7.1 대표 M2 조건
+
+```powershell
+python -m simulator.runner `
+  --scheme ml-kem-768-native `
+  --arm all `
+  --n 10000 `
+  --seed 42 `
+  --kms-qps 200 `
+  --workers 1 `
+  --q-day 2033 `
+  --out $out
+git add $out
+git commit -m "M2: reproduce Windows host2 representative run"
+```
+
+명령을 실행할 때 `--out`은 반드시 `$out`으로 유지한다. 대표 조건은
+`q_day=2033`, KMS `200` QPS, worker `1`, `N=10000`, seed `42`다.
+
+### 7.2 5-seed 반복
+
+```powershell
+python -m simulator.repeat `
+  --out $out `
+  --seeds 42,43,44,45,46 `
+  --prefix m2_repeat_windows_host2
+git add $out
+git commit -m "M2: repeat Windows host2 exposure runs"
+```
+
+### 7.3 30-seed robustness
+
+```powershell
+python -m simulator.repeat `
+  --out $out `
+  --seeds 42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71 `
+  --prefix m2_robustness_windows_host2
+git add $out
+git commit -m "M2: add Windows host2 robustness runs"
+```
+
+### 7.4 연속형 baseline
+
+```powershell
+python -m simulator.continuous_baseline --out $out
+git add $out
+git commit -m "M2: add Windows host2 continuous baseline"
+```
+
+## 8. 전체 민감도 재현(선택)
+
+논문에 있는 모든 M2 민감도를 재현하려면 다음 명령을 `$out`에 대해
+차례로 실행한다. 각 명령이 끝날 때마다 `git add $out`과 commit을 수행한다.
+
+```powershell
+python -m simulator.io_sensitivity --out $out
+python -m simulator.qps_io_sensitivity --out $out
+python -m simulator.worker_sensitivity --out $out
+python -m simulator.scale_sensitivity --out $out
+python -m simulator.workload_sensitivity --out $out
+python -m simulator.exact_oracle --out $out
+python -m simulator.bootstrap_effects --out $out
+```
+
+예를 들어 첫 명령 뒤에는 다음처럼 저장한다.
+
+```powershell
+git add $out
+git commit -m "M2: add Windows host2 IO sensitivity"
+```
+
+나머지 명령도 `qps-io`, `worker`, `scale`, `workload`, `exact-oracle`,
+`bootstrap` 순서로 각각 별도 commit한다. 이미 생성된 산출물을 다시
+덮어쓰지 않으려면 각 실행 전에 `$out`의 기존 파일명과 `--out`을 확인한다.
+
+## 9. host2 비교 기록 작성
+
+실험이 끝나면 다음 파일을 직접 작성한다.
+
+```text
+paper/artifacts/replication/windows_host2/host2_comparison.md
+```
+
+최소한 다음 항목을 포함한다.
+
+```markdown
+# Windows host2 comparison
+
+- Git commit:
+- OS:
+- CPU / RAM / logical CPUs:
+- Python:
+- cryptography:
+- kyber-py:
+- forge / anvil:
+- backend:
+- primary artifact:
+- host2 artifact:
+
+## M2 deterministic comparison
+
+- A0/A1/A2/A3/B1 ordering:
+- E_w values:
+- ledger SHA-256:
+- byte-identical CSV 여부:
+
+## Host-specific measurements
+
+- M1 latency는 primary와 host2를 pooled estimate로 사용하지 않음
+- storage latency는 host별로 별도 보고
+- 차이가 난 항목과 가능한 원인:
+```
+
+M2의 arm 순위가 다르면 결과를 숨기거나 주 호스트 파일로 덮어쓰지 않는다.
+두 artifact를 모두 보존하고, ledger hash·commit·환경 차이를 먼저 조사한다.
+
+## 10. manifest와 비밀 확인
+
+`run_manifest.json`의 각 실행은 `dirty: false`여야 논문용으로 사용할 수
+있다. PowerShell에서 확인한다.
+
+```powershell
+python -c "import json; p=r'paper\artifacts\replication\windows_host2\run_manifest.json'; d=json.load(open(p, encoding='utf-8')); assert d and all(not x.get('dirty', True) for x in d); print('all manifest entries: dirty=false')"
+```
+
+`dirty: true`가 있으면 JSON을 손으로 고치지 않는다. 이전 commit에서
+작업 트리를 깨끗하게 만든 뒤 해당 단계부터 다시 실행한다.
+
+다음 항목은 commit하지 않는다.
+
+- `.venv/`
+- `simulator/runs/`
+- 개인키, DEK, wrap key, `.env`, 인증정보
+- 실제 보험 데이터 또는 고객 식별자
+- 임시 로그와 개인 PC 경로가 포함된 비공개 파일
+
+최종 확인:
+
+```powershell
+git status --short
+git diff --check
+git log -5 --oneline
+```
+
+## 11. GitHub에 저장·공유
+
+host2 산출물과 비교 기록을 작업 브랜치에 push한다.
+
+```powershell
+git add paper\artifacts\replication\windows_host2
+git commit -m "M4: add Windows host2 replication artifacts"
+git push -u origin experiment/windows-host2
+```
+
+GitHub에서 다음 경로를 확인한다.
+
+```text
+paper/artifacts/replication/windows_host2/
+```
+
+주 호스트 결과와 합치지 말고, Pull Request 또는 maintainer 승인 후
+`main`에 병합한다. 병합 후 논문에서 사용할 수 있는 수치는
+`host2_comparison.md`와 해당 `run_manifest.json`의 commit·host 정보가
+함께 남아 있는 결과만 사용한다.
+
+## 12. 논문 반영 원칙
+
+- M1 latency와 storage latency: host별 표 또는 supplementary material로 분리
+- M2 `E_w`·arm 순위·deterministic output: 주 호스트와 host2 비교 가능
+- 두 PC의 성능을 합친 평균·p95를 만들지 않음
+- host2가 같은 arm 순위를 재현하면 “independent physical-host
+  replication”으로 표현
+- 순위가 다르면 원인을 조사하고, 결론을 자동으로 일반화하지 않음
+- 모든 새로운 숫자는 `paper/artifacts/replication/windows_host2/`의 CSV/JSON에서
+  복사하고, 원고 표 옆에 artifact 경로와 commit을 기록
