@@ -577,6 +577,36 @@ object storage, a vendor KMS, or a durable storage service. The calibration
 nevertheless confirms that DEK-only and payload rotation have distinct write
 paths and should not be represented by one universal IO assumption.
 
+### 4.10 Small-N exact scheduling oracle
+
+To distinguish a policy heuristic from an ordering artifact, a separate exact
+enumeration evaluated `N ∈ {5, 6, 7, 8}` and seeds `42`--`46`. For each arm,
+all permutations of that arm's eligible records were simulated under the same
+Q-day, KMS rate, worker count, IO rate, timing source, exclusion set, and
+rotation flag. The oracle therefore varies order only; it is not a
+full-scale optimization or a claim about production scheduling.
+
+The table reports the five-seed mean relative gap between the registered
+ordering and the best enumerated ordering at `N=8`, together with the mean
+rank of the registered ordering among all permutations. Exact-oracle intervals
+and all smaller sizes are in `m2_exact_oracle_summary.csv`.
+
+| Arm | Relative E_w gap to exact oracle | Registered-order rank |
+|---|---:|---:|
+| A0 FIFO | 0.5499080089274997 | 25785.6 / 40320 |
+| A1 tiered | 0.12239076002950293 | 535.2 / 40320 |
+| A2 expiry exclusion | 0.0661511248672524 | 2.4 |
+| A3 adaptive + rotation | 0.04230782859018381 | 2.4 |
+| B1 EDF | 0.6820712347213407 | 40320 / 40320 |
+| C1 continuous retention | 0 | 1 / 40320 |
+
+C1 reached the enumerated oracle in all 20 C1 runs across the four sizes and
+five seeds. This supports the analytical interpretation of C1 under the
+small-N simulator conditions, while the nonzero gaps for A1 and A3 show that
+their practical policy rules are not exact optimizers even on these small
+instances. The result does not establish a global optimum for the full-scale
+M2 workload.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -689,6 +719,8 @@ committed artifacts:
   `m2_io_sensitivity_runs.csv`, `m2_io_sensitivity_summary.csv`,
   `m2_io_sensitivity_summary.json`,
   `m1_storage_calibration.csv`, `m1_storage_calibration.json`,
+  `m2_exact_oracle_runs.csv`, `m2_exact_oracle_summary.csv`,
+  `m2_exact_oracle_summary.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

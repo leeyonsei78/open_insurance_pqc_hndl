@@ -143,6 +143,7 @@ python -m simulator.continuous_baseline --out paper/artifacts
 python -m simulator.effects --input paper/artifacts/m2_continuous_baseline_runs.csv --out paper/artifacts/m2_continuous_baseline_effects.csv --comparisons C1:A1
 python -m simulator.io_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
+python -m simulator.exact_oracle --out paper/artifacts
 python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
 ```
 
@@ -172,6 +173,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | **A3** | 동일 | A2 + DEK 회전(payload 재암호화) | 스토리지 병목 대조군 (선택) |
 | **B1** | 동일 | 전체 기록 earliest-expiry-first (EDF) | 단순 만료일 정렬 baseline |
 | **C1** | 동일 | 전체 레코드 잔여 보존기간 내림차순 | 연속형 위험 우선 비교군 |
+| **C1** | 동일 | 전체 레코드 잔여 보존기간 내림차순 | 연속형 위험 우선 비교군 |
 
 각 Arm은 동일 원장·동일 시드·동일 QPS에서 실행하고 `--ordering`, `--scheme` 플래그로만 전환합니다.
 
@@ -181,7 +183,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 | --- | --- | --- |
 | **M0** | 환경 점검 | Python 3.13 + `cryptography` ML-KEM-768(또는 `kyber-py` 폴백) 왕복, `forge`/`anvil` 버전, `pytest` 통과, `env_notes.md` 기록 |
 | **M1** | 봉투 암호화 마이크로벤치 | 5체계 × wrap/unwrap/rewrap, N=1,000, p50/p95, 바이트 표 CSV, 합성 envelope 로컬 저장소 calibration |
-| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1/C1, 실제 rewrap·로컬 storage calibration, 5/30-seed CI·rho·IO 민감도, 노출·makespan·p95 산출물 |
+| **M2** | 합성 원장 재래핑 시뮬레이션 | 10,000건 × KMS QPS 3수준 × A0–A3/B1/C1, 실제 rewrap·로컬 storage calibration, 5/30-seed CI·rho·IO 민감도, N≤8 exact oracle, 노출·makespan·p95 산출물 |
 | **M3** | 온체인 레지스트리 | `EncryptedPolicyRegistry.sol` `forge test` 통과, register/rotate/shred gas CSV, 파기 후 복호화 불가 테스트 |
 | **M4** | 원고·투고 준비 | `paper/draft_en.md`, `paper/summary_ko.md`, `paper/submission_readiness.md` — 모든 수치가 `paper/artifacts/`와 1:1 |
 

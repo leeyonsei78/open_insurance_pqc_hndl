@@ -255,6 +255,33 @@ envelope을 임시 파일에 쓴 뒤 atomic replace했다. 각 연산은 워밍�
 가정 IO 속도를 대체하지 않고, 두 저장 경로가 서로 다른 write footprint를
 갖는지 확인하는 host-specific calibration으로 해석한다.
 
+### 6.2 소규모 exact scheduling oracle
+
+정책 heuristic과 단순한 순서 artifact를 구분하기 위해 `N ∈ {5, 6, 7, 8}`,
+seed `42`–`46`에서 별도 exact enumeration을 수행했다. 각 arm의 eligible
+레코드에 가능한 모든 순서를 열거하고, 같은 Q-day·KMS QPS·worker·IO
+속도·M1 timing·제외 집합·rotation 조건으로 다시 시뮬레이션했다. 따라서
+이 oracle은 순서만 바꾸는 소규모 검증이며, 전체 규모의 최적화 주장이
+아니다.
+
+다음은 `N=8`에서 5개 seed의 평균이다. 상대 `E_w` gap은 등록 순서가
+열거된 최선 순서보다 얼마나 큰지, rank는 전체 순열 중 등록 순서의
+평균 순위다. 전체 크기·구간은 `m2_exact_oracle_summary.csv`에 있다.
+
+| Arm | Exact oracle 대비 상대 E_w gap | 등록 순서 rank |
+|---|---:|---:|
+| A0 FIFO | 0.5499080089274997 | 25785.6 / 40320 |
+| A1 차등 | 0.12239076002950293 | 535.2 / 40320 |
+| A2 만료 제외 | 0.0661511248672524 | 2.4 |
+| A3 적응형+회전 | 0.04230782859018381 | 2.4 |
+| B1 EDF | 0.6820712347213407 | 40320 / 40320 |
+| C1 연속형 보존기간 | 0 | 1 / 40320 |
+
+C1은 네 가지 크기와 다섯 seed의 20회 실행 모두에서 열거 oracle에
+도달했다. 이는 소규모 simulator 조건에서 C1의 분석적 해석을 지지하지만,
+A1과 A3의 nonzero gap은 이 정책들이 소규모 instance에서도 exact
+optimizer는 아님을 보여준다. 전체 M2 규모의 전역 최적해를 뜻하지 않는다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -364,6 +391,9 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_continuous_baseline_effects.csv`, `m2_continuous_baseline_effects.json`,
   `m2_io_sensitivity_runs.csv`, `m2_io_sensitivity_summary.csv`,
   `m2_io_sensitivity_summary.json`,
+  `m1_storage_calibration.csv`, `m1_storage_calibration.json`,
+  `m2_exact_oracle_runs.csv`, `m2_exact_oracle_summary.csv`,
+  `m2_exact_oracle_summary.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`

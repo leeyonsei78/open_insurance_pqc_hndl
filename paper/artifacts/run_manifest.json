@@ -701,5 +701,55 @@
       "calibration": "paper/artifacts/m1_storage_calibration.csv",
       "summary_json": "paper/artifacts/m1_storage_calibration.json"
     }
+  },
+  {
+    "run_id": "20261205T102943Z-M2-exact-oracle-n5-8-seeds5",
+    "git_commit": "453fd8561de0948c70fcbf031703467d2cfc8738",
+    "dirty": false,
+    "python": "3.13.3",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "cpu_count": 12
+    },
+    "params": {
+      "n_values": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "C1"
+      ],
+      "enumeration": "all permutations of each arm's eligible records",
+      "scope": "small-N order validation, not a full-scale global optimum; selection and rotation flags are held fixed per arm"
+    },
+    "started_at": "2026-12-05T10:29:43.550599Z",
+    "finished_at": "2026-12-05T10:30:18.240898Z",
+    "artifacts": {
+      "runs": "paper/artifacts/m2_exact_oracle_runs.csv",
+      "summary": "paper/artifacts/m2_exact_oracle_summary.csv",
+      "summary_json": "paper/artifacts/m2_exact_oracle_summary.json"
+    }
   }
 ]
