@@ -16,6 +16,7 @@
 - Worker `1/4` parallelism sensitivity with resource-utilization reporting
 - End-to-end `seal`/`rewrap`/`rotate`/`open` storage benchmark across three suites
 - Workload-scale sensitivity from `N=1000` to `N=100000` and A3 order-equivalence artifact
+- Independent workload-model sensitivity across retention mix, payload size, and record recency
 - M3 로컬 Anvil gas·상태전이·통제된 복호화 실패 검증
 - 실행 provenance: `paper/artifacts/run_manifest.json`
 - 모든 실험 데이터: 합성 원장과 로컬 산출물만 사용
@@ -43,6 +44,7 @@
   full-scale 전역 최적성을 증명하지 않는다.
 - Workload-scale 결과의 wall time은 단일 호스트 구현 비용이며 운영 처리량이 아니다.
   A3 동치성 회귀는 `N=1000`에서 원래 adaptive selector와 비교했다.
+- Independent workload profiles는 합성 가정 시나리오이며 실제 보험 원장 분포의 추정치가 아니다.
 - 30개 seed는 같은 합성 원장 생성모형과 호스트를 공유한다.
 - P5/P10/P30과 만료 제외는 법률 판단이 아닌 정책 모델이다.
 - Crypto-Shredding 결과는 통제된 DEK 참조 제거와 상태전이 감사 기록이지,

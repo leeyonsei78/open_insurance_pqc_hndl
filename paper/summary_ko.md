@@ -378,6 +378,32 @@ Scale runner는 큰 원장에서 등록된 A3 priority rule의 O(`N log N`) 구�
 5-seed 구간은 `m2_scale_sensitivity_runs.csv`,
 `m2_scale_sensitivity_summary.csv`에 기록했다.
 
+### 6.7 독립 workload model 민감도
+
+Seed 반복만으로는 하나의 보존기간·payload 생성모형 의존성을 검증할 수
+없으므로, `N=10000`, Q-day `2033`, KMS `200` QPS, worker `1`, 가정 IO
+`5` MB/s를 고정하고 같은 30개 seed(`42`--`71`)에서 다섯 synthetic
+workload profile을 비교했다. 실제 보험사 원장에 적합한 분포가 아니라
+assumed scenario다.
+
+| Workload profile | A2 `E_w` | A3 `E_w` | C1 `E_w` | A3 대 A2 | `E_w` 순서 |
+|---|---:|---:|---:|---:|---|
+| Default reference | 0.00010298410425988334 | 9.139264448687126e-05 | 0.000245880038056895 | 11.255581486401726% 낮음 | A3 < A2 < C1 < A1 < A0 |
+| Short-retention-heavy | 1.5908979721133452e-05 | 1.506462424955569e-05 | 0.00028601640918540083 | 5.307414343209716% 낮음 | A3 < A2 < C1 < A1 < A0 |
+| Long-retention-heavy | 0.00039009916244956225 | 0.0003341557106719554 | 0.0003505405084125785 | 14.340828477128564% 낮음 | A3 < C1 < A2 < A1 < A0 |
+| Payload-heavy | 0.00010297414799374712 | 0.00012674828822045617 | 0.0002459456326867995 | 23.0874842762988% 높음 | A2 < A3 < C1 < A1 < A0 |
+| Recent records | 0.00021172301504332892 | 0.00022640103429221397 | 0.00033062468634826296 | 6.93265172228972% 높음 | A2 < A3 < C1 < A1 < A0 |
+
+A3는 default, short-retention-heavy, long-retention-heavy에서 가장 낮았지만,
+payload-heavy와 recent-record에서는 A2보다 높았다. Payload-heavy에서 A3
+IO 이용률은 `42.56055991741079%`로 default의
+`13.406519240576317%`보다 크게 증가했다. 따라서 이 결과는 A3의 보편적
+우월성이 아니라, payload rotation 이익이 저장 비용을 상회할 때 유리한
+조건부 정책임을 지지한다. 전체 30-seed 실행·구간·profile 정의는
+`m2_workload_sensitivity_runs.csv`,
+`m2_workload_sensitivity_summary.csv`,
+`m2_workload_sensitivity_summary.json`에 기록했다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -508,6 +534,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_worker_sensitivity_summary.json`,
   `m2_scale_sensitivity_runs.csv`, `m2_scale_sensitivity_summary.csv`,
   `m2_scale_sensitivity_summary.json`, `m2_scale_a3_equivalence.csv`,
+  `m2_workload_sensitivity_runs.csv`, `m2_workload_sensitivity_summary.csv`,
+  `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`

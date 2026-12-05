@@ -726,6 +726,35 @@ times are implementation-cost indicators for one Windows host, not service
 throughput or a KMS benchmark. The full runs and five-seed intervals are in
 `m2_scale_sensitivity_runs.csv` and `m2_scale_sensitivity_summary.csv`.
 
+### 4.15 Independent workload-model sensitivity
+
+Seed replication alone does not test whether the conclusions depend on one
+retention and payload generator. We therefore held `N=10000`, Q-day `2033`,
+KMS `200` QPS, one worker, and assumed IO `5` MB/s fixed while varying five
+synthetic workload profiles over the same 30 seeds (`42`--`71`): the default
+reference, short-retention-heavy, long-retention-heavy, payload-heavy, and
+recent-record profiles. These are assumed scenarios, not fitted insurer data.
+
+| Workload profile | A2 `E_w` | A3 `E_w` | C1 `E_w` | A3 vs A2 | `E_w` ranking |
+|---|---:|---:|---:|---:|---|
+| Default reference | 0.00010298410425988334 | 9.139264448687126e-05 | 0.000245880038056895 | 11.255581486401726% lower | A3 < A2 < C1 < A1 < A0 |
+| Short-retention-heavy | 1.5908979721133452e-05 | 1.506462424955569e-05 | 0.00028601640918540083 | 5.307414343209716% lower | A3 < A2 < C1 < A1 < A0 |
+| Long-retention-heavy | 0.00039009916244956225 | 0.0003341557106719554 | 0.0003505405084125785 | 14.340828477128564% lower | A3 < C1 < A2 < A1 < A0 |
+| Payload-heavy | 0.00010297414799374712 | 0.00012674828822045617 | 0.0002459456326867995 | 23.0874842762988% higher | A2 < A3 < C1 < A1 < A0 |
+| Recent records | 0.00021172301504332892 | 0.00022640103429221397 | 0.00033062468634826296 | 6.93265172228972% higher | A2 < A3 < C1 < A1 < A0 |
+
+The results qualify, rather than universally strengthen, the A3 claim. A3
+remained the lowest-exposure arm in the default, short-retention-heavy, and
+long-retention-heavy profiles, but A2 was lower under payload-heavy and
+recent-record profiles. In the payload-heavy profile, A3 IO utilization
+reached `42.56055991741079%`, compared with `13.406519240576317%` in the
+default profile. Thus the workload-family experiment supports a conditional
+policy rule: A3 is attractive when its payload-rotation benefit outweighs its
+storage cost, whereas A2 is safer when payload IO dominates. The complete
+30-seed runs, intervals, and profile definitions are in
+`m2_workload_sensitivity_runs.csv`, `m2_workload_sensitivity_summary.csv`, and
+`m2_workload_sensitivity_summary.json`.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -797,7 +826,9 @@ local storage calibration and scale wall times are single-host
 temporary-filesystem/implementation measurements. Fifth, the M1 native and
 pure-Python latency paths must not be interpreted as an algorithm-only
 comparison. Sixth, local Anvil gas is sensitive to compiler, optimizer, and
-execution configuration and is not a mainnet gas forecast. Finally, the
+execution configuration and is not a mainnet gas forecast. Seventh, the
+independent workload profiles are designed scenarios rather than empirical
+insurance-record distributions. Finally, the
 local hybrid combination uses X25519, ML-KEM-768, and HKDF-SHA256 as recorded
 in the repository; its standardization status remains unresolved and the
 construction is not presented as a standardized protocol.
@@ -818,11 +849,13 @@ transparent policy heuristic, not an optimal scheduler.
 The workload-scale experiment preserved the exposure ranking from `N=1000`
 through `N=100000`, while the A3 equivalence check separated the scalable
 implementation path from the original adaptive reference routine.
+The independent workload profiles further show that A3 is conditional: it
+loses to A2 when payload rotation becomes the dominant modeled cost.
 
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, production KMS performance,
 or mathematical proof of deletion. The next research step is independent
-storage/KMS validation and a broader workload study while retaining the
+storage/KMS validation and empirical workload calibration while retaining the
 explicit residual-risk and audit boundaries.
 
 ## Artifact Provenance
@@ -854,6 +887,8 @@ committed artifacts:
   `m2_worker_sensitivity_summary.json`,
   `m2_scale_sensitivity_runs.csv`, `m2_scale_sensitivity_summary.csv`,
   `m2_scale_sensitivity_summary.json`, `m2_scale_a3_equivalence.csv`,
+  `m2_workload_sensitivity_runs.csv`, `m2_workload_sensitivity_summary.csv`,
+  `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
