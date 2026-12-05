@@ -1,0 +1,73 @@
+{
+  "run_id": "20261205T094508Z-M2-m2_robustness-seeds30",
+  "git_commit": "608869a5bdedb057f98488e1f4af5d3ea576a3b9",
+  "dirty": false,
+  "measurement_type": "simulation_repeat_and_assumption_sensitivity",
+  "started_at": "2026-12-05T09:45:08.748419Z",
+  "finished_at": "2026-12-05T09:46:25.860460Z",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "cpu_count": 12
+  },
+  "params": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "n": 10000,
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "rho_values": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "ci_z": 1.96,
+    "io_parameter_status": "assumed model parameter"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9",
+    "wrap_p50_us": 39.0,
+    "unwrap_p50_us": 55.05,
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv"
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/m2_robustness_runs.csv",
+    "summary": "paper/artifacts/m2_robustness_summary.csv",
+    "rho": "paper/artifacts/m2_robustness_rho_sensitivity.csv"
+  }
+}

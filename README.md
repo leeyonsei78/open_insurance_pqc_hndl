@@ -131,6 +131,7 @@ M2 calibration·반복·가설 산출물 재현:
 python -m simulator.runner --scheme ml-kem-768-native --arm all --n 10000 --seed 42 --kms-qps 200 --workers 1 --q-day 2033 --out paper/artifacts
 python -m crypto.calibration --out paper/artifacts
 python -m simulator.repeat --out paper/artifacts
+python -m simulator.repeat --out paper/artifacts --seeds 42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71 --prefix m2_robustness
 python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
 ```
 
