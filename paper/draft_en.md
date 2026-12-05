@@ -244,7 +244,8 @@ synthetic native ML-KEM envelope sizes, `1000` observations, `50` warm-ups,
 and `fsync` on a Windows temporary filesystem; it was not substituted into
 the M2 model because it is not an end-to-end storage benchmark. M3 used a
 local Anvil chain with chain ID `31337` and record levels `1`, `100`, and
-`1000`.
+`1000`. Worker parallelism was separately varied between `1` and `4` at the
+default QPS and IO parameters.
 
 ### 3.2 M1 envelope benchmark
 
@@ -642,6 +643,28 @@ Both QPS and IO are assumed model parameters, not vendor measurements; the
 full arm-by-cell means and intervals are in
 `m2_qps_io_sensitivity_summary.csv`.
 
+### 4.12 Worker-parallelism sensitivity
+
+The primary M2 configuration uses one worker, so a separate 30-seed run
+compared one and four workers at Q-day `2033`, KMS `200` QPS, and the assumed
+IO rate of `5` MB/s. The table reports mean `E_w` in exposure-days.
+
+| Workers | A0 FIFO | A1 tiered | A2 expiry exclusion | A3 adaptive + rotation | C1 continuous |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0005994410126541649 | 0.000331854372659717 | 0.00010298410425988334 | 9.139264448687126e-05 | 0.000245880038056895 |
+| 4 | 0.0005785956397840956 | 0.00032031610290113104 | 9.940509657183609e-05 | 8.23578856679527e-05 | 0.00023733209695263308 |
+
+The exposure ranking is unchanged: A3 < A2 < C1 < A1 < A0. Increasing
+workers reduced the mean `E_w` by `3.48%`--`9.89%` across the arms, with the
+largest modeled reduction for A3. At four workers, KMS utilization reached
+`99.99963965131698%` for A0/A1/C1, `99.99848781387654%` for A2, and
+`99.92433030514012%` for A3, while
+A3 IO utilization rose from `13.406519240576317%` to
+`15.67370728628818%`. Thus additional workers move the model toward a KMS
+bottleneck rather than providing an unqualified linear speedup. Worker count
+is an assumed simulator parameter; the full intervals are in
+`m2_worker_sensitivity_summary.csv`.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -763,6 +786,8 @@ committed artifacts:
   `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
   `m2_qps_io_sensitivity_runs.csv`, `m2_qps_io_sensitivity_summary.csv`,
   `m2_qps_io_sensitivity_summary.json`,
+  `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
+  `m2_worker_sensitivity_summary.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

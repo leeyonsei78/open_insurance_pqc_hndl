@@ -302,6 +302,27 @@ Q-day `2033`, 워커 `1`에서 실행했다. 아래는 30-seed 평균
 QPS와 IO 모두 assumed model parameter이며 vendor 측정값이 아니다. 전체
 arm별 평균과 구간은 `m2_qps_io_sensitivity_summary.csv`에 기록했다.
 
+### 6.4 Worker 병렬성 민감도
+
+기본 M2는 worker `1`개이므로, Q-day `2033`, KMS `200` QPS, 가정 IO
+`5` MB/s에서 worker `1`과 `4`를 같은 30개 seed로 비교했다. 표는 평균
+`E_w`다.
+
+| Worker 수 | A0 FIFO | A1 차등 | A2 만료 제외 | A3 적응형+회전 | C1 연속형 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0005994410126541649 | 0.000331854372659717 | 0.00010298410425988334 | 9.139264448687126e-05 | 0.000245880038056895 |
+| 4 | 0.0005785956397840956 | 0.00032031610290113104 | 9.940509657183609e-05 | 8.23578856679527e-05 | 0.00023733209695263308 |
+
+노출 순서는 A3 < A2 < C1 < A1 < A0로 유지됐다. Worker 증가에 따른
+평균 `E_w` 감소율은 arm별 `3.48%`–`9.89%`였고 A3에서 가장 컸다.
+Worker `4`에서 A0/A1/C1의 KMS 이용률은
+`99.99963965131698%`, A2는 `99.99848781387654%`, A3는
+`99.92433030514012%`였으며, A3 IO 이용률은
+`13.406519240576317%`에서 `15.67370728628818%`로 증가했다. 따라서
+worker 증가는 무조건적인 선형 가속이 아니라 KMS 병목을 더 뚜렷하게
+만든다. Worker 수도 simulator의 assumed parameter이며, 전체 구간은
+`m2_worker_sensitivity_summary.csv`에 기록했다.
+
 같은 seed끼리 짝지은 상대 감소 분석도 수행했다. 양의 값은 기준 arm보다
 E_w가 낮다는 뜻이다.
 
@@ -428,6 +449,8 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_bootstrap_effects.csv`, `m2_bootstrap_effects.json`,
   `m2_qps_io_sensitivity_runs.csv`, `m2_qps_io_sensitivity_summary.csv`,
   `m2_qps_io_sensitivity_summary.json`,
+  `m2_worker_sensitivity_runs.csv`, `m2_worker_sensitivity_summary.csv`,
+  `m2_worker_sensitivity_summary.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`

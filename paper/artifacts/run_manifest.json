@@ -859,5 +859,76 @@
       "summary": "paper/artifacts/m2_qps_io_sensitivity_summary.csv",
       "summary_json": "paper/artifacts/m2_qps_io_sensitivity_summary.json"
     }
+  },
+  {
+    "run_id": "20261205T111234Z-M2-worker-sensitivity-seeds30",
+    "git_commit": "b29fa0a9945fb00e4d1ad62e72dc1eab07beae71",
+    "dirty": false,
+    "python": "3.13.3",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "cpu_count": 12
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": [
+        1,
+        4
+      ],
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "workers_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-05T11:12:34.475942Z",
+    "finished_at": "2026-12-05T11:14:17.639771Z",
+    "artifacts": {
+      "runs": "paper/artifacts/m2_worker_sensitivity_runs.csv",
+      "summary": "paper/artifacts/m2_worker_sensitivity_summary.csv",
+      "summary_json": "paper/artifacts/m2_worker_sensitivity_summary.json"
+    }
   }
 ]
