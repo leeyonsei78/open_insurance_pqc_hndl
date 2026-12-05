@@ -7,6 +7,7 @@ from simulator.metrics import summarize
 from simulator.policy import select_continuous, select_records
 from simulator.repeat import _effective_ew
 from simulator.scheduler import M1Timing, simulate, simulate_selection
+from simulator.exact_oracle import exact_oracle
 
 
 def test_synthetic_ledger_is_deterministic_and_class_balanced() -> None:
@@ -67,3 +68,14 @@ def test_continuous_priority_baseline_is_deterministic() -> None:
         timing=M1Timing(39.0, 55.0, 92.8, 1148, "test"),
     )
     assert result.policy_definition.startswith("continuous remaining-retention")
+
+
+def test_exact_oracle_dominates_registered_order_for_small_n() -> None:
+    records = generate_ledger(5, 42)
+    timing = M1Timing(39.0, 55.0, 92.8, 1148, "test")
+    oracle = exact_oracle(records, arm="A1", timing=timing)
+    assert oracle["permutations"] == 120
+    assert (
+        float(oracle["oracle_E_w_days"]) <= float(oracle["baseline_E_w_days"]) + 1e-12
+    )
+    assert int(oracle["baseline_rank"]) >= 1
