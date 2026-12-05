@@ -618,6 +618,32 @@ payload size. This is an actual cryptographic-and-file-path validation of the
 DEK-only storage claim, but it remains a single-host temporary-filesystem
 benchmark rather than an operational object-storage or KMS benchmark.
 
+#### Independent Ubuntu execution environment
+
+To reduce dependence on one operating-system execution environment, the same
+18-condition benchmark was rerun in an Ubuntu 24.04.5 LTS virtual machine at
+commit `77a4f67`. The run used Python `3.12.3`, four virtual CPUs, native
+`cryptography` ML-KEM-768, 50 warm-ups, 1,000 measurements per condition,
+`fsync`, and post-run decryption verification. The result is preserved
+separately in `m1_storage_e2e_linux.csv` and `m1_storage_e2e_linux.json`; all
+18 rows passed verification.
+
+| Operation | Payload bytes | p50 (µs) | p95 (µs) | File-write bytes | Verification |
+|---|---:|---:|---:|---:|---|
+| Seal + atomic write | 4096 | 5130.9815 | 8610.918549999999 | 5321 | true |
+| DEK-only rewrap in place | 4096 | 5268.6965 | 7713.468349999999 | 1148 | true |
+| Payload rotation + atomic replace | 4096 | 5109.5905 | 8247.5455 | 5321 | true |
+| Seal + atomic write | 262144 | 6455.9015 | 9157.64125 | 263369 | true |
+| DEK-only rewrap in place | 262144 | 5313.5425 | 7754.1633999999995 | 1148 | true |
+| Payload rotation + atomic replace | 262144 | 6636.5785 | 9314.91405 | 263369 | true |
+
+This is an independent execution environment, not an independent physical
+hardware replication: the VM ran on the same Windows host. The Windows and
+Linux latency distributions are therefore kept separate and are not pooled.
+The Linux run reproduces the byte-level distinction between DEK-only rewrap
+and payload rotation, while the storage result remains specific to each
+temporary filesystem.
+
 ### 4.11 Small-N exact scheduling oracle
 
 To distinguish a policy heuristic from an ordering artifact, a separate exact
@@ -822,8 +848,10 @@ deterministic scheduler simulation driven by an independent native rewrap
 calibration and assumed IO rates; it is not an end-to-end KMS or storage
 deployment. Third, the 30-seed robustness and IO sensitivity runs provide
 model robustness, not a population-level statistical guarantee. Fourth, the
-local storage calibration and scale wall times are single-host
-temporary-filesystem/implementation measurements. Fifth, the M1 native and
+local storage calibration and scale wall times are temporary-filesystem/
+implementation measurements; the Ubuntu VM is an independent execution
+environment but not an independent physical-hardware replication, and its
+latency rows are not pooled with Windows. Fifth, the M1 native and
 pure-Python latency paths must not be interpreted as an algorithm-only
 comparison. Sixth, local Anvil gas is sensitive to compiler, optimizer, and
 execution configuration and is not a mainnet gas forecast. Seventh, the
@@ -855,8 +883,8 @@ loses to A2 when payload rotation becomes the dominant modeled cost.
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, production KMS performance,
 or mathematical proof of deletion. The next research step is independent
-storage/KMS validation and empirical workload calibration while retaining the
-explicit residual-risk and audit boundaries.
+physical-storage and KMS validation, plus empirical workload calibration,
+while retaining the explicit residual-risk and audit boundaries.
 
 ## Artifact Provenance
 
@@ -890,6 +918,7 @@ committed artifacts:
   `m2_workload_sensitivity_runs.csv`, `m2_workload_sensitivity_summary.csv`,
   `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
+  `m1_storage_e2e_linux.csv`, `m1_storage_e2e_linux.json`,
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;

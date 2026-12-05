@@ -148,6 +148,8 @@ python -m simulator.scale_sensitivity --out paper/artifacts
 python -m simulator.workload_sensitivity --out paper/artifacts
 python -m crypto.storage_calibration --out paper/artifacts
 python -m crypto.storage_e2e --out paper/artifacts
+# Ubuntu VM / separate host-specific artifact stem
+python3 -m crypto.storage_e2e --out paper/artifacts --prefix m1_storage_e2e_linux
 python -m simulator.exact_oracle --out paper/artifacts
 python -m simulator.bootstrap_effects --out paper/artifacts
 python -m simulator.hypotheses --out paper/artifacts/hypotheses.json
@@ -204,6 +206,9 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 
 M0–M4 산출물이 생성되었으며, 실험 수치는 `paper/artifacts/` 산출물과
 `run_manifest.json`에서만 인용합니다.
+Windows와 Ubuntu VM의 storage 결과는 각각 `m1_storage_e2e.csv`와
+`m1_storage_e2e_linux.csv`로 분리하며, 두 실행환경의 지연 분포를 합치지
+않습니다.
 
 ## 9. English summary
 

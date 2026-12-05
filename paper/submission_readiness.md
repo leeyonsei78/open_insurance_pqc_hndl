@@ -15,6 +15,8 @@
 - KMS-QPS × IO two-factor sensitivity with explicit A3/A2 crossover
 - Worker `1/4` parallelism sensitivity with resource-utilization reporting
 - End-to-end `seal`/`rewrap`/`rotate`/`open` storage benchmark across three suites
+- Independent Ubuntu VM execution of the same end-to-end storage benchmark, kept
+  separate from the Windows artifact
 - Workload-scale sensitivity from `N=1000` to `N=100000` and A3 order-equivalence artifact
 - Independent workload-model sensitivity across retention mix, payload size, and record recency
 - M3 로컬 Anvil gas·상태전이·통제된 복호화 실패 검증
@@ -38,14 +40,16 @@
 
 - M2는 실제 KMS/HSM·운영 스토리지 benchmark가 아닌 결정론적 시뮬레이션이다.
 - IO 속도는 가정 파라미터이며, 민감도에서 A3의 순위가 뒤집힐 수 있음을 확인했다.
-- 로컬 storage calibration은 단일 Windows 임시 파일시스템과 합성 envelope에
-  한정되며 운영 object storage 성능을 대표하지 않는다.
+- 로컬 storage calibration은 Windows와 동일 물리 호스트 위의 독립 Ubuntu VM
+  임시 파일시스템으로 확장했지만, 물리 하드웨어 복제나 운영 object storage
+  성능을 대표하지 않는다. Windows/Linux 지연은 pooled estimate로 사용하지 않는다.
 - Exact oracle은 N≤8의 고정된 선택·rotation 조건에서만 순서를 검증하며,
   full-scale 전역 최적성을 증명하지 않는다.
 - Workload-scale 결과의 wall time은 단일 호스트 구현 비용이며 운영 처리량이 아니다.
   A3 동치성 회귀는 `N=1000`에서 원래 adaptive selector와 비교했다.
 - Independent workload profiles는 합성 가정 시나리오이며 실제 보험 원장 분포의 추정치가 아니다.
 - 30개 seed는 같은 합성 원장 생성모형과 호스트를 공유한다.
+- Ubuntu storage 재실행은 독립 실행환경 검증이지 독립 물리 하드웨어 검증이 아니다.
 - P5/P10/P30과 만료 제외는 법률 판단이 아닌 정책 모델이다.
 - Crypto-Shredding 결과는 통제된 DEK 참조 제거와 상태전이 감사 기록이지,
   외부 백업 전체의 삭제 증명이나 수학적 삭제 증명이 아니다.

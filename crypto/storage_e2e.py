@@ -283,9 +283,14 @@ def _run_operation(
     )
 
 
-def run_benchmark(out: Path = ARTIFACTS) -> dict[str, Any]:
+def run_benchmark(
+    out: Path = ARTIFACTS,
+    artifact_prefix: str = "m1_storage_e2e",
+) -> dict[str, Any]:
     """Measure actual envelope crypto and local-file write paths."""
 
+    if not artifact_prefix or Path(artifact_prefix).name != artifact_prefix:
+        raise ValueError("artifact_prefix must be a non-empty file stem")
     commit, dirty = _git_snapshot()
     if dirty:
         raise RuntimeError("end-to-end storage benchmark requires a clean Git worktree")
@@ -334,7 +339,7 @@ def run_benchmark(out: Path = ARTIFACTS) -> dict[str, Any]:
             del payload
 
     out.mkdir(parents=True, exist_ok=True)
-    csv_path = out / "m1_storage_e2e.csv"
+    csv_path = out / f"{artifact_prefix}.csv"
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
@@ -368,7 +373,7 @@ def run_benchmark(out: Path = ARTIFACTS) -> dict[str, Any]:
             "benchmark": str(csv_path.relative_to(REPO_ROOT)).replace("\\", "/"),
         },
     }
-    json_path = out / "m1_storage_e2e.json"
+    json_path = out / f"{artifact_prefix}.json"
     json_path.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -410,8 +415,19 @@ def main() -> int:
         description="Benchmark actual synthetic envelope storage operations"
     )
     parser.add_argument("--out", type=Path, default=ARTIFACTS)
+    parser.add_argument(
+        "--prefix",
+        default="m1_storage_e2e",
+        help="artifact file stem; use a host-specific stem to avoid overwriting",
+    )
     args = parser.parse_args()
-    print(json.dumps(run_benchmark(args.out), ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            run_benchmark(args.out, artifact_prefix=args.prefix),
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0
 
 

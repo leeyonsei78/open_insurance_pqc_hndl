@@ -281,6 +281,29 @@ synthetic plaintext `4096`, `262144` bytes를 조합했고, 18개 조건마다
 호스트 임시 파일시스템 benchmark이며 운영 object storage나 KMS benchmark는
 아니다.
 
+#### 독립 Ubuntu 실행환경 재검증
+
+Windows 단일 실행환경 의존성을 줄이기 위해 같은 18개 조건을 Ubuntu
+24.04.5 LTS VM에서 commit `77a4f67` 기준으로 재실행했다. Python `3.12.3`,
+4개 vCPU, native `cryptography` ML-KEM-768, 워밍업 50회, 조건별 1,000회,
+`fsync`, 사후 복호화 검증을 사용했다. 결과는
+`m1_storage_e2e_linux.csv`와 `m1_storage_e2e_linux.json`에 Windows
+artifact와 분리해 보존했으며 18개 행 모두 검증에 성공했다.
+
+| 연산 | Payload bytes | p50 (µs) | p95 (µs) | 파일 쓰기 bytes | 검증 |
+|---|---:|---:|---:|---:|---|
+| Seal + atomic write | 4096 | 5130.9815 | 8610.918549999999 | 5321 | true |
+| DEK-only rewrap in place | 4096 | 5268.6965 | 7713.468349999999 | 1148 | true |
+| Payload rotation + atomic replace | 4096 | 5109.5905 | 8247.5455 | 5321 | true |
+| Seal + atomic write | 262144 | 6455.9015 | 9157.64125 | 263369 | true |
+| DEK-only rewrap in place | 262144 | 5313.5425 | 7754.1633999999995 | 1148 | true |
+| Payload rotation + atomic replace | 262144 | 6636.5785 | 9314.91405 | 263369 | true |
+
+이는 독립 물리 하드웨어 replication이 아니라 동일 Windows 호스트 위의
+독립 실행환경 검증이다. 따라서 Windows와 Linux 지연 분포를 합치지
+않았다. Linux에서도 DEK-only rewrap와 payload rotation의 write footprint
+차이가 재현됐지만, 지연은 각 임시 파일시스템에 귀속되는 값으로 해석한다.
+
 ### 6.3 소규모 exact scheduling oracle
 
 정책 heuristic과 단순한 순서 artifact를 구분하기 위해 `N ∈ {5, 6, 7, 8}`,
@@ -500,6 +523,11 @@ H5는 native M1 측정 행에 조건부이다.
 3. M3 registry는 로컬 Anvil에서 migration·shredding의 감사 상태를
    기록하고, 측정된 n 수준에서 비교적 안정적인 gas 결과를 보였다.
 
+추가로 Ubuntu VM에서 실행한 독립 환경 검증은 18개 storage 조건의
+복호화 검증 성공과 DEK-only/payload rotation의 서로 다른 write footprint를
+재현했다. 다만 동일 물리 호스트 위의 VM이므로 독립 하드웨어 replication은
+아니며, Windows와 Linux 지연을 통합하지 않는다.
+
 반대로 이번 결과는 과거에 수확된 사본을 되돌리지 않고, 법적 보존정책의
 유효성을 판정하지 않으며, 운영 KMS/HSM 성능이나 메인넷 gas를 예측하지
 않는다. Crypto-Shredding도 모든 외부 키 사본의 부재를 증명하지 않는다.
@@ -537,6 +565,7 @@ Hybrid 결합 방식은 개별 Internet-Draft와 동일하지 않은 로컬 구�
   `m2_workload_sensitivity_runs.csv`, `m2_workload_sensitivity_summary.csv`,
   `m2_workload_sensitivity_summary.json`,
   `m1_storage_e2e.csv`, `m1_storage_e2e.json`,
+  `m1_storage_e2e_linux.csv`, `m1_storage_e2e_linux.json`,
   `fig_exposure.svg`
 - M3: `gas_table.csv`, `shred_verification.json`
 - 가설 판정: `hypotheses.json`
