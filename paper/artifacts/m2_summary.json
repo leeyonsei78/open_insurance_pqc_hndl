@@ -1,9 +1,9 @@
 {
-  "run_id": "20261205T082344Z-M2-n10000-seed42",
-  "git_commit": "421c30d3b1986dcd9bbef11aac614e29e983180f",
+  "run_id": "20261205T090135Z-M2-n10000-seed42",
+  "git_commit": "7bc8689c1590b5e972524b25c801cd0c5fc8a62e",
   "dirty": false,
-  "started_at": "2026-12-05T08:23:44.931738Z",
-  "finished_at": "2026-12-05T08:24:35.653824Z",
+  "started_at": "2026-12-05T09:01:35.910442Z",
+  "finished_at": "2026-12-05T09:02:29.047854Z",
   "python": "3.13.3",
   "host": {
     "os": "Windows-11-10.0.26200-SP0",
@@ -40,12 +40,13 @@
     "A0": "FIFO in deterministic shuffled ledger order",
     "A1": "P30 then P10 then P5; each class by earliest expiry",
     "A2": "A1 after excluding records expiring on or before Q-day",
-    "A3": "adaptive risk-per-rewrite-byte priority among A2 eligible records; DEK rotation rewrites payload plus wrapped DEK"
+    "A3": "adaptive risk-per-rewrite-byte priority among A2 eligible records; DEK rotation rewrites payload plus wrapped DEK",
+    "B1": "earliest-expiry-first (EDF) baseline over all records"
   },
   "ledger": {
     "synthetic_only": true,
     "sha256": "b2839f17f81b746bb6432582b2e0593f6bfa30a08c893142bd10e07b1989daa0",
-    "raw_run_dir": "simulator/runs/20261205T082344Z-M2-n10000-seed42"
+    "raw_run_dir": "simulator/runs/20261205T090135Z-M2-n10000-seed42"
   },
   "m1_source": {
     "path": "paper/artifacts/microbench.csv",

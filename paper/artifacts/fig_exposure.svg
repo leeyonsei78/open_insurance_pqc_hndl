@@ -25,26 +25,31 @@
 <text x="80" y="136.00" text-anchor="end" font-family="Segoe UI,Arial" font-size="11">0.0</text>
 <line x1="85" y1="55.00" x2="90" y2="55.00" stroke="#334155"/>
 <text x="80" y="59.00" text-anchor="end" font-family="Segoe UI,Arial" font-size="11">0.0</text>
-<polyline points="90.00,55.00 336.67,55.00 583.33,55.00 830.00,55.00" fill="none" stroke="#64748b" stroke-width="3"/>
-<circle cx="90.00" cy="55.00" r="4" fill="#64748b"/>
-<circle cx="336.67" cy="55.00" r="4" fill="#64748b"/>
-<circle cx="583.33" cy="55.00" r="4" fill="#64748b"/>
-<circle cx="830.00" cy="55.00" r="4" fill="#64748b"/>
-<polyline points="90.00,226.77 336.67,226.77 583.33,226.77 830.00,226.77" fill="none" stroke="#2563eb" stroke-width="3"/>
-<circle cx="90.00" cy="226.77" r="4" fill="#2563eb"/>
-<circle cx="336.67" cy="226.77" r="4" fill="#2563eb"/>
-<circle cx="583.33" cy="226.77" r="4" fill="#2563eb"/>
-<circle cx="830.00" cy="226.77" r="4" fill="#2563eb"/>
-<polyline points="90.00,349.49 336.67,374.08 583.33,380.67 830.00,385.13" fill="none" stroke="#16a34a" stroke-width="3"/>
-<circle cx="90.00" cy="349.49" r="4" fill="#16a34a"/>
-<circle cx="336.67" cy="374.08" r="4" fill="#16a34a"/>
-<circle cx="583.33" cy="380.67" r="4" fill="#16a34a"/>
-<circle cx="830.00" cy="385.13" r="4" fill="#16a34a"/>
-<polyline points="90.00,354.70 336.67,382.13 583.33,389.96 830.00,392.55" fill="none" stroke="#c2410c" stroke-width="3"/>
-<circle cx="90.00" cy="354.70" r="4" fill="#c2410c"/>
-<circle cx="336.67" cy="382.13" r="4" fill="#c2410c"/>
-<circle cx="583.33" cy="389.96" r="4" fill="#c2410c"/>
-<circle cx="830.00" cy="392.55" r="4" fill="#c2410c"/>
+<polyline points="90.00,197.62 336.67,197.62 583.33,197.62 830.00,197.62" fill="none" stroke="#64748b" stroke-width="3"/>
+<circle cx="90.00" cy="197.62" r="4" fill="#64748b"/>
+<circle cx="336.67" cy="197.62" r="4" fill="#64748b"/>
+<circle cx="583.33" cy="197.62" r="4" fill="#64748b"/>
+<circle cx="830.00" cy="197.62" r="4" fill="#64748b"/>
+<polyline points="90.00,305.76 336.67,305.76 583.33,305.76 830.00,305.76" fill="none" stroke="#2563eb" stroke-width="3"/>
+<circle cx="90.00" cy="305.76" r="4" fill="#2563eb"/>
+<circle cx="336.67" cy="305.76" r="4" fill="#2563eb"/>
+<circle cx="583.33" cy="305.76" r="4" fill="#2563eb"/>
+<circle cx="830.00" cy="305.76" r="4" fill="#2563eb"/>
+<polyline points="90.00,383.02 336.67,398.50 583.33,402.65 830.00,405.46" fill="none" stroke="#16a34a" stroke-width="3"/>
+<circle cx="90.00" cy="383.02" r="4" fill="#16a34a"/>
+<circle cx="336.67" cy="398.50" r="4" fill="#16a34a"/>
+<circle cx="583.33" cy="402.65" r="4" fill="#16a34a"/>
+<circle cx="830.00" cy="405.46" r="4" fill="#16a34a"/>
+<polyline points="90.00,386.30 336.67,403.57 583.33,408.49 830.00,410.13" fill="none" stroke="#c2410c" stroke-width="3"/>
+<circle cx="90.00" cy="386.30" r="4" fill="#c2410c"/>
+<circle cx="336.67" cy="403.57" r="4" fill="#c2410c"/>
+<circle cx="583.33" cy="408.49" r="4" fill="#c2410c"/>
+<circle cx="830.00" cy="410.13" r="4" fill="#c2410c"/>
+<polyline points="90.00,55.00 336.67,55.00 583.33,55.00 830.00,55.00" fill="none" stroke="#9333ea" stroke-width="3"/>
+<circle cx="90.00" cy="55.00" r="4" fill="#9333ea"/>
+<circle cx="336.67" cy="55.00" r="4" fill="#9333ea"/>
+<circle cx="583.33" cy="55.00" r="4" fill="#9333ea"/>
+<circle cx="830.00" cy="55.00" r="4" fill="#9333ea"/>
 <line x1="610" y1="85" x2="632" y2="85" stroke="#64748b" stroke-width="3"/>
 <text x="638" y="89" font-family="Segoe UI,Arial" font-size="12">A0</text>
 <line x1="720" y1="85" x2="742" y2="85" stroke="#2563eb" stroke-width="3"/>
@@ -53,4 +58,6 @@
 <text x="638" y="114" font-family="Segoe UI,Arial" font-size="12">A2</text>
 <line x1="720" y1="110" x2="742" y2="110" stroke="#c2410c" stroke-width="3"/>
 <text x="748" y="114" font-family="Segoe UI,Arial" font-size="12">A3</text>
+<line x1="610" y1="135" x2="632" y2="135" stroke="#9333ea" stroke-width="3"/>
+<text x="638" y="139" font-family="Segoe UI,Arial" font-size="12">B1</text>
 </svg>
