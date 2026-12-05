@@ -82,7 +82,13 @@ def _svg(exposure_rows: list[dict[str, Any]], path: Path) -> None:
         if int(row["kms_qps"]) == 200 and int(row["workers"]) == 1
     }
     maximum = max(values.values()) if values else 1.0
-    colors = {"A0": "#64748b", "A1": "#2563eb", "A2": "#16a34a", "A3": "#c2410c"}
+    colors = {
+        "A0": "#64748b",
+        "A1": "#2563eb",
+        "A2": "#16a34a",
+        "A3": "#c2410c",
+        "B1": "#9333ea",
+    }
     elements = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}">',
@@ -182,6 +188,7 @@ def _run_sweep(
                     metrics = summarize(records, result)
                     exposure_rows.append(
                         {
+                            "measurement_type": "simulation",
                             "arm": arm,
                             "backend": metrics["backend"],
                             "scheme": metrics["scheme"],
@@ -204,6 +211,7 @@ def _run_sweep(
                     )
                     bottleneck_rows.append(
                         {
+                            "measurement_type": "simulation",
                             "arm": arm,
                             "backend": metrics["backend"],
                             "scheme": metrics["scheme"],

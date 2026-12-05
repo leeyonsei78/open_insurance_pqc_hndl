@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import math
+
 from simulator.ledger import generate_ledger, ledger_sha256
 from simulator.metrics import summarize
 from simulator.policy import select_records
+from simulator.repeat import _effective_ew
 from simulator.scheduler import M1Timing, simulate
 
 
@@ -24,6 +27,9 @@ def test_policy_exclusion_and_adaptive_rotation() -> None:
     assert len(a2.eligible_ids) < len(a1.eligible_ids)
     assert a3.rotation is True
     assert a3.eligible_ids == a2.eligible_ids
+    b1 = select_records(records, "B1", 2033)
+    assert b1.rotation is False
+    assert b1.ordered[0].expires_at <= b1.ordered[-1].expires_at
 
 
 def test_scheduler_metrics_keep_excluded_records_at_zero_exposure() -> None:
@@ -41,3 +47,5 @@ def test_scheduler_metrics_keep_excluded_records_at_zero_exposure() -> None:
     assert metrics["excluded_records"] > 0
     assert metrics["E_u_record_days"] > 0
     assert metrics["rewrite_bytes"] == metrics["kms_operations"] // 2 * 1148
+    assert math.isclose(_effective_ew(records, result, 0.0), metrics["E_w_days"])
+    assert _effective_ew(records, result, 1.0) >= metrics["E_w_days"]

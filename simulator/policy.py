@@ -8,7 +8,7 @@ from typing import Iterable
 
 from .ledger import SyntheticRecord
 
-ARMS = ("A0", "A1", "A2", "A3")
+ARMS = ("A0", "A1", "A2", "A3", "B1")
 ARM_DEFINITIONS = {
     "A0": "FIFO in deterministic shuffled ledger order",
     "A1": "P30 then P10 then P5; each class by earliest expiry",
@@ -17,6 +17,7 @@ ARM_DEFINITIONS = {
         "adaptive risk-per-rewrite-byte priority among A2 eligible records; "
         "DEK rotation rewrites payload plus wrapped DEK"
     ),
+    "B1": "earliest-expiry-first (EDF) baseline over all records",
 }
 
 
@@ -75,6 +76,14 @@ def select_records(
         eligible = frozenset(record.record_id for record in tiered)
         return PolicySelection(
             tuple(tiered), eligible, frozenset(), False, ARM_DEFINITIONS[arm]
+        )
+    if arm == "B1":
+        ordered = tuple(
+            sorted(records, key=lambda record: (record.expires_at, record.record_id))
+        )
+        eligible = frozenset(record.record_id for record in ordered)
+        return PolicySelection(
+            ordered, eligible, frozenset(), False, ARM_DEFINITIONS[arm]
         )
 
     eligible_records = [record for record in tiered if record.expiry_year > q_day]
