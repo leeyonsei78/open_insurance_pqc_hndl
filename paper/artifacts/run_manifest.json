@@ -201,5 +201,29 @@
       "rho": "paper/artifacts/m2_rho_sensitivity.csv",
       "summary_json": "paper/artifacts/m2_repeat_summary.json"
     }
+  },
+  {
+    "run_id": "20261205T090335Z-M2-calibration",
+    "git_commit": "ed0db7614903afebd878becd0213ccdaf7efd015",
+    "dirty": false,
+    "python": "3.13.3",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "cpu_count": 12
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50
+    },
+    "started_at": "2026-12-05T09:03:34.935678Z",
+    "finished_at": "2026-12-05T09:03:35.094792Z",
+    "artifacts": {
+      "csv": "paper/artifacts/m2_rewrap_calibration.csv",
+      "json": "paper/artifacts/m2_rewrap_calibration.json"
+    }
   }
 ]
