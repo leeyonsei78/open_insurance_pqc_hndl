@@ -350,3 +350,83 @@ paper/artifacts/replication/windows_host2/
 - 순위가 다르면 원인을 조사하고, 결론을 자동으로 일반화하지 않음
 - 모든 새로운 숫자는 `paper/artifacts/replication/windows_host2/`의 CSV/JSON에서
   복사하고, 원고 표 옆에 artifact 경로와 commit을 기록
+
+## 13. 다른 노트북의 OpenCode에 붙여 넣을 프롬프트
+
+저장소 루트에서 `opencode`를 실행한 뒤, 아래 프롬프트를 그대로 붙여 넣는다.
+실험 1은 A3 효과 요인분해이고, 실험 3은 보존등급 비율 민감도다.
+
+```text
+AGENTS.md, PLAN.md, REPLICATION_WINDOWS.md를 먼저 읽어라.
+
+현재 작업은 다른 물리적 Windows PC의 host2 재현 실험이다.
+실험용 branch는 experiment/windows-host2이고, 작업 트리는 clean이어야 한다.
+주 artifact를 덮어쓰지 말고 모든 새 결과를
+paper/artifacts/replication/windows_host2/ 아래에 저장하라.
+
+중요한 실행 제약:
+1. Ollama를 사용하지 마라. Ollama 설치 확인, localhost:11434 호출,
+   LLM/API 호출, 외부 데이터 생성, 외부 RPC를 하지 마라.
+2. workload와 policy는 저장소의 순수 Python deterministic 코드로만 생성하라.
+   Ollama로 synthetic data, 파라미터, 해석을 만들지 마라.
+3. 실제 보험 데이터, 고객정보, DEK, 개인키, .env를 읽거나 저장하지 마라.
+4. 기존 A0/A1/A2/A3의 의미와 기존 artifact를 덮어쓰지 마라.
+5. 측정하지 않은 수치를 문서나 CSV에 손으로 쓰지 마라.
+
+먼저 다음을 확인하고 결과를 짧게 보고하라.
+- git status --short --branch
+- git rev-parse HEAD
+- python --version
+- python -m pytest -q
+- forge --version
+- anvil --version
+- python -m crypto.env_check --out paper/artifacts/replication/windows_host2
+
+실험 1: A3 요인분해
+- 기존 A2와 A3의 eligibility를 유지하라.
+- 다음 세 변형을 별도 arm으로 구현하라.
+  a) A3-order-only: A3 adaptive order, rotation=False(DEK-only)
+  b) A2-rotate: A2 tiered order, rotation=True(payload rotation)
+  c) A3-full: 기존 A3 adaptive order + rotation=True
+- A0/A1/A2와 기존 A3의 결과도 같은 실행에 포함해 비교하라.
+- N=10000, q_day=2033, kms_qps=200, workers=1,
+  io_bytes_per_second=5000000을 고정하라.
+- seed 42--46을 기본 반복으로 하고, 가능하면 42--71 robustness도 수행하라.
+- E_w, E_u, p95 completion, makespan, rewrite_bytes,
+  KMS utilization, IO utilization을 CSV/JSON으로 저장하라.
+- 결과 파일 stem은 m2_arm_factorization_windows_host2를 사용하라.
+- 기존 A0--A3 결과와 deterministic policy output이 변하지 않는 pytest 회귀
+  테스트를 추가하라.
+
+실험 3: 보존등급 비율 parameter sweep
+- payload median=4096, payload sigma=1.0, expiry_mode=baseline을 고정하라.
+- P5/P10/P30 class share만 바꿔라.
+- 최소한 다음 비율을 사용하라.
+  (0.65,0.30,0.05), (0.50,0.30,0.20),
+  (0.40,0.40,0.20), (0.20,0.30,0.50),
+  (0.15,0.25,0.60)
+- 각 비율에서 N=10000, seed 42--71, q_day=2033,
+  kms_qps=200, workers=1, IO=5000000을 고정하라.
+- A0/A1/A2/A3/C1의 E_w, exclusion_rate, makespan,
+  rewrite_bytes를 summary CSV와 JSON으로 저장하라.
+- 각 profile에 class share와 workload_parameter_status=
+  "assumed synthetic scenario"를 기록하라.
+- 결과 파일 stem은 m2_class_mix_windows_host2를 사용하라.
+
+구현·실행 후:
+- 새 public 함수에는 type hint를 붙이고 기존 coding style을 유지하라.
+- pytest, forge build, forge test -vv를 모두 실행하라.
+- 모든 manifest entry의 dirty가 false인지 확인하라.
+- host2 결과를 primary paper/artifacts와 합산하지 마라.
+- host2 비교 결과는 host2_comparison.md에 artifact 경로, commit,
+  ledger hash, arm 순위, 차이점을 적어라.
+- git diff --check와 git status --short를 확인하라.
+- 산출물과 코드 변경을 experiment/windows-host2 branch에 commit하고,
+  사용자가 승인하면 git push -u origin experiment/windows-host2를 실행하라.
+```
+
+이 프롬프트의 실험 실행 경로에는 Ollama가 없다. 다만 Ollama가 백그라운드에서
+CPU·RAM을 사용 중이면 M1 latency와 storage 측정이 오염될 수 있으므로, M1을
+측정하는 동안에는 다른 workload를 중지하거나 `host2_comparison.md`에
+백그라운드 상태를 기록한다. M2의 순수 결정론적 결과에는 Ollama 호출이
+없지만, 공정한 host 비교를 위해서도 다른 무거운 프로세스는 실행하지 않는다.
