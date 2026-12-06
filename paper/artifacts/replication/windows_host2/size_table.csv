@@ -1,0 +1,6 @@
+suite,backend,key_storage_format,payload_plaintext_bytes,public_key_bytes,private_key_bytes,kem_ciphertext_bytes,wrap_nonce_bytes,wrapped_dek_bytes,payload_ciphertext_bytes,total_envelope_bytes
+rsa-2048-oaep,native,DER SubjectPublicKeyInfo / DER PKCS8,4104,294,1218,256,0,256,4132,4388
+rsa-3072-oaep,native,DER SubjectPublicKeyInfo / DER PKCS8,4104,422,1792,384,0,384,4132,4516
+ml-kem-768-native,native,cryptography raw private seed,4104,1184,64,1088,12,1148,4132,5280
+ml-kem-768-python,python,kyber-py expanded decapsulation key,4104,1184,2400,1088,12,1148,4132,5280
+hybrid-x25519-ml-kem-768,native,X25519 raw private key + ML-KEM backend format,4104,1216,96,1120,12,1180,4132,5312

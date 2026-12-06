@@ -1,0 +1,176 @@
+mix,p5_share,p10_share,p30_share,arm,metric,n,n_repeats,mean,stddev,ci95_low,ci95_high,ci_method,workload_parameter_status
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,E_w_days,10000,30,0.00060001884577025,4.855909575985208e-06,0.0005982811808450946,0.0006017565106954053,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A0,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,E_w_days,10000,30,0.0004375934129778145,1.872155679063424e-06,0.000436923470672046,0.000438263355283583,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,E_w_days,10000,30,1.5908979721133452e-05,3.2263073687395107e-07,1.5793527794677605e-05,1.60244316475893e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,p95_completion_day,10000,30,3.502014140624922e-05,1.9951032117153825e-06,3.430620289095897e-05,3.5734079921539466e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,makespan_days,10000,30,9.496987499999957e-05,1.9951032117159555e-06,9.425593648470911e-05,9.568381351529003e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,rewrite_bytes,10000,30,909216.0,19100.580702492105,902380.9449773609,916051.0550226391,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,kms_utilization_pct,10000,30,96.5218356522709,5.083784782306599e-13,96.52183565227071,96.52183565227108,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,io_utilization_pct,10000,30,2.216141346576123,1.2050058258131102e-14,2.2161413465761184,2.2161413465761273,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A2,exclusion_rate,10000,30,0.9208,,0.9198282388664131,0.9217609843030544,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,E_w_days,10000,30,1.506462424955569e-05,4.2386105444247826e-07,1.4912947519188524e-05,1.5216300979922856e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,p95_completion_day,10000,30,3.7043734955632e-05,2.235398152205312e-06,3.62438080002261e-05,3.7843661911037906e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,makespan_days,10000,30,0.0001072006022376555,2.3240535773315536e-06,0.00010636895034580752,0.00010803225412950348,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,rewrite_bytes,10000,30,6192890.166666667,246679.6264023556,6104616.996039756,6281163.337293578,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,kms_utilization_pct,10000,30,85.51143674444538,0.3760215535078946,85.37687915962863,85.64599432926212,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,io_utilization_pct,10000,30,13.370501220119918,0.3809380353199705,13.234184294881706,13.50681814535813,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,A3,exclusion_rate,10000,30,0.9208,,0.9198282388664131,0.9217609843030544,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,E_w_days,10000,30,0.00028601640918540083,1.649908532008786e-06,0.0002854259969998106,0.0002866068213709911,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_65_p10_30_p30_05,0.65,0.3,0.05,C1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,E_w_days,10000,30,0.0005998419179736726,4.670223526211865e-06,0.0005981706999480596,0.0006015131359992856,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A0,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,E_w_days,10000,30,0.00031972199869596536,9.621159754931569e-07,0.0003193777099157924,0.0003200662874761383,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,E_w_days,10000,30,0.00010302705357285094,3.8916891408126346e-07,0.00010288779126547517,0.0001031663158802267,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,p95_completion_day,10000,30,0.0002143996889757148,1.5229498599989144e-06,0.00021385470836743126,0.00021494466958399834,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,makespan_days,10000,30,0.00027434942256945985,1.5229498599989186e-06,0.0002738044419611763,0.0002748944031777434,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,rewrite_bytes,10000,30,2626547.466666667,14580.3117031468,2621329.969131357,2631764.9642019765,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,kms_utilization_pct,10000,30,96.52183565226501,7.448963791295847e-14,96.52183565226498,96.52183565226504,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,io_utilization_pct,10000,30,2.2161413465760025,4.496413490176673e-15,2.2161413465760007,2.2161413465760043,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A2,exclusion_rate,10000,30,0.7712066666666667,,0.7697000487628707,0.7727063388758669,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,E_w_days,10000,30,9.043003403436113e-05,5.713263789011492e-07,9.022558751535215e-05,9.063448055337011e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,p95_completion_day,10000,30,0.00023263339728588683,1.8219759256914575e-06,0.0002319814115742482,0.00023328538299752545,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,makespan_days,10000,30,0.0003097528902391951,1.8262233107507453e-06,0.000309099384620333,0.00031040639585805716,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,rewrite_bytes,10000,30,17920845.5,412244.9103895895,17773325.55339711,18068365.44660289,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,kms_utilization_pct,10000,30,85.49036040960634,0.26662081976668217,85.39495137457901,85.58576944463367,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,io_utilization_pct,10000,30,13.391853128038854,0.2701068869850911,13.295196619878555,13.488509636199153,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,A3,exclusion_rate,10000,30,0.7712066666666667,,0.7697000487628707,0.7727063388758669,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,E_w_days,10000,30,0.0002375597079705984,8.42032652215706e-07,0.00023725839045578577,0.00023786102548541105,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_50_p10_30_p30_20,0.5,0.3,0.2,C1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,E_w_days,10000,30,0.0005998410395830799,4.537588757154284e-06,0.0005982172843000161,0.0006014647948661437,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A0,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,E_w_days,10000,30,0.00033196526513051876,1.0943273436853822e-06,0.00033157366511985035,0.00033235686514118717,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,E_w_days,10000,30,0.00010297414799374712,4.855259970701233e-07,0.00010280040474705813,0.00010314789124043611,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,p95_completion_day,10000,30,0.00022580326866321383,1.8379336023186904e-06,0.00022514557257033186,0.0002264609647560958,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,makespan_days,10000,30,0.0002857530022569589,1.8379336023186882e-06,0.00028509530616407697,0.00028641069834984086,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,rewrite_bytes,10000,30,2735722.2666666666,17595.881200916923,2729425.6614454235,2742018.8718879097,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,kms_utilization_pct,10000,30,96.52183565226555,8.510844714171153e-14,96.52183565226552,96.52183565226558,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,io_utilization_pct,10000,30,2.2161413465760353,5.068877295899339e-15,2.2161413465760336,2.216141346576037,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A2,exclusion_rate,10000,30,0.7616966666666667,,0.7601687370696288,0.76321789412343,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,E_w_days,10000,30,9.12822974559801e-05,6.076811625786348e-07,9.106484154471012e-05,9.14997533672501e-05,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,p95_completion_day,10000,30,0.00024549118870178,2.0734564178392575e-06,0.0002447492118517711,0.00024623316555178886,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,makespan_days,10000,30,0.0003226817639853352,2.044804202302108e-06,0.00032195004019897744,0.0003234134877716929,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,rewrite_bytes,10000,30,18688947.333333332,400745.3117392498,18545542.465258036,18832352.20140863,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,kms_utilization_pct,10000,30,85.47588358159565,0.25496562305444387,85.38464530514727,85.56712185804403,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,io_utilization_pct,10000,30,13.406519240576317,0.2582992985758222,13.314088023663395,13.49895045748924,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,A3,exclusion_rate,10000,30,0.7616966666666667,,0.7601687370696288,0.76321789412343,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,E_w_days,10000,30,0.0002459456326867995,8.68761419669678e-07,0.00024563475040539256,0.00024625651496820646,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_40_p10_40_p30_20,0.4,0.4,0.2,C1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,E_w_days,10000,30,0.0005982166021963792,2.6565120491210095e-06,0.0005972659815683018,0.0005991672228244565,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A0,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,E_w_days,10000,30,0.0004128154981414735,6.95167685612814e-07,0.0004125667355800031,0.0004130642607029439,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,E_w_days,10000,30,0.00031567185760659664,6.563460164490605e-07,0.0003154369872010213,0.000315906728012172,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,p95_completion_day,10000,30,0.0005744977953992957,1.9392710941505154e-06,0.0005738038361506848,0.0005751917546479065,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,makespan_days,10000,30,0.0006344475289930407,1.9392710941504997e-06,0.0006337535697444298,0.0006351414882416515,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,rewrite_bytes,10000,30,6074029.733333333,18566.05904913835,6067385.954427812,6080673.512238855,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,kms_utilization_pct,10000,30,96.5218356522727,1.9367842795107318e-14,96.5218356522727,96.5218356522727,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,io_utilization_pct,10000,30,2.216141346576275,1.6388961860381147e-15,2.2161413465762747,2.2161413465762756,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A2,exclusion_rate,10000,30,0.47090333333333334,,0.46911752244306243,0.4726898893990933,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,E_w_days,10000,30,0.00027157660016313186,8.994649558882263e-07,0.00027125473076239527,0.00027189846956386844,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,p95_completion_day,10000,30,0.0006307211075752591,2.1098322560616435e-06,0.0006299661137987171,0.0006314761013518011,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,makespan_days,10000,30,0.0007165014283758098,2.067271989671095e-06,0.0007157616645949987,0.0007172411921566209,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,rewrite_bytes,10000,30,41521314.266666666,402581.2739860143,41377252.40793901,41665376.12539432,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,kms_utilization_pct,10000,30,85.46817136225951,0.11849174066635527,85.42576963742205,85.51057308709697,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,io_utilization_pct,10000,30,13.414332297173612,0.1200410201756007,13.371376169783888,13.457288424563336,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,A3,exclusion_rate,10000,30,0.47090333333333334,,0.46911752244306243,0.4726898893990933,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,E_w_days,10000,30,0.00031593847184183067,4.97312914827217e-07,0.0003157605107007922,0.00031611643298286914,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_20_p10_30_p30_50,0.2,0.3,0.5,C1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,E_w_days,10000,30,0.0005995111998832002,2.7013731437396175e-06,0.0005985445259185845,0.0006004778738478159,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A0,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,E_w_days,10000,30,0.0004618457785389288,6.30501768942625e-07,0.0004616201563785496,0.00046207140069930803,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,E_w_days,10000,30,0.00039009916244956225,6.207437063496698e-07,0.00038987703216703613,0.00039032129273208836,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,p95_completion_day,10000,30,0.0006888573532117861,1.6574586307842924e-06,0.0006882642392580475,0.0006894504671655247,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,makespan_days,10000,30,0.00074880708680552,1.6574586307820226e-06,0.0007482139728517822,0.0007494002007592579,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,rewrite_bytes,10000,30,7168877.333333333,15868.062440297977,7163199.020114931,7174555.646551735,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,kms_utilization_pct,10000,30,96.52183565227502,3.0072689946565763e-13,96.5218356522749,96.52183565227513,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,io_utilization_pct,10000,30,2.2161413465762276,5.6450291074748416e-15,2.2161413465762254,2.21614134657623,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A2,exclusion_rate,10000,30,0.37553333333333333,,0.3738020342444756,0.37726782005568354,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,E_w_days,10000,30,0.0003341557106719554,1.093687387029873e-06,0.0003337643396668351,0.00033454708167707573,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,p95_completion_day,10000,30,0.0007579937439525754,2.431789477895044e-06,0.0007571235392638395,0.0007588639486413114,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,makespan_days,10000,30,0.0008460538104937858,2.8299642871287996e-06,0.0008450411207794828,0.0008470665002080889,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,rewrite_bytes,10000,30,49179461.96666667,771079.2684382552,48903534.79415384,49455389.1391795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,kms_utilization_pct,10000,30,85.4278948226452,0.17212124115513353,85.36630202752632,85.48948761776408,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,io_utilization_pct,10000,30,13.455135452553582,0.17437172638339116,13.392737331638465,13.5175335734687,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,A3,exclusion_rate,10000,30,0.37553333333333333,,0.3738020342444756,0.37726782005568354,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,E_w_days,10000,30,0.0003505405084125785,4.919812016023662e-07,0.00035036445520061427,0.00035071656162454276,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,p95_completion_day,10000,30,0.0011391648497389795,0.0,0.0011391648497389795,0.0011391648497389795,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,makespan_days,10000,30,0.0011991145833326424,0.0,0.0011991145833326424,0.0011991145833326424,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,rewrite_bytes,10000,30,11480000.0,0.0,11480000.0,11480000.0,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,kms_utilization_pct,10000,30,96.52183565232606,0.0,96.52183565232606,96.52183565232606,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,io_utilization_pct,10000,30,2.2161413465771878,0.0,2.2161413465771878,2.2161413465771878,normal approximation over 30 synthetic seeds,assumed synthetic scenario
+p5_15_p10_25_p30_60,0.15,0.25,0.6,C1,exclusion_rate,10000,30,0.0,,0.0,1.2805169358871303e-05,Wilson 95% CI pooled over synthetic records,assumed synthetic scenario

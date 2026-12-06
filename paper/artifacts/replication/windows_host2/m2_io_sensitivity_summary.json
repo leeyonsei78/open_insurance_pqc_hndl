@@ -1,0 +1,75 @@
+{
+  "run_id": "20261206T071228Z-M2-io-sensitivity-seeds30",
+  "git_commit": "97e8f0b26ccd54ec6bcbee2e2a94bebb77c77246",
+  "dirty": false,
+  "measurement_type": "m2_io_parameter_sensitivity",
+  "started_at": "2026-12-06T07:12:28.261516Z",
+  "finished_at": "2026-12-06T07:15:09.057045Z",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "params": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "n": 10000,
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_rates_bytes_per_second": [
+      1000000,
+      5000000,
+      50000000,
+      500000000
+    ],
+    "arms": [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "C1"
+    ],
+    "io_parameter_status": "assumed model parameter"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "343b66df13db7c39004a248fffe26362446b040fcd9cad506a58212f7817441e",
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv"
+  },
+  "artifacts": {
+    "runs": "paper\\artifacts\\replication\\windows_host2\\m2_io_sensitivity_runs.csv",
+    "summary": "paper\\artifacts\\replication\\windows_host2\\m2_io_sensitivity_summary.csv"
+  }
+}

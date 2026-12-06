@@ -1,0 +1,915 @@
+[
+  {
+    "run_id": "20261206T065930Z-M1-microbench-n1000-warmup50",
+    "git_commit": "4158dab07f49794369d251888cfa4bf1d33d3f3e",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "suites": [
+        "rsa-2048-oaep",
+        "rsa-3072-oaep",
+        "ml-kem-768-native",
+        "ml-kem-768-python",
+        "hybrid-x25519-ml-kem-768"
+      ],
+      "payload_plaintext_bytes": 4104,
+      "aad": "synthetic-policy-id"
+    },
+    "started_at": "2026-12-06T06:54:31.223085Z",
+    "finished_at": "2026-12-06T06:59:30.487267Z",
+    "artifacts": {
+      "microbench": "paper/artifacts/replication/windows_host2/microbench.csv",
+      "sizes": "paper/artifacts/replication/windows_host2/size_table.csv",
+      "microbench_sha256": "80352378925227dbef15e8928f0d3b5f47bfaa91c6f6d787811baf3556139628",
+      "sizes_sha256": "6743466405fb2d2c43e46e45d37cfc3e0c708bbba7d4895c9b8f8515d8c68292"
+    }
+  },
+  {
+    "run_id": "20261206T070025Z-M2-calibration",
+    "git_commit": "92e276a8288edf606be66c12e20b810cf6718491",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50
+    },
+    "started_at": "2026-12-06T07:00:25.552676Z",
+    "finished_at": "2026-12-06T07:00:25.690443Z",
+    "artifacts": {
+      "csv": "paper/artifacts/m2_rewrap_calibration.csv",
+      "json": "paper/artifacts/m2_rewrap_calibration.json"
+    }
+  },
+  {
+    "run_id": "20261206T070107Z-M1-storage-calibration",
+    "git_commit": "bee8c570ae3435aaab783812bc105921d49eb95a",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "suite": "ml-kem-768-native",
+      "backend": "native",
+      "source_size_table": "paper/artifacts/size_table.csv",
+      "source_size_table_sha256": "c05b3361f35d1d4881c5af13e0550dc8a39ca53292d06f0ddc58bc299f423821",
+      "storage_scope": "local tempfile filesystem",
+      "fsync": true,
+      "payload_fixture": "synthetic random ciphertext bytes; not retained"
+    },
+    "started_at": "2026-12-06T07:01:07.825861Z",
+    "finished_at": "2026-12-06T07:01:12.372307Z",
+    "artifacts": {
+      "calibration": "paper/artifacts/replication/windows_host2/m1_storage_calibration.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m1_storage_calibration.json"
+    }
+  },
+  {
+    "run_id": "20261206T070206Z-M1-storage-e2e-n1000-warmup50",
+    "git_commit": "885812ed51d7022f31040c71a65dc420c439b2e5",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "payload_plaintext_bytes": [
+        4096,
+        262144
+      ],
+      "suites": [
+        "rsa-3072-oaep",
+        "ml-kem-768-native",
+        "hybrid-x25519-ml-kem-768"
+      ],
+      "operations": [
+        "seal_atomic_write",
+        "rewrap_in_place",
+        "rotate_atomic_replace"
+      ],
+      "aad": "synthetic-policy-id",
+      "storage_scope": "local tempfile filesystem",
+      "fsync": true,
+      "fixture": "synthetic random plaintext; not retained"
+    },
+    "started_at": "2026-12-06T07:02:06.030477Z",
+    "finished_at": "2026-12-06T07:04:32.089596Z",
+    "artifacts": {
+      "benchmark": "paper/artifacts/replication/windows_host2/m1_storage_e2e_windows_host2.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m1_storage_e2e_windows_host2.json"
+    }
+  },
+  {
+    "run_id": "20261206T070513Z-M2-n10000-seed42",
+    "git_commit": "8666fd67660675872132f7e1176f12cf552a62d5",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 10000,
+      "seed": 42,
+      "scheme": "ml-kem-768-native",
+      "arm_cli": "all",
+      "kms_qps_cli": 200,
+      "workers_cli": 1,
+      "q_day_cli": 2033,
+      "kms_qps_sweep": [
+        50,
+        200,
+        1000
+      ],
+      "workers_sweep": [
+        1,
+        4
+      ],
+      "q_day_sweep": [
+        2030,
+        2033,
+        2035,
+        2040
+      ],
+      "io_bytes_per_second": 5000000,
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:05:13.427223Z",
+    "finished_at": "2026-12-06T07:05:53.072310Z",
+    "artifacts": {
+      "exposure": "paper/artifacts/replication/windows_host2/m2_exposure.csv",
+      "bottleneck": "paper/artifacts/replication/windows_host2/m2_bottleneck.csv",
+      "qday_sensitivity": "paper/artifacts/replication/windows_host2/m2_qday_sensitivity.csv",
+      "figure": "paper/artifacts/replication/windows_host2/fig_exposure.svg"
+    },
+    "ledger_sha256": "b2839f17f81b746bb6432582b2e0593f6bfa30a08c893142bd10e07b1989daa0"
+  },
+  {
+    "run_id": "20261206T070635Z-M2-m2_repeat_windows_host2-seeds5",
+    "git_commit": "9eb328fbea20228c7028736431acdb48c84225cf",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "rho_values": [
+        0.0,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "ci_z": 1.96,
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:06:35.146064Z",
+    "finished_at": "2026-12-06T07:06:43.601135Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_summary.csv",
+      "rho": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_rho_sensitivity.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T070728Z-M2-m2_robustness_windows_host2-seeds30",
+    "git_commit": "c03de8c9e4832ef497dd633faa62248b61bcb175",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "rho_values": [
+        0.0,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "ci_z": 1.96,
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:07:28.192404Z",
+    "finished_at": "2026-12-06T07:08:16.606016Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_robustness_windows_host2_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_robustness_windows_host2_summary.csv",
+      "rho": "paper/artifacts/replication/windows_host2/m2_robustness_windows_host2_rho_sensitivity.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_robustness_windows_host2_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T070904Z-M2-continuous-baseline-seeds30",
+    "git_commit": "172ccf4ddb6f65b6ca9375c1cd44ef1d428c3cf8",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "C1"
+      ],
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:09:04.030438Z",
+    "finished_at": "2026-12-06T07:09:08.841526Z",
+    "artifacts": {
+      "runs": "paper\\artifacts\\replication\\windows_host2\\m2_continuous_baseline_runs.csv",
+      "summary": "paper\\artifacts\\replication\\windows_host2\\m2_continuous_baseline_summary.csv",
+      "summary_json": "paper\\artifacts\\replication\\windows_host2\\m2_continuous_baseline_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T070956Z-M2-m2_arm_factorization_windows_host2-n10000-seeds5",
+    "git_commit": "421a63be2ebfd304df2c0cce65513d9b647bbb0f",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 10000,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A3-order-only",
+        "A2-rotate",
+        "A3-full"
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "comparison": "ordering and payload-rotation factors are varied while A2 eligibility is held fixed for factor arms",
+      "parameter_status": "registered M2 condition"
+    },
+    "started_at": "2026-12-06T07:09:56.862099Z",
+    "finished_at": "2026-12-06T07:09:58.495312Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_arm_factorization_windows_host2_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_arm_factorization_windows_host2_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_arm_factorization_windows_host2_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T071102Z-M2-m2_class_mix_windows_host2-n10000-mixes5-seeds30",
+    "git_commit": "a9ee1bd444a57bdb62f8d840ae92d307345fd39f",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 10000,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "mixes": [
+        "p5_65_p10_30_p30_05",
+        "p5_50_p10_30_p30_20",
+        "p5_40_p10_40_p30_20",
+        "p5_20_p10_30_p30_50",
+        "p5_15_p10_25_p30_60"
+      ],
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "payload_median_bytes": 4096,
+      "payload_sigma": 1.0,
+      "expiry_mode": "baseline",
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "workload_parameter_status": "assumed synthetic scenario",
+      "statistical_interpretation": "deterministic synthetic-seed robustness within each class mix, not population inference"
+    },
+    "started_at": "2026-12-06T07:11:02.605786Z",
+    "finished_at": "2026-12-06T07:11:44.814327Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_class_mix_windows_host2_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_class_mix_windows_host2_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_class_mix_windows_host2_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T071228Z-M2-io-sensitivity-seeds30",
+    "git_commit": "97e8f0b26ccd54ec6bcbee2e2a94bebb77c77246",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_rates_bytes_per_second": [
+        1000000,
+        5000000,
+        50000000,
+        500000000
+      ],
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:12:28.261516Z",
+    "finished_at": "2026-12-06T07:15:09.057045Z",
+    "artifacts": {
+      "runs": "paper\\artifacts\\replication\\windows_host2\\m2_io_sensitivity_runs.csv",
+      "summary": "paper\\artifacts\\replication\\windows_host2\\m2_io_sensitivity_summary.csv",
+      "summary_json": "paper\\artifacts\\replication\\windows_host2\\m2_io_sensitivity_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T071540Z-M2-qps-io-factorial-seeds30",
+    "git_commit": "4945c3ca9dba651f6e485f96472a775ce8416fd1",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps_values": [
+        50,
+        200,
+        1000
+      ],
+      "workers": 1,
+      "io_rates_bytes_per_second": [
+        1000000,
+        5000000,
+        50000000,
+        500000000
+      ],
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "qps_parameter_status": "assumed model parameter",
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:15:40.335257Z",
+    "finished_at": "2026-12-06T07:23:30.825233Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_qps_io_sensitivity_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_qps_io_sensitivity_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_qps_io_sensitivity_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T072400Z-M2-worker-sensitivity-seeds30",
+    "git_commit": "82cd486c9a8f26b536cb3ec5c9b0b3eef9ea43e9",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": [
+        1,
+        4
+      ],
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "workers_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:24:00.775310Z",
+    "finished_at": "2026-12-06T07:25:19.201300Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_worker_sensitivity_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_worker_sensitivity_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_worker_sensitivity_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T072547Z-M2-scale-sensitivity-n1000-100000-seeds5",
+    "git_commit": "9c64734a93bef680295a568b2d18d2df68766d83",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n_values": [
+        1000,
+        10000,
+        100000
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "scale_parameter_status": "assumed model workload size",
+      "a3_ordering_check": "fast O(n log n) order checked against registered implementation for n=1000 and all five seeds",
+      "wall_clock_status": "host-specific implementation-cost indicator"
+    },
+    "started_at": "2026-12-06T07:25:47.980855Z",
+    "finished_at": "2026-12-06T07:26:11.351165Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_scale_sensitivity_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_scale_sensitivity_summary.csv",
+      "a3_equivalence": "paper/artifacts/replication/windows_host2/m2_scale_a3_equivalence.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_scale_sensitivity_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T072700Z-M2-workload-sensitivity-n10000-profiles5-seeds30",
+    "git_commit": "6a93050ca2cb405e0741f34e72c77acdc552a600",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 10000,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "profiles": [
+        "default_reference",
+        "short_retention_heavy",
+        "long_retention_heavy",
+        "payload_heavy",
+        "recent_records"
+      ],
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "workload_parameter_status": "assumed synthetic scenario",
+      "statistical_interpretation": "deterministic synthetic-seed robustness within each workload profile, not population inference"
+    },
+    "started_at": "2026-12-06T07:27:00.564381Z",
+    "finished_at": "2026-12-06T07:27:33.929085Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_workload_sensitivity_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_workload_sensitivity_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_workload_sensitivity_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T072802Z-M2-exact-oracle-n5-8-seeds5",
+    "git_commit": "faa1425a40411df5a8bf9914550a46db1ef2a17c",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n_values": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "C1"
+      ],
+      "enumeration": "all permutations of each arm's eligible records",
+      "scope": "small-N order validation, not a full-scale global optimum; selection and rotation flags are held fixed per arm"
+    },
+    "started_at": "2026-12-06T07:28:02.677007Z",
+    "finished_at": "2026-12-06T07:28:30.363526Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_exact_oracle_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_exact_oracle_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_exact_oracle_summary.json"
+    }
+  },
+  {
+    "run_id": "20261206T072858Z-M2-paired-bootstrap",
+    "git_commit": "c833eab4c653b92e09925055ca48c52c4a378088",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+    },
+    "params": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 20261205,
+      "metrics": [
+        "E_w_days",
+        "p95_completion_day",
+        "makespan_days"
+      ],
+      "ci_method": "paired percentile bootstrap over synthetic seed pairs",
+      "interpretation": "robustness interval for deterministic model replications; not a production-population significance test"
+    },
+    "started_at": "2026-12-06T07:28:57.892642Z",
+    "finished_at": "2026-12-06T07:28:58.944106Z",
+    "artifacts": {
+      "effects": "paper/artifacts/replication/windows_host2/m2_bootstrap_effects.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_bootstrap_effects.json"
+    }
+  }
+]

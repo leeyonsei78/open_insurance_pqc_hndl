@@ -1,0 +1,70 @@
+{
+  "run_id": "20261206T070513Z-M2-n10000-seed42",
+  "git_commit": "8666fd67660675872132f7e1176f12cf552a62d5",
+  "dirty": false,
+  "started_at": "2026-12-06T07:05:13.427223Z",
+  "finished_at": "2026-12-06T07:05:53.072310Z",
+  "python": "3.13.4",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "params": {
+    "n": 10000,
+    "seed": 42,
+    "scheme": "ml-kem-768-native",
+    "arm_cli": "all",
+    "kms_qps_cli": 200,
+    "workers_cli": 1,
+    "q_day_cli": 2033,
+    "kms_qps_sweep": [
+      50,
+      200,
+      1000
+    ],
+    "workers_sweep": [
+      1,
+      4
+    ],
+    "q_day_sweep": [
+      2030,
+      2033,
+      2035,
+      2040
+    ],
+    "io_bytes_per_second": 5000000,
+    "io_parameter_status": "assumed model parameter"
+  },
+  "arm_definitions": {
+    "A0": "FIFO in deterministic shuffled ledger order",
+    "A1": "P30 then P10 then P5; each class by earliest expiry",
+    "A2": "A1 after excluding records expiring on or before Q-day",
+    "A3": "adaptive risk-per-rewrite-byte priority among A2 eligible records; DEK rotation rewrites payload plus wrapped DEK",
+    "B1": "earliest-expiry-first (EDF) baseline over all records"
+  },
+  "ledger": {
+    "synthetic_only": true,
+    "sha256": "b2839f17f81b746bb6432582b2e0593f6bfa30a08c893142bd10e07b1989daa0",
+    "raw_run_dir": "simulator/runs/20261206T070513Z-M2-n10000-seed42"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "343b66df13db7c39004a248fffe26362446b040fcd9cad506a58212f7817441e",
+    "wrap_p50_us": 39.0,
+    "unwrap_p50_us": 55.05,
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv",
+    "wrapped_dek_bytes": 1148
+  },
+  "cross_checks": {
+    "a0_ew_over_makespan_at_q2033_k200_w1": 0.5007275759655619,
+    "a1_ew_less_than_a0_at_q2033_k200_w1": true
+  },
+  "artifacts": {
+    "exposure": "paper/artifacts/replication/windows_host2/m2_exposure.csv",
+    "bottleneck": "paper/artifacts/replication/windows_host2/m2_bottleneck.csv",
+    "qday_sensitivity": "paper/artifacts/replication/windows_host2/m2_qday_sensitivity.csv",
+    "figure": "paper/artifacts/replication/windows_host2/fig_exposure.svg"
+  }
+}
