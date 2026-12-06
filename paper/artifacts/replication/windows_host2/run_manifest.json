@@ -88,5 +88,47 @@
       "calibration": "paper/artifacts/replication/windows_host2/m1_storage_calibration.csv",
       "summary_json": "paper/artifacts/replication/windows_host2/m1_storage_calibration.json"
     }
+  },
+  {
+    "run_id": "20261206T070206Z-M1-storage-e2e-n1000-warmup50",
+    "git_commit": "885812ed51d7022f31040c71a65dc420c439b2e5",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "payload_plaintext_bytes": [
+        4096,
+        262144
+      ],
+      "suites": [
+        "rsa-3072-oaep",
+        "ml-kem-768-native",
+        "hybrid-x25519-ml-kem-768"
+      ],
+      "operations": [
+        "seal_atomic_write",
+        "rewrap_in_place",
+        "rotate_atomic_replace"
+      ],
+      "aad": "synthetic-policy-id",
+      "storage_scope": "local tempfile filesystem",
+      "fsync": true,
+      "fixture": "synthetic random plaintext; not retained"
+    },
+    "started_at": "2026-12-06T07:02:06.030477Z",
+    "finished_at": "2026-12-06T07:04:32.089596Z",
+    "artifacts": {
+      "benchmark": "paper/artifacts/replication/windows_host2/m1_storage_e2e_windows_host2.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m1_storage_e2e_windows_host2.json"
+    }
   }
 ]
