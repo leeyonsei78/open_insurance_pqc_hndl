@@ -179,5 +179,49 @@
       "figure": "paper/artifacts/replication/windows_host2/fig_exposure.svg"
     },
     "ledger_sha256": "b2839f17f81b746bb6432582b2e0593f6bfa30a08c893142bd10e07b1989daa0"
+  },
+  {
+    "run_id": "20261206T070635Z-M2-m2_repeat_windows_host2-seeds5",
+    "git_commit": "9eb328fbea20228c7028736431acdb48c84225cf",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "rho_values": [
+        0.0,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "ci_z": 1.96,
+      "io_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:06:35.146064Z",
+    "finished_at": "2026-12-06T07:06:43.601135Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_summary.csv",
+      "rho": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_rho_sensitivity.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_repeat_windows_host2_summary.json"
+    }
   }
 ]
