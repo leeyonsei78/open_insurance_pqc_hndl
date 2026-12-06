@@ -33,5 +33,29 @@
       "microbench_sha256": "80352378925227dbef15e8928f0d3b5f47bfaa91c6f6d787811baf3556139628",
       "sizes_sha256": "6743466405fb2d2c43e46e45d37cfc3e0c708bbba7d4895c9b8f8515d8c68292"
     }
+  },
+  {
+    "run_id": "20261206T070025Z-M2-calibration",
+    "git_commit": "92e276a8288edf606be66c12e20b810cf6718491",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n": 1000,
+      "warmup": 50
+    },
+    "started_at": "2026-12-06T07:00:25.552676Z",
+    "finished_at": "2026-12-06T07:00:25.690443Z",
+    "artifacts": {
+      "csv": "paper/artifacts/m2_rewrap_calibration.csv",
+      "json": "paper/artifacts/m2_rewrap_calibration.json"
+    }
   }
 ]
