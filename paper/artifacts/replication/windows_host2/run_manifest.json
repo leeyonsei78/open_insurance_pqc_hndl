@@ -634,5 +634,76 @@
       "summary": "paper/artifacts/replication/windows_host2/m2_qps_io_sensitivity_summary.csv",
       "summary_json": "paper/artifacts/replication/windows_host2/m2_qps_io_sensitivity_summary.json"
     }
+  },
+  {
+    "run_id": "20261206T072400Z-M2-worker-sensitivity-seeds30",
+    "git_commit": "82cd486c9a8f26b536cb3ec5c9b0b3eef9ea43e9",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "n": 10000,
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": [
+        1,
+        4
+      ],
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "workers_parameter_status": "assumed model parameter"
+    },
+    "started_at": "2026-12-06T07:24:00.775310Z",
+    "finished_at": "2026-12-06T07:25:19.201300Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_worker_sensitivity_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_worker_sensitivity_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_worker_sensitivity_summary.json"
+    }
   }
 ]
