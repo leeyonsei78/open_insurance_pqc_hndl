@@ -831,5 +831,55 @@
       "summary": "paper/artifacts/replication/windows_host2/m2_workload_sensitivity_summary.csv",
       "summary_json": "paper/artifacts/replication/windows_host2/m2_workload_sensitivity_summary.json"
     }
+  },
+  {
+    "run_id": "20261206T072802Z-M2-exact-oracle-n5-8-seeds5",
+    "git_commit": "faa1425a40411df5a8bf9914550a46db1ef2a17c",
+    "dirty": false,
+    "python": "3.13.4",
+    "cryptography": "51.0.1",
+    "kyber_py": "1.2.0",
+    "backend": "native",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+      "cpu_count": 16
+    },
+    "params": {
+      "n_values": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000,
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "C1"
+      ],
+      "enumeration": "all permutations of each arm's eligible records",
+      "scope": "small-N order validation, not a full-scale global optimum; selection and rotation flags are held fixed per arm"
+    },
+    "started_at": "2026-12-06T07:28:02.677007Z",
+    "finished_at": "2026-12-06T07:28:30.363526Z",
+    "artifacts": {
+      "runs": "paper/artifacts/replication/windows_host2/m2_exact_oracle_runs.csv",
+      "summary": "paper/artifacts/replication/windows_host2/m2_exact_oracle_summary.csv",
+      "summary_json": "paper/artifacts/replication/windows_host2/m2_exact_oracle_summary.json"
+    }
   }
 ]
