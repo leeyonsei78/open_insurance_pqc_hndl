@@ -1,0 +1,61 @@
+{
+  "run_id": "20261206T070956Z-M2-m2_arm_factorization_windows_host2-n10000-seeds5",
+  "git_commit": "421a63be2ebfd304df2c0cce65513d9b647bbb0f",
+  "dirty": false,
+  "measurement_type": "m2_arm_factorization",
+  "started_at": "2026-12-06T07:09:56.862099Z",
+  "finished_at": "2026-12-06T07:09:58.495312Z",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "params": {
+    "n": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "arms": [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "A3-order-only",
+      "A2-rotate",
+      "A3-full"
+    ],
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "comparison": "ordering and payload-rotation factors are varied while A2 eligibility is held fixed for factor arms",
+    "parameter_status": "registered M2 condition"
+  },
+  "arm_definitions": {
+    "A0": "FIFO in deterministic shuffled ledger order",
+    "A1": "P30 then P10 then P5; each class by earliest expiry",
+    "A2": "A1 after excluding records expiring on or before Q-day",
+    "A3": "adaptive risk-per-rewrite-byte priority among A2 eligible records; DEK rotation rewrites payload plus wrapped DEK",
+    "B1": "earliest-expiry-first (EDF) baseline over all records",
+    "A3-order-only": "A3 adaptive risk-per-rewrite-byte order among A2-eligible records; DEK-only rewrap",
+    "A2-rotate": "A2 tiered order among A2-eligible records; payload rotation plus wrapped-DEK rewrite",
+    "A3-full": "A3 adaptive risk-per-rewrite-byte order and payload rotation among A2-eligible records"
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "343b66df13db7c39004a248fffe26362446b040fcd9cad506a58212f7817441e",
+    "wrap_p50_us": 39.0,
+    "unwrap_p50_us": 55.05,
+    "rewrap_p50_us_used": 130.75,
+    "timing_source": "C:/work/open_insurance_pqc_hndl/paper/artifacts/microbench.csv;C:/work/open_insurance_pqc_hndl/paper/artifacts/m2_rewrap_calibration.csv",
+    "wrapped_dek_bytes": 1148
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/replication/windows_host2/m2_arm_factorization_windows_host2_runs.csv",
+    "summary": "paper/artifacts/replication/windows_host2/m2_arm_factorization_windows_host2_summary.csv"
+  }
+}
