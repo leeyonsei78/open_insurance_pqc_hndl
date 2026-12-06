@@ -1,7 +1,7 @@
 # Windows host2 comparison
 
 - Branch: `experiment/windows-host2`
-- Final host2 artifact commit: `5a5398c`
+- Initial host2 artifact commit: `5a5398c`
 - Representative host2 M2 run commit: `8666fd67660675872132f7e1176f12cf552a62d5`
 - Primary representative M2 run commit: `421c30d3b1986dcd9bbef11aac614e29e983180f`
 - Primary artifact: `paper/artifacts/`
@@ -12,7 +12,7 @@
 - OS: primary `Windows-11-10.0.26200-SP0`; host2 `Windows-11-10.0.26200-SP0`
 - CPU: primary `Intel64 Family 6 Model 151 Stepping 5, GenuineIntel`; host2 `AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD`
 - Logical CPUs: primary `12`; host2 `16`
-- RAM: primary `31.838 GiB`; host2 `미확인` in `m0_smoke.json`
+- RAM: primary `31.838 GiB`; host2 `13.841 GiB` from the refreshed M0 environment check, corroborating the Task Manager display of `13.8 GB`
 - Python: primary `3.13.3`; host2 `3.13.4`
 - `cryptography`: `51.0.1` on both hosts
 - `kyber-py`: `1.2.0` on both hosts

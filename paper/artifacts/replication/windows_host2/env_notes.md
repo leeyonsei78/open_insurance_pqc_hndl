@@ -1,6 +1,6 @@
 # M0 환경 점검
 
-생성 시각: `2026-12-06T06:52:32.120218Z`
+생성 시각: `2026-12-06T07:52:44.228940Z`
 
 ## 판정
 
@@ -28,7 +28,7 @@ Build Profile: build`
 | OS | `Windows-11-10.0.26200-SP0` |
 | CPU | `AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD` |
 | CPU 논리 코어 | `16` |
-| RAM (GiB) | `미확인` |
+| RAM (GiB) | `13.841` |
 | TEMP | `C:\Users\Public\Documents\ESTsoft\CreatorTemp` |
 | cryptography | `51.0.1` |
 
