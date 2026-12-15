@@ -17,4 +17,5 @@ Sincerely,
 
 Jong-Jae Lee
 Graduate School of Information, Yonsei University, Seoul, Republic of Korea
-`[Email / ORCID]`
+Email: leeyonsei78@gmail.com
+ORCID: https://orcid.org/0009-0001-2693-1482
