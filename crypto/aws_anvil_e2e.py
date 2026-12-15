@@ -833,7 +833,7 @@ def run(
                 f"{raw_sha}  aws_anvil_e2e_raw.jsonl",
                 f"{summary_sha}  aws_anvil_e2e_summary.csv",
                 f"{manifest_sha}  aws_anvil_e2e_manifest.json",
-                f"{script_sha}  ../crypto/aws_anvil_e2e.py",
+                f"{script_sha}  ../../crypto/aws_anvil_e2e.py",
             ]
         )
         + "\n",
