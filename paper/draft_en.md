@@ -13,57 +13,35 @@
 ## Abstract
 
 Long-retention insurance records face a harvest-now-decrypt-later (HNDL)
-problem: a ciphertext and its wrapped data-encryption key (DEK) may be
-copied before a future cryptanalytic transition. This study evaluates a
-reproducible local design that re-wraps DEKs without re-encrypting payloads,
-orders migrations by retention risk, and records controlled key-reference
-removal on a local EVM chain. The experiment uses only a deterministic
-synthetic ledger and local cryptographic implementations.
+threat: ciphertexts and wrapped data-encryption keys (DEKs) copied today may
+be decrypted after a post-quantum transition. This study designs and
+evaluates a policy-aware migration architecture that re-wraps DEKs using
+NIST FIPS 203 ML-KEM-768 (and hybrid X25519+ML-KEM-768) without
+re-encrypting payloads, prioritizes records by retention risk, and records
+tamper-evident migration and crypto-shredding commitments on an EVM registry.
 
-On the M1 host, the native `cryptography` ML-KEM-768 path completed a measured
-rewrap at a p50 of `92.8` microseconds and a p95 of
-`167.10999999999999` microseconds. An independent native rewrap calibration
-with `1000` observations and `50` warm-ups measured a p50 of `130.75`
-microseconds; this calibration, rather than the original M1 rewrap row, was
-used as the M2 CPU service input. Its wrapped DEK was `1148` bytes and its
-complete test envelope was `5280` bytes for a `4104`-byte plaintext. The
-hybrid X25519+ML-KEM-768 construction used `1180` wrapped-DEK bytes and
-`5312` total envelope bytes. Across five M2 synthetic seeds (`42`--`46`) at
-Q-day `2033`, KMS capacity `200` QPS, and one worker, mean retention-weighted
-exposure was `0.0005995880047237432` days for A0, `0.0003312187126188771`
-for A1, `0.00010291275535068542` for A2, and
-`9.153272493178611e-05` for A3. The A2/A3 exclusion rate was `0.76238`
-pooled over the repeated ledgers, with a Wilson 95% interval of
-`0.7586291626281993`--`0.7660905221089829`. The EDF baseline B1 was
-`0.0009540183561140567` days and therefore did not improve on A0 in this
-model. A separate 30-seed robustness run under the same scheduler parameters
-preserved the ordering of the five arms. On local Anvil, the representative
-gas measurements were `72882` for registration, `52120` for recording
-migration, and `31634` for shredding.
-The shredding experiment confirmed the expected state transition and a
-controlled off-chain decryption failure, but it does not prove that every
-backup or external DEK copy has been destroyed.
+On the M1 host, native `cryptography` ML-KEM-768 re-wrapping achieved a
+`130.75` us calibrated p50 (`1148`-byte wrapped DEK), while hybrid
+X25519+ML-KEM-768 used `1180` bytes. Across five synthetic seeds at Q-day
+`2033` (`200` QPS KMS, 1 worker), retention-weighted exposure fell from
+`6.00e-4` days (FIFO A0) to `3.31e-4` (tiered A1), `1.03e-4` (expiry-excluded
+A2), and `9.15e-5` (adaptive A3), whereas earliest-deadline-first (B1,
+`9.54e-4` days) worsened exposure; a 30-seed robustness run preserved this
+ordering. Local Anvil gas remained stable (`72,882` register, `52,120`
+migrate, `31,634` shred).
 
-To validate the modeled KMS and storage bottlenecks against real cloud
-infrastructure, we also benchmarked AWS KMS and AWS S3 in `ap-northeast-2`
-using synthetic payloads and temporary resources deleted immediately after
-measurement (`aws_bench_manifest.json`, `dirty=false`). Across `100`
-measured KMS calls per operation, `ReEncrypt` achieved a `124.61` ms p50
-versus `244.52` ms combined p50 for `Decrypt` (`125.27` ms) plus
-`GenerateDataKey` (`119.26` ms). Across `4 KiB` to `4 MiB` S3 payloads
-(`20` trials per mode), DEK-only `sidecar_dek_rewrap` (`537.87`--`526.24` ms
-p50) and `metadata_copy_rewrap` (`442.88`--`489.79` ms p50) remained `O(1)`
-in payload size, achieving `1.78x`--`1.91x` speedup over
-`full_payload_rotation` (`937.80` ms p50) at `4 MiB`. We further prove
-(Theorem 1, `THEOREM_WSPT_OPTIMALITY.md`) that risk-weighted shortest
-processing time (WSPT) is globally optimal across all `n!` schedules in any
-single-bottleneck regime, characterizing the exact boundary where `N <= 8`
-exact-oracle enumeration is needed for mixed two-stage bottlenecks.
-
-The results support retention-aware ordering and DEK-only migration as
-engineering mechanisms for narrowing the *future* exposure window. They do
-not reverse prior harvesting, establish a legal retention policy, or provide
-a mathematical proof of deletion.
+To validate cloud bottlenecks, we benchmarked AWS KMS and S3 in
+`ap-northeast-2` (`dirty=false`, temporary resources deleted post-run). A
+single KMS `ReEncrypt` (`124.61` ms p50) halved round-trip latency versus
+`Decrypt` + `GenerateDataKey` (`244.52` ms). Across `4 KiB`--`4 MiB` S3
+objects, DEK-only `sidecar_dek_rewrap` (`537.87`--`526.24` ms) and
+`metadata_copy_rewrap` (`442.88`--`489.79` ms) stayed `O(1)` in payload size,
+achieving `1.78x`--`1.91x` speedup over `full_payload_rotation` (`937.80` ms)
+at `4 MiB`. We further prove (Theorem 1) that risk-weighted shortest
+processing time (WSPT) is globally optimal in any single-bottleneck regime.
+Together, the results establish engineering bounds for narrowing future HNDL
+exposure without claiming retroactive protection or mathematical proof of
+external copy deletion.
 
 **Keywords:** HNDL, envelope encryption, DEK re-wrapping, ML-KEM-768,
 X25519, synthetic insurance ledger, crypto-shredding, Anvil
@@ -901,7 +879,12 @@ three orders of magnitude above local CPU ML-KEM-768 wrapping:
 
 A single `ReEncrypt` call (`124.610` ms p50) cuts KMS round-trip latency in
 half compared to the `Decrypt` + `GenerateDataKey` pair (`244.524` ms
-combined p50) required by full-payload rotation.
+combined p50) required by full-payload rotation. Because `ap-northeast-2`
+KMS `ReEncrypt` uses standard `SYMMETRIC_DEFAULT` HSM keys (~`125` ms),
+this network and HSM round-trip latency is three orders of magnitude larger
+than local ML-KEM-768 CPU re-wrapping (`~0.13` ms), confirming that
+cloud KMS round-trips—not PQC polynomial arithmetic—dominate migration
+service time.
 
 Across `4 KiB`, `256 KiB`, and `4 MiB` S3 objects (`20` measured trials and
 `3` warm-up trials per mode/size), we compared `full_payload_rotation`
@@ -1126,8 +1109,8 @@ responsibility for the content of the published article.
 
 All synthetic-ledger generators, scheduler code, AWS KMS/S3 benchmark
 scripts, raw measurement logs, SHA-256 checksum manifests, and formal proof
-tests are publicly available in the project repository on branch
-`experiment/aws-kms-s3-q1` (`paper/artifacts/`).
+tests are publicly available in the project repository on branch `main`
+(`paper/artifacts/`).
 
 ## References
 
