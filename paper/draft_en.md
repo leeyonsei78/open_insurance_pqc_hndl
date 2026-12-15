@@ -34,6 +34,22 @@ The shredding experiment confirmed the expected state transition and a
 controlled off-chain decryption failure, but it does not prove that every
 backup or external DEK copy has been destroyed.
 
+To validate the modeled KMS and storage bottlenecks against real cloud
+infrastructure, we also benchmarked AWS KMS and AWS S3 in `ap-northeast-2`
+using synthetic payloads and temporary resources deleted immediately after
+measurement (`aws_bench_manifest.json`, `dirty=false`). Across `100`
+measured KMS calls per operation, `ReEncrypt` achieved a `124.61` ms p50
+versus `244.52` ms combined p50 for `Decrypt` (`125.27` ms) plus
+`GenerateDataKey` (`119.26` ms). Across `4 KiB` to `4 MiB` S3 payloads
+(`20` trials per mode), DEK-only `sidecar_dek_rewrap` (`537.87`--`526.24` ms
+p50) and `metadata_copy_rewrap` (`442.88`--`489.79` ms p50) remained `O(1)`
+in payload size, achieving `1.78x`--`1.91x` speedup over
+`full_payload_rotation` (`937.80` ms p50) at `4 MiB`. We further prove
+(Theorem 1, `THEOREM_WSPT_OPTIMALITY.md`) that risk-weighted shortest
+processing time (WSPT) is globally optimal across all `n!` schedules in any
+single-bottleneck regime, characterizing the exact boundary where `N <= 8`
+exact-oracle enumeration is needed for mixed two-stage bottlenecks.
+
 The results support retention-aware ordering and DEK-only migration as
 engineering mechanisms for narrowing the *future* exposure window. They do
 not reverse prior harvesting, establish a legal retention policy, or provide
@@ -77,10 +93,14 @@ This work makes four bounded contributions:
   commitments rather than plaintext or keys and records migration and
   shredding transitions;
 - committed artifacts and manifests that distinguish measured values,
-  scheduler parameters, policy assumptions, and limitations.
+  scheduler parameters, policy assumptions, and limitations;
+- real-cloud validation on AWS KMS and AWS S3 (`ap-northeast-2`) together
+  with a formal WSPT global-optimality proof (`THEOREM_WSPT_OPTIMALITY.md`)
+  for single-bottleneck migration scheduling.
 
-No production insurance data, customer identifiers, production KMS, external
-RPC, mainnet, testnet, or real funds were used.
+No production insurance data, customer identifiers, mainnet, testnet, or
+real insurance funds were used; the AWS validation used only synthetic
+payloads and temporary KMS keys/S3 buckets deleted after measurement.
 
 ## 2. Threat Model and Policy Model
 
@@ -847,6 +867,73 @@ hosts. The replication therefore strengthens runtime reproducibility, but it
 is not an independent physical-hardware replication because the VM ran on the
 same Windows machine.
 
+### 4.17 Real-Cloud AWS KMS and S3 Envelope-Migration Benchmark (`ap-northeast-2`)
+
+To ground the modeled KMS and storage parameters in operational cloud
+infrastructure, we executed `crypto/aws_bench.py` in AWS `ap-northeast-2`
+(Seoul) on a clean commit (`dirty=false`, `boto3 1.45.0`,
+`botocore 1.45.0`, `cryptography 46.0.3`, recorded in
+`paper/artifacts/aws_bench_manifest.json` and verified by `SHA256SUMS_aws`).
+Temporary KMS symmetric keys (`SYMMETRIC_DEFAULT`) and a temporary S3
+bucket were provisioned for the run and cleaned up immediately afterward
+(S3 bucket deleted; KMS keys scheduled for 7-day deletion).
+
+Across `100` measured calls per operation (`10` warm-up calls discarded),
+AWS KMS API latencies were dominated by network and HSM round-trip time,
+three orders of magnitude above local CPU ML-KEM-768 wrapping:
+
+| KMS Operation (`ap-northeast-2`, N=100) | Mean (ms) | Stddev (ms) | p50 (ms) | p95 (ms) | p99 (ms) |
+| --- | --- | --- | --- | --- | --- |
+| `GenerateDataKey` | 122.638 | 26.718 | 119.259 | 124.754 | 128.609 |
+| `Encrypt` | 127.904 | 26.344 | 125.192 | 126.128 | 129.000 |
+| `Decrypt` | 127.772 | 26.007 | 125.265 | 126.054 | 129.340 |
+| `ReEncrypt` | 125.640 | 25.034 | 124.610 | 126.363 | 131.619 |
+
+A single `ReEncrypt` call (`124.610` ms p50) cuts KMS round-trip latency in
+half compared to the `Decrypt` + `GenerateDataKey` pair (`244.524` ms
+combined p50) required by full-payload rotation.
+
+Across `4 KiB`, `256 KiB`, and `4 MiB` S3 objects (`20` measured trials and
+`3` warm-up trials per mode/size), we compared `full_payload_rotation`
+(`GetObject` + `Decrypt` + `GenerateDataKey` + AES-256-GCM re-encrypt +
+`PutObject`), `sidecar_dek_rewrap` (`1 KiB` `.dek` sidecar `GetObject` +
+`ReEncrypt` + `PutObject`), and `metadata_copy_rewrap` (`HeadObject` +
+`ReEncrypt` + server-side `CopyObject` with `MetadataDirective='REPLACE'`):
+
+| Payload Size | Mode | p50 (ms) | Mean (ms) | p95 (ms) | Get/Head p50 (ms) | KMS p50 (ms) | Put/Copy p50 (ms) | Throughput p50 (MiB/s) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 KiB | `full_payload_rotation` | 642.163 | 642.843 | 650.072 | 140.116 | 238.732 | 263.156 | 0.0061 |
+| 4 KiB | `sidecar_dek_rewrap` | 537.868 | 561.295 | 788.729 | 140.549 | 125.677 | 266.954 | 0.0073 |
+| 4 KiB | `metadata_copy_rewrap` | 442.881 | 442.900 | 448.883 | 138.169 | 125.466 | 179.279 | 0.0088 |
+| 256 KiB | `full_payload_rotation` | 669.450 | 778.719 | 1074.412 | 144.522 | 250.064 | 273.825 | 0.3734 |
+| 256 KiB | `sidecar_dek_rewrap` | 535.268 | 548.600 | 558.973 | 141.473 | 126.111 | 267.132 | 0.4671 |
+| 256 KiB | `metadata_copy_rewrap` | 454.824 | 468.849 | 502.870 | 139.462 | 127.003 | 187.306 | 0.5497 |
+| 4 MiB | `full_payload_rotation` | 937.796 | 957.959 | 1046.635 | 271.730 | 253.126 | 409.675 | 4.2653 |
+| 4 MiB | `sidecar_dek_rewrap` | 526.236 | 525.085 | 531.667 | 136.412 | 126.485 | 261.206 | 7.6012 |
+| 4 MiB | `metadata_copy_rewrap` | 489.786 | 506.697 | 536.302 | 131.955 | 127.932 | 228.274 | 8.1668 |
+
+Over a $1024\times$ payload expansion (`4 KiB` to `4 MiB`), both DEK-only
+modes exhibit $O(1)$ latency (`537.87` to `526.24` ms for sidecar;
+`442.88` to `489.79` ms for metadata copy), whereas `full_payload_rotation`
+scales with payload transfer (`642.16` to `937.80` ms), yielding a
+`1.78x`--`1.91x` speedup for DEK-only migration at `4 MiB`.
+
+### 4.18 Formal WSPT Global Optimality and Two-Stage Boundary
+
+To close the scale gap of the `N <= 8` exact oracle (Section 4.11),
+`paper/THEOREM_WSPT_OPTIMALITY.md` establishes via an adjacent pairwise
+interchange proof (Smith's rule) that whenever one pipeline stage strictly
+dominates across all eligible records (either KMS-bound or I/O-bound),
+ordering records in non-increasing order of risk-to-bottleneck-time ratio
+$w_i / p_i$ globally minimizes total weighted completion time
+$\sum_i w_i C_i$ across all $n!$ permutations. This result is verified
+against exhaustive $7!$ enumeration across `25` randomized instances in
+`tests/test_wspt_theorem.py` (zero optimality gap). In the mixed-bottleneck
+crossover region where neither KMS nor I/O strictly dominates across all
+records, the problem reduces to $F2 \mid \mid \sum w_i C_i$ (NP-hard in
+general), which explains why the `N <= 8` exact oracle is retained specifically
+to bound empirical suboptimality in the crossover regime.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -911,8 +998,11 @@ snapshots, or memory captures are outside the contract's control.
 First, the ledger is synthetic and the retention classes are a policy model,
 not evidence of a particular insurer's legal obligations. Second, M2 is a
 deterministic scheduler simulation driven by an independent native rewrap
-calibration and assumed IO rates; it is not an end-to-end KMS or storage
-deployment. Third, the 30-seed robustness and IO sensitivity runs provide
+Second, M2 is a deterministic scheduler simulation driven by an independent
+native rewrap calibration and assumed IO rates; while Section 4.17 grounds
+individual KMS and S3 operation latencies in real AWS `ap-northeast-2`
+measurements, full multi-thousand-record production fleet runs were not
+executed on live cloud accounts. Third, the 30-seed robustness and IO sensitivity runs provide
 model robustness, not a population-level statistical guarantee. Fourth, the
 local storage calibration and scale wall times are temporary-filesystem/
 implementation measurements; the Ubuntu VM is an independent execution
@@ -950,10 +1040,12 @@ and deterministic policy outputs, while confirming that scale wall time is
 host-specific rather than a portable capacity claim.
 
 These conclusions do not claim retroactive protection against harvested
-copies, legal validity of the retention policy, production KMS performance,
-or mathematical proof of deletion. The next research step is independent
-physical-storage and KMS validation, plus empirical workload calibration,
-while retaining the explicit residual-risk and audit boundaries.
+copies, legal validity of the retention policy, or mathematical proof of
+deletion. While Section 4.17 validates single-record KMS and S3 envelope
+latencies in AWS `ap-northeast-2` and Section 4.18 establishes global WSPT
+optimality in single-bottleneck regimes, full-scale production fleet
+validation and empirical insurer workload calibration remain the next step,
+within the explicit residual-risk and audit boundaries.
 
 ## Artifact Provenance
 
@@ -993,7 +1085,12 @@ committed artifacts:
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;
-- execution provenance: `run_manifest.json`.
+- execution provenance: `run_manifest.json`;
+- real-cloud AWS `ap-northeast-2` benchmark: `aws_kms_latency.csv`,
+  `aws_kms_raw.jsonl`, `aws_s3_migration.csv`, `aws_s3_raw.jsonl`,
+  `aws_bench_manifest.json`, `SHA256SUMS_aws`;
+- formal optimality proof and verification: `paper/THEOREM_WSPT_OPTIMALITY.md`,
+  `tests/test_wspt_theorem.py`.
 
 ## References
 
