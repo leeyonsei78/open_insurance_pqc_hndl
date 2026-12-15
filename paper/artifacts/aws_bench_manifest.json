@@ -1,0 +1,45 @@
+{
+  "run_id": "20261215T150801Z-AWS-KMS-S3-ap-northeast-2",
+  "git_commit": "619496387c147d0e523b504d0aa536a2f62554b2",
+  "dirty": false,
+  "command": "python3 crypto/aws_bench.py --region ap-northeast-2 --kms-warmup 10 --kms-calls 100 --s3-warmup 3 --s3-trials 20",
+  "python": "3.12.16",
+  "boto3": "1.45.0",
+  "botocore": "1.45.0",
+  "cryptography": "50.0.2",
+  "region": "ap-northeast-2",
+  "host": {
+    "os": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+    "arch": "x86_64",
+    "cpu_count": 4
+  },
+  "params": {
+    "kms_warmup": 10,
+    "kms_calls": 100,
+    "s3_warmup": 3,
+    "s3_trials": 20,
+    "payload_sizes_bytes": [
+      4096,
+      262144,
+      4194304
+    ],
+    "sidecar_dek_bytes": 1024
+  },
+  "cleanup": {
+    "s3_bucket_deleted": true,
+    "src_key_scheduled_deletion": "scheduled_7d",
+    "dst_key_scheduled_deletion": "scheduled_7d"
+  },
+  "started_at": "2026-12-15T15:04:28.285446Z",
+  "finished_at": "2026-12-15T15:08:01.744809Z",
+  "artifacts": {
+    "aws_kms_raw": "paper/artifacts/aws_kms_raw.jsonl",
+    "aws_kms_raw_sha256": "010ea20cc9c8e0d99040e44e026dcbac62770ffb13b26db11b0dcb808620ddb7",
+    "aws_kms_latency": "paper/artifacts/aws_kms_latency.csv",
+    "aws_kms_latency_sha256": "b3496adcbcfeac81203ac83c2e4b00015eec6df4541d0efcc9769f5be7d03d0c",
+    "aws_s3_raw": "paper/artifacts/aws_s3_raw.jsonl",
+    "aws_s3_raw_sha256": "f667c63cd8a07bbc2e2ce88d77d6809526900590e6b60d00d1b1c5a705740bde",
+    "aws_s3_migration": "paper/artifacts/aws_s3_migration.csv",
+    "aws_s3_migration_sha256": "da5a67fbbd76688c288145097b1ac2661e34002438832cbb4faa64a3415fcd2e"
+  }
+}
