@@ -1,0 +1,37 @@
+{
+  "run_id": "20261206T070025Z-M2-calibration",
+  "git_commit": "92e276a8288edf606be66c12e20b810cf6718491",
+  "dirty": false,
+  "started_at": "2026-12-06T07:00:25.552676Z",
+  "finished_at": "2026-12-06T07:00:25.690443Z",
+  "measurement_type": "actual_crypto_calibration",
+  "python": "3.13.4",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "params": {
+    "n": 1000,
+    "warmup": 50
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "80352378925227dbef15e8928f0d3b5f47bfaa91c6f6d787811baf3556139628"
+  },
+  "result": {
+    "measurement_type": "actual_crypto_calibration",
+    "suite": "ml-kem-768-native",
+    "backend": "native",
+    "n": 1000,
+    "warmup": 50,
+    "mean_us": 132.8404,
+    "stddev_us": 16.115575062640477,
+    "p50_us": 129.2,
+    "p95_us": 153.325,
+    "m1_rewrap_p50_us": 134.7,
+    "scheduler_service_us": 135.0,
+    "ratio_to_m1_rewrap_p50": 0.9591685226429102
+  },
+  "artifact": "paper/artifacts/m2_rewrap_calibration.csv"
+}

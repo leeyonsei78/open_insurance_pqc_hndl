@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-12-06T07:52:44.228940Z",
+  "python": {
+    "version": "3.13.4",
+    "implementation": "CPython",
+    "executable": "C:\\work\\open_insurance_pqc_hndl\\.venv\\Scripts\\python.exe"
+  },
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "system": "Windows",
+    "release": "11",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "ram_gb": 13.841
+  },
+  "temporary_directory": "C:\\Users\\Public\\Documents\\ESTsoft\\CreatorTemp",
+  "cryptography": {
+    "version": "51.0.1",
+    "native_mlkem_768": {
+      "available": true,
+      "round_trip": true,
+      "ciphertext_bytes": 1088,
+      "shared_secret_bytes": 32,
+      "reason": null
+    }
+  },
+  "kyber_py": {
+    "installed": true,
+    "version": "1.2.0",
+    "version_expected": "1.2.0",
+    "version_ok": true,
+    "round_trip": true,
+    "ciphertext_bytes": 1088,
+    "shared_secret_bytes": 32,
+    "public_key_bytes": 1184,
+    "private_key_bytes": 2400,
+    "reason": null
+  },
+  "selected_backend": "native",
+  "fallback_ok": true,
+  "symmetric": {
+    "aes_256_gcm_round_trip": true,
+    "aes_ciphertext_bytes": 42,
+    "x25519_round_trip": true
+  },
+  "foundry": {
+    "forge": {
+      "available": true,
+      "version": "forge Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+      "error": null
+    },
+    "anvil": {
+      "available": true,
+      "version": "anvil Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+      "error": null
+    }
+  },
+  "git": {
+    "commit": "68f8bdd5a7918d5bf36e823bf5de47848ee502d6",
+    "dirty_before_outputs": false
+  }
+}
