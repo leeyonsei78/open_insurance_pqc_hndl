@@ -1,6 +1,6 @@
 # Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against HNDL Threats
 
-**Author(s):** Jong-Jae Lee (Graduate School of Information, Yonsei University, Seoul, Republic of Korea; `leeyonsei78@gmail.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`) `[Co-authors if applicable]`
+**Author:** Jong-Jae Lee (Graduate School of Information, Yonsei University, Seoul, Republic of Korea; `leeyonsei78@gmail.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
 
 ## Highlights
 
@@ -1106,21 +1106,21 @@ committed artifacts:
 
 **Jong-Jae Lee:** Conceptualization, Methodology, Software, Validation, Formal
 analysis, Investigation, Data curation, Writing -- original draft, Writing --
-review & editing, Visualization. `[Update if co-authors are added before submission.]`
+review & editing, Visualization.
 
 ## Declaration of competing interest
 
-The authors declare that they have no known competing financial interests or
-personal relationships that could have appeared to influence the work
-reported in this paper.
+The author declares no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this
+paper.
 
 ## Declaration of generative AI and AI-assisted technologies in the writing process
 
-During the preparation of this work the authors used AI-assisted coding and
+During the preparation of this work the author used AI-assisted coding and
 language-editing tools to organize reproducibility scripts, format tables,
-and polish English phrasing. After using these tools, the authors reviewed
-and verified all numerical artifacts, proofs, and manuscript text and take
-full responsibility for the content of the published article.
+and polish English phrasing. After using these tools, the author reviewed and
+verified all numerical artifacts, proofs, and manuscript text and takes full
+responsibility for the content of the published article.
 
 ## Data availability
 

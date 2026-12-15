@@ -18,7 +18,7 @@
 
 ## 제출 직전 최종 확인 (저자 입력 필요)
 
-- [x] 교신저자 이메일(`leeyonsei78@gmail.com`)·ORCID(`0009-0001-2693-1482`) 반영 완료 (공동저자 추가 여부만 확정)
+- [x] 단독 저자(`Jong-Jae Lee`, `leeyonsei78@gmail.com`, ORCID `0009-0001-2693-1482`) 확정 및 문구 정리 완료
 - [ ] `manuscript_CSI_v1.docx`를 Word에서 열어 표/수식 줄바꿈 확인
 - [ ] Editorial Manager 제출 단계에서 **Publish as Subscription (No APC / $0)** 선택
 - [ ] `experiment/aws-kms-s3-q1` 브랜치를 `main`에 머지하고(또는 공개 유지) Data Availability URL 확인
