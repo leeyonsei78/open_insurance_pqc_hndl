@@ -1,0 +1,13 @@
+metric,unit,n,mean,stddev,p50,p95,min,max,share_pct_of_mean_e2e,included_in_e2e
+total_e2e,ms,10,544.19,4.353,544.382,550.029,536.522,551.136,100.0,yes
+offchain_aws,ms,10,523.407,5.035,525.727,528.275,515.409,528.609,96.18,yes
+offchain_s3_get,ms,10,137.699,4.819,138.661,143.34,131.356,143.372,25.3,yes
+offchain_kms_reencrypt,ms,10,124.575,0.362,124.578,125.106,124.149,125.416,22.89,yes
+offchain_s3_put,ms,10,261.134,3.331,260.261,266.449,257.88,269.707,47.99,yes
+commitment_hmac,ms,10,0.033,0.001,0.033,0.034,0.032,0.034,0.01,yes
+onchain_evm,ms,10,20.57,2.562,20.002,25.012,17.108,25.71,3.78,yes
+onchain_client_sign,ms,10,18.858,2.461,18.431,23.119,15.634,24.109,3.47,yes
+onchain_rpc_send,ms,10,1.129,0.181,1.053,1.46,0.953,1.487,0.21,yes
+onchain_receipt_confirm,ms,10,0.583,0.079,0.558,0.705,0.501,0.764,0.11,yes
+payload_sha256_offwindow,ms,10,0.154,0.045,0.127,0.224,0.123,0.233,,no
+onchain_record_migration_gas,gas,10,52112.8,8.39,52114.0,52120.0,52096.0,52120.0,,yes

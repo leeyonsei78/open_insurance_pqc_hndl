@@ -1,0 +1,223 @@
+{
+  "run_id": "20261215T154435Z-AWS-ANVIL-E2E-ap-northeast-2",
+  "git_commit": "a8ee9294e5580ef0a18b64910acdec4f20662f14",
+  "dirty": false,
+  "command": "python3 crypto/aws_anvil_e2e.py --region ap-northeast-2 --warmup 2 --measured 10 --payload-bytes 262144",
+  "python": "3.12.16",
+  "boto3": "1.45.0",
+  "botocore": "1.45.0",
+  "cryptography": "50.0.2",
+  "region": "ap-northeast-2",
+  "host": {
+    "os": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+    "arch": "x86_64",
+    "cpu_count": 4
+  },
+  "tools": {
+    "anvil": "anvil Version: 1.10.1",
+    "forge": "forge Version: 1.10.1",
+    "cast": "cast Version: 1.10.1",
+    "solc": {
+      "version": "0.8.24+commit.e11b9ed9",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      }
+    },
+    "chain_id": 31337,
+    "contract": "EncryptedPolicyRegistry",
+    "registry_address_source": "deployed fresh per run on a local Anvil chain",
+    "register_function": "register(bytes32,bytes32,uint64,uint16,uint8,bool)",
+    "migration_function": "recordMigration(bytes32,bytes32,uint8)",
+    "onchain_client": "cast mktx (EIP-1559) + eth_sendRawTransaction + eth_getTransactionReceipt"
+  },
+  "params": {
+    "warmup_records": 2,
+    "measured_records": 10,
+    "payload_bytes": 262144,
+    "sidecar_bytes": 1024,
+    "retention_class_years": 30,
+    "kem_suite": 1,
+    "migration_path": "sidecar_dek_rewrap",
+    "e2e_total_formula": "offchain_ms + hmac_commit_ms + onchain_ms",
+    "payload_sha256_in_e2e": false
+  },
+  "s3_bucket": "pqc-hndl-e2e-4be620219254",
+  "cleanup": {
+    "s3_bucket_deleted": true,
+    "s3_objects_deleted": 24,
+    "kms_src_key_deletion": "scheduled_7d",
+    "kms_dst_key_deletion": "scheduled_7d"
+  },
+  "verification": {
+    "records_verified": 10,
+    "all_state_migrated": true,
+    "all_wrapped_hash_match": true,
+    "all_rewrapped_dek_decrypts": true,
+    "all_payload_decrypts_after_migration": true,
+    "details": [
+      {
+        "record_idx": 2,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 3,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 4,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 5,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 6,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 7,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 8,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 9,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 10,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      },
+      {
+        "record_idx": 11,
+        "onchain_state": 2,
+        "state_is_migrated": true,
+        "wrapped_hash_matches": true,
+        "rewrapped_dek_decrypts_to_original": true,
+        "payload_decrypts_after_migration": true
+      }
+    ]
+  },
+  "summary": {
+    "total_e2e": {
+      "mean": 544.19,
+      "stddev": 4.353,
+      "p50": 544.382,
+      "p95": 550.029
+    },
+    "offchain_aws": {
+      "mean": 523.407,
+      "stddev": 5.035,
+      "p50": 525.727,
+      "p95": 528.275
+    },
+    "offchain_s3_get": {
+      "mean": 137.699,
+      "stddev": 4.819,
+      "p50": 138.661,
+      "p95": 143.34
+    },
+    "offchain_kms_reencrypt": {
+      "mean": 124.575,
+      "stddev": 0.362,
+      "p50": 124.578,
+      "p95": 125.106
+    },
+    "offchain_s3_put": {
+      "mean": 261.134,
+      "stddev": 3.331,
+      "p50": 260.261,
+      "p95": 266.449
+    },
+    "commitment_hmac": {
+      "mean": 0.033,
+      "stddev": 0.001,
+      "p50": 0.033,
+      "p95": 0.034
+    },
+    "onchain_evm": {
+      "mean": 20.57,
+      "stddev": 2.562,
+      "p50": 20.002,
+      "p95": 25.012
+    },
+    "onchain_client_sign": {
+      "mean": 18.858,
+      "stddev": 2.461,
+      "p50": 18.431,
+      "p95": 23.119
+    },
+    "onchain_rpc_send": {
+      "mean": 1.129,
+      "stddev": 0.181,
+      "p50": 1.053,
+      "p95": 1.46
+    },
+    "onchain_receipt_confirm": {
+      "mean": 0.583,
+      "stddev": 0.079,
+      "p50": 0.558,
+      "p95": 0.705
+    },
+    "payload_sha256_offwindow": {
+      "mean": 0.154,
+      "stddev": 0.045,
+      "p50": 0.127,
+      "p95": 0.224
+    },
+    "onchain_record_migration_gas": {
+      "mean": 52112.8,
+      "stddev": 8.39,
+      "p50": 52114.0,
+      "p95": 52120.0
+    }
+  },
+  "started_at": "2026-12-15T15:44:10.194483Z",
+  "finished_at": "2026-12-15T15:44:35.353298Z",
+  "artifacts": {
+    "aws_anvil_e2e_raw": "paper/artifacts/aws_anvil_e2e_raw.jsonl",
+    "aws_anvil_e2e_raw_sha256": "c61bfce009bafe98e7fe125d33eded837e9870b48e9d93ee7d915e48174fdb62",
+    "aws_anvil_e2e_summary": "paper/artifacts/aws_anvil_e2e_summary.csv",
+    "aws_anvil_e2e_summary_sha256": "2645d6a253b0c20c7ebf4e8f815ead953e5c0fa3dbde3dd22fa415aba4080a5d"
+  }
+}
