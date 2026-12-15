@@ -31,17 +31,16 @@ ordering. Local Anvil gas remained stable (`72,882` register, `52,120`
 migrate, `31,634` shred).
 
 To validate cloud bottlenecks, we benchmarked AWS KMS and S3 in
-`ap-northeast-2` (`dirty=false`, temporary resources deleted post-run). A
-single KMS `ReEncrypt` (`124.61` ms p50) halved round-trip latency versus
-`Decrypt` + `GenerateDataKey` (`244.52` ms). Across `4 KiB`--`4 MiB` S3
-objects, DEK-only `sidecar_dek_rewrap` (`537.87`--`526.24` ms) and
-`metadata_copy_rewrap` (`442.88`--`489.79` ms) stayed `O(1)` in payload size,
-achieving `1.78x`--`1.91x` speedup over `full_payload_rotation` (`937.80` ms)
-at `4 MiB`. We further prove (Theorem 1) that risk-weighted shortest
-processing time (WSPT) is globally optimal in any single-bottleneck regime.
-Together, the results establish engineering bounds for narrowing future HNDL
-exposure without claiming retroactive protection or mathematical proof of
-external copy deletion.
+`ap-northeast-2` (`dirty=false`, temporary resources deleted). A single KMS
+`ReEncrypt` (`124.61` ms p50) halved round-trip latency versus `Decrypt` +
+`GenerateDataKey` (`244.52` ms), and DEK-only S3 re-wrapping stayed `O(1)`
+across `4 KiB`--`4 MiB`. An integrated `10`-record run over AWS KMS/S3 and
+a local EVM registry cost `544.19` ms per migration: `96.18%` off-chain,
+`0.01%` commitment, `3.78%` on-chain, at `52,112.8` gas. We further prove
+(Theorem 1) that risk-weighted shortest processing time (WSPT) is globally
+optimal in any single-bottleneck regime. Together, the results establish
+engineering bounds for narrowing future HNDL exposure without claiming
+retroactive protection or mathematical proof of external copy deletion.
 
 **Keywords:** HNDL, envelope encryption, DEK re-wrapping, ML-KEM-768,
 X25519, synthetic insurance ledger, crypto-shredding, Anvil
@@ -69,7 +68,7 @@ the window for later harvests. Accordingly, this paper reports completion
 times and exposure-window areas rather than claiming that re-wrapping
 retroactively removes risk.
 
-This work makes four bounded contributions:
+This work makes five bounded contributions:
 
 - a five-suite M1 envelope microbenchmark covering RSA-OAEP, native and
   pure-Python ML-KEM-768, and the local hybrid construction;
@@ -82,9 +81,10 @@ This work makes four bounded contributions:
   shredding transitions;
 - committed artifacts and manifests that distinguish measured values,
   scheduler parameters, policy assumptions, and limitations;
-- real-cloud validation on AWS KMS and AWS S3 (`ap-northeast-2`) together
-  with a formal WSPT global-optimality proof (`THEOREM_WSPT_OPTIMALITY.md`)
-  for single-bottleneck migration scheduling.
+- real-cloud validation on AWS KMS and AWS S3 (`ap-northeast-2`), an
+  integrated off-chain/on-chain end-to-end migration measurement on a local
+  Anvil registry, and a formal WSPT global-optimality proof
+  (`THEOREM_WSPT_OPTIMALITY.md`) for single-bottleneck migration scheduling.
 
 No production insurance data, customer identifiers, mainnet, testnet, or
 real insurance funds were used; the AWS validation used only synthetic
@@ -353,6 +353,12 @@ recordMigration, and shredPolicy transactions. It measured gas from local
 receipts for `n = 1`, `100`, and `1000`. It also tested expiry rejection,
 legal-hold rejection, commitment verification after shredding, and
 controlled off-chain decryption failure after discarding the DEK reference.
+
+A separate integrated runner (`crypto/aws_anvil_e2e.py`) migrated `10`
+synthetic `256` KiB records with the real-cloud S3/KMS path of Section 4.17
+and a `recordMigration` commitment on a freshly deployed registry, timing the
+off-chain and on-chain segments inside one window per record; the protocol and
+its results are reported in Section 4.19.
 
 ## 4. Results
 
@@ -927,6 +933,98 @@ records, the problem reduces to $F2 \mid \mid \sum w_i C_i$ (NP-hard in
 general), which explains why the `N <= 8` exact oracle is retained specifically
 to bound empirical suboptimality in the crossover regime.
 
+### 4.19 Integrated Off-Chain (AWS KMS/S3) and On-Chain (Anvil) End-to-End Benchmark
+
+Sections 4.17 and 4.5 measure the two halves of one migration separately:
+real-cloud KMS/S3 round trips, and local EVM gas. To test whether they
+compose, `crypto/aws_anvil_e2e.py` migrated `10` synthetic `256` KiB
+insurance records end to end in real AWS `ap-northeast-2` while committing
+each migration to an `EncryptedPolicyRegistry` deployed on a local Foundry
+Anvil chain (chain ID `31337`, Solidity `0.8.24`, optimizer runs `200`). The
+run is sealed on the clean script commit `a8ee929` (`dirty=false`) and its
+artifacts are verified by `SHA256SUMS_e2e`. All temporary resources were
+removed immediately afterward: `24` S3 objects and the run bucket were
+deleted (bucket head request then fails), and both temporary KMS keys are
+`PendingDeletion` with a 7-day window, recorded in
+`aws_anvil_e2e_manifest.json`.
+
+Each record is registered on chain first (`register` with an off-chain
+HMAC-SHA256 ciphertext commitment whose salt never leaves the host) and then
+migrated inside a single timed window: S3 `GetObject` of the `1` KiB `.dek`
+sidecar envelope, AWS KMS `ReEncrypt` from the source key to the target key,
+S3 `PutObject` of the re-wrapped sidecar, HMAC-SHA256(salt, envelope)
+commitment derivation, and a signed `recordMigration` transaction submitted
+over JSON-RPC (`cast mktx` for build and sign, `eth_sendRawTransaction` for
+submission, `eth_getTransactionReceipt` for confirmation). Two warm-up
+records were migrated first and excluded from the statistics; `10` measured
+records follow. The E2E total is `off-chain + commitment + on-chain`. An
+optional payload SHA-256 re-derivation (`0.154` ms mean) is recorded but
+excluded from the total. After migration, every record was verified outside
+the timing windows: on-chain state `MIGRATED`, stored `wrappedDekHash` equal
+to the submitted commitment, the re-wrapped DEK decrypting under the target
+key to the original DEK, and the payload decrypting to the original
+plaintext, `10`/`10` in each check.
+
+Table 4.19a decomposes the per-record E2E migration (`N = 10`, `256` KiB
+payload, sidecar DEK re-wrap path); all values are copied from
+`aws_anvil_e2e_summary.csv`.
+
+| Segment | Mean (ms) | Stddev (ms) | p50 (ms) | p95 (ms) | Share of mean E2E |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Total E2E per record** | 544.190 | 4.353 | 544.382 | 550.029 | 100.00% |
+| Off-chain (AWS) subtotal | 523.407 | 5.035 | 525.727 | 528.275 | 96.18% |
+|  S3 `GetObject` (`.dek` sidecar) | 137.699 | 4.819 | 138.661 | 143.340 | 25.30% |
+|  KMS `ReEncrypt` | 124.575 | 0.362 | 124.578 | 125.106 | 22.89% |
+|  S3 `PutObject` (`.dek` sidecar) | 261.134 | 3.331 | 260.261 | 266.449 | 47.99% |
+| Commitment derivation (HMAC-SHA256) | 0.033 | 0.001 | 0.033 | 0.034 | 0.01% |
+| On-chain (EVM) subtotal | 20.570 | 2.562 | 20.002 | 25.012 | 3.78% |
+|  Client build and sign (`cast mktx`) | 18.858 | 2.461 | 18.431 | 23.119 | 3.47% |
+|  `eth_sendRawTransaction` | 1.129 | 0.181 | 1.053 | 1.460 | 0.21% |
+|  Receipt confirmation | 0.583 | 0.079 | 0.558 | 0.705 | 0.11% |
+| Payload SHA-256 (outside E2E window) | 0.154 | 0.045 | 0.127 | 0.224 | not counted |
+
+Table 4.19b reports the gas of the measured on-chain transaction in the same
+run (`aws_anvil_e2e_summary.csv`).
+
+| `recordMigration` gas (`N = 10`) | Value |
+| --- | ---: |
+| Mean | 52,112.8 |
+| Stddev | 8.39 |
+| p50 | 52,114 |
+| Minimum | 52,096 |
+| Maximum | 52,120 |
+| Observed span | 24 gas (0.046% of mean) |
+
+Three observations follow. First, in this sidecar path the E2E per-record
+cost is almost entirely AWS network and service time: the two S3 round trips
+alone account for `73.29%` of the total (`261` `PutObject` and `138`
+`GetObject` ms), and KMS `ReEncrypt` adds `22.89%`, so `96.18%` of a
+migration is off-chain. The registry therefore adds auditability at about
+`4%` of the per-record cost, and its gas is not the binding constraint at one
+worker. Second, the on-chain segment is dominated by client-side transaction
+construction and signing (`18.858` of `20.570` ms); Anvil includes the
+transaction in the same RPC call, so confirmation itself costs `0.583` ms.
+This decomposition means the measured `3.78%` share is a local-client upper
+bound for the on-chain portion rather than a chain-execution cost. Third, the
+migration gas is stable across the run: a `24`-gas spread over `10`
+transactions (`0.046%` of the mean), consistent with the `52,120` gas row of
+Section 4.5, where the small variation comes from zero-byte refunds in the
+stored commitment word.
+
+The composed off-chain latency agrees with the independent Section 4.17 run
+at the same payload size: `137.70` versus `141.47` ms for `GetObject`,
+`124.58` versus `126.11` ms for `ReEncrypt`, and `261.13` versus `267.13` ms
+for `PutObject` (p50, `256` KiB `sidecar_dek_rewrap`), i.e. within `4%`
+despite a different run, bucket, and host session. This agreement is the
+strongest evidence in this study that the off-chain cost is a stable service
+property and not a measurement artifact.
+
+The claim is bounded: one run of `10` records at `256` KiB on the sidecar
+path, one host, and a single-node local chain whose blocks are mined on
+submission. Public-testnet block times, mempool queueing, multi-node
+propagation, and gas-price bidding are not measured here, and the client-side
+signing term is a local-subprocess measurement.
+
 ## 5. Discussion
 
 ### 5.1 What re-wrapping does and does not do
@@ -1005,7 +1103,12 @@ pure-Python latency paths must not be interpreted as an algorithm-only
 comparison. Sixth, local Anvil gas is sensitive to compiler, optimizer, and
 execution configuration and is not a mainnet gas forecast. Seventh, the
 independent workload profiles are designed scenarios rather than empirical
-insurance-record distributions. Finally, the
+insurance-record distributions. Eighth, the integrated E2E measurement of
+Section 4.19 covers `10` records of one size (`256` KiB) on the sidecar path
+in a single run: multi-node public-testnet propagation latency, block times,
+mempool queueing, and gas-price bidding remain unmeasured, and the on-chain
+share reported there includes local client-side signing rather than chain
+execution alone. Finally, the
 local hybrid combination uses X25519, ML-KEM-768, and HKDF-SHA256 as recorded
 in the repository; its standardization status remains unresolved and the
 construction is not presented as a standardized protocol.
@@ -1034,11 +1137,14 @@ host-specific rather than a portable capacity claim.
 
 These conclusions do not claim retroactive protection against harvested
 copies, legal validity of the retention policy, or mathematical proof of
-deletion. While Section 4.17 validates single-record KMS and S3 envelope
-latencies in AWS `ap-northeast-2` and Section 4.18 establishes global WSPT
-optimality in single-bottleneck regimes, full-scale production fleet
-validation and empirical insurer workload calibration remain the next step,
-within the explicit residual-risk and audit boundaries.
+deletion. Section 4.17 validates single-record KMS and S3 envelope latencies
+in AWS `ap-northeast-2`, Section 4.19 measures the composed off-chain and
+on-chain migration path (`544.19` ms per record, `96.18%` of it off-chain,
+`52,112.8` gas on chain) on a local registry, and Section 4.18 establishes
+global WSPT optimality in single-bottleneck regimes. Full-scale production
+fleet validation, multi-node public-testnet propagation latency, and
+empirical insurer workload calibration remain the next step, within the
+explicit residual-risk and audit boundaries.
 
 ## Artifact Provenance
 
@@ -1082,6 +1188,10 @@ committed artifacts:
 - real-cloud AWS `ap-northeast-2` benchmark: `aws_kms_latency.csv`,
   `aws_kms_raw.jsonl`, `aws_s3_migration.csv`, `aws_s3_raw.jsonl`,
   `aws_bench_manifest.json`, `SHA256SUMS_aws`;
+- integrated off-chain (AWS KMS/S3) and on-chain (Anvil) E2E benchmark:
+  `crypto/aws_anvil_e2e.py`, `aws_anvil_e2e_raw.jsonl`,
+  `aws_anvil_e2e_summary.csv`, `aws_anvil_e2e_manifest.json`,
+  `SHA256SUMS_e2e`;
 - formal optimality proof and verification: `paper/THEOREM_WSPT_OPTIMALITY.md`,
   `tests/test_wspt_theorem.py`.
 
