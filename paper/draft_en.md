@@ -1,5 +1,15 @@
 # Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against HNDL Threats
 
+**Author(s):** Jong-Jae Lee (Graduate School of Information, Yonsei University, Seoul, Republic of Korea; `[Corresponding author email / ORCID to confirm]`) `[Co-authors if applicable]`
+
+## Highlights
+
+- DEK-only ML-KEM-768 re-wrapping closes HNDL exposure without payload re-encryption.
+- AWS S3 DEK re-wrapping stays O(1) at 4 MiB, achieving 1.78x-1.91x speedup.
+- Single AWS KMS ReEncrypt cuts round-trip latency in half (124.6 vs 244.5 ms).
+- We prove WSPT is globally optimal in single-bottleneck migration regimes.
+- Anvil EVM registry audits migration and shredding at stable gas cost.
+
 ## Abstract
 
 Long-retention insurance records face a harvest-now-decrypt-later (HNDL)
@@ -1091,6 +1101,33 @@ committed artifacts:
   `aws_bench_manifest.json`, `SHA256SUMS_aws`;
 - formal optimality proof and verification: `paper/THEOREM_WSPT_OPTIMALITY.md`,
   `tests/test_wspt_theorem.py`.
+
+## CRediT authorship contribution statement
+
+**Jong-Jae Lee:** Conceptualization, Methodology, Software, Validation, Formal
+analysis, Investigation, Data curation, Writing -- original draft, Writing --
+review & editing, Visualization. `[Update if co-authors are added before submission.]`
+
+## Declaration of competing interest
+
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
+
+## Declaration of generative AI and AI-assisted technologies in the writing process
+
+During the preparation of this work the authors used AI-assisted coding and
+language-editing tools to organize reproducibility scripts, format tables,
+and polish English phrasing. After using these tools, the authors reviewed
+and verified all numerical artifacts, proofs, and manuscript text and take
+full responsibility for the content of the published article.
+
+## Data availability
+
+All synthetic-ledger generators, scheduler code, AWS KMS/S3 benchmark
+scripts, raw measurement logs, SHA-256 checksum manifests, and formal proof
+tests are publicly available in the project repository on branch
+`experiment/aws-kms-s3-q1` (`paper/artifacts/`).
 
 ## References
 
