@@ -91,7 +91,7 @@ def _summarize_ms(values: list[float]) -> dict[str, float]:
     }
 
 
-def _make_clients(region: str) -> tuple[Any, Any]:
+def _make_clients(region: str) -> tuple[Any, Any, Any]:
     ak = os.environ.get("AWS_PQC_ACCESS_KEY_ID") or os.environ.get("AWS_ACCESS_KEY_ID")
     sk = os.environ.get("AWS_PQC_SECRET_ACCESS_KEY") or os.environ.get("AWS_SECRET_ACCESS_KEY")
     session_kwargs: dict[str, Any] = {"region_name": region}
@@ -99,7 +99,7 @@ def _make_clients(region: str) -> tuple[Any, Any]:
         session_kwargs["aws_access_key_id"] = ak
         session_kwargs["aws_secret_access_key"] = sk
     session = boto3.Session(**session_kwargs)
-    return session.client("kms"), session.client("s3")
+    return session.client("kms"), session.client("s3"), session.client("sts")
 
 
 def _bench_kms(
@@ -360,7 +360,38 @@ def main() -> None:
 
     started_at = _utc_now()
     git_commit, dirty = _git_snapshot()
-    kms, s3 = _make_clients(args.region)
+    kms, s3, sts = _make_clients(args.region)
+    ident = sts.get_caller_identity()
+    account_id = ident["Account"]
+    caller_arn = ident["Arn"]
+    key_policy = json.dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Sid": "EnableRootPermissions",
+                    "Effect": "Allow",
+                    "Principal": {"AWS": f"arn:aws:iam::{account_id}:root"},
+                    "Action": "kms:*",
+                    "Resource": "*",
+                },
+                {
+                    "Sid": "AllowBenchUserCryptoOps",
+                    "Effect": "Allow",
+                    "Principal": {"AWS": caller_arn},
+                    "Action": [
+                        "kms:DescribeKey",
+                        "kms:Encrypt",
+                        "kms:Decrypt",
+                        "kms:ReEncrypt*",
+                        "kms:GenerateDataKey*",
+                        "kms:ScheduleKeyDeletion",
+                    ],
+                    "Resource": "*",
+                },
+            ],
+        }
+    )
 
     bucket = f"pqc-hndl-bench-{uuid.uuid4().hex[:12]}"
     src_key_id: str | None = None
@@ -373,11 +404,13 @@ def main() -> None:
             Description="Temporary source key for pqc-hndl-bench (scheduled for immediate deletion)",
             KeyUsage="ENCRYPT_DECRYPT",
             KeySpec="SYMMETRIC_DEFAULT",
+            Policy=key_policy,
         )["KeyMetadata"]["KeyId"]
         dst_key_id = kms.create_key(
             Description="Temporary dest key for pqc-hndl-bench (scheduled for immediate deletion)",
             KeyUsage="ENCRYPT_DECRYPT",
             KeySpec="SYMMETRIC_DEFAULT",
+            Policy=key_policy,
         )["KeyMetadata"]["KeyId"]
 
         if args.region == "us-east-1":
