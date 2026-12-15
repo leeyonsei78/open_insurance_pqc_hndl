@@ -386,6 +386,7 @@ def main() -> None:
                         "kms:ReEncrypt*",
                         "kms:GenerateDataKey*",
                         "kms:ScheduleKeyDeletion",
+                        "kms:PutKeyPolicy",
                     ],
                     "Resource": "*",
                 },
