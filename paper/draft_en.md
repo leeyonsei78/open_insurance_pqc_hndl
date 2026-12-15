@@ -973,14 +973,14 @@ payload, sidecar DEK re-wrap path); all values are copied from
 | --- | ---: | ---: | ---: | ---: | ---: |
 | **Total E2E per record** | 544.190 | 4.353 | 544.382 | 550.029 | 100.00% |
 | Off-chain (AWS) subtotal | 523.407 | 5.035 | 525.727 | 528.275 | 96.18% |
-|  S3 `GetObject` (`.dek` sidecar) | 137.699 | 4.819 | 138.661 | 143.340 | 25.30% |
-|  KMS `ReEncrypt` | 124.575 | 0.362 | 124.578 | 125.106 | 22.89% |
-|  S3 `PutObject` (`.dek` sidecar) | 261.134 | 3.331 | 260.261 | 266.449 | 47.99% |
+| of which S3 `GetObject` (`.dek` sidecar) | 137.699 | 4.819 | 138.661 | 143.340 | 25.30% |
+| of which KMS `ReEncrypt` | 124.575 | 0.362 | 124.578 | 125.106 | 22.89% |
+| of which S3 `PutObject` (`.dek` sidecar) | 261.134 | 3.331 | 260.261 | 266.449 | 47.99% |
 | Commitment derivation (HMAC-SHA256) | 0.033 | 0.001 | 0.033 | 0.034 | 0.01% |
 | On-chain (EVM) subtotal | 20.570 | 2.562 | 20.002 | 25.012 | 3.78% |
-|  Client build and sign (`cast mktx`) | 18.858 | 2.461 | 18.431 | 23.119 | 3.47% |
-|  `eth_sendRawTransaction` | 1.129 | 0.181 | 1.053 | 1.460 | 0.21% |
-|  Receipt confirmation | 0.583 | 0.079 | 0.558 | 0.705 | 0.11% |
+| of which client build and sign (`cast mktx`) | 18.858 | 2.461 | 18.431 | 23.119 | 3.47% |
+| of which `eth_sendRawTransaction` | 1.129 | 0.181 | 1.053 | 1.460 | 0.21% |
+| of which receipt confirmation | 0.583 | 0.079 | 0.558 | 0.705 | 0.11% |
 | Payload SHA-256 (outside E2E window) | 0.154 | 0.045 | 0.127 | 0.224 | not counted |
 
 Table 4.19b reports the gas of the measured on-chain transaction in the same
