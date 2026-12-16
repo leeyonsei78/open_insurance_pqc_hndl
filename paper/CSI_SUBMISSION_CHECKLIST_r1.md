@@ -9,10 +9,10 @@
 
 1. **Cover Letter:** `paper/CSI_COVER_LETTER_r1.md`
 2. **Highlights (각 줄 85자 이하):**
-   - `DEK-only ML-KEM-768 re-wrapping closes HNDL exposure without payload re-encryption.` (83자)
-   - `AWS S3 DEK re-wrapping stays O(1) at 4 MiB, achieving 1.78x-1.91x speedup.` (74자)
-   - `Single AWS KMS ReEncrypt cuts round-trip latency in half (124.6 vs 244.5 ms).` (77자)
-   - `Smith's WSPT rule orders migrations optimally when one stage is the bottleneck.` (79자)
+   - `DEK-only ML-KEM-768 re-wrapping narrows future HNDL exposure without re-encryption.` (83자)
+   - `AWS S3 DEK-only re-wrapping stays flat from 4 KiB to 4 MiB, 1.78x-1.91x faster.` (79자)
+   - `One AWS KMS ReEncrypt call halves KMS latency versus two calls (124.6 vs 244.5 ms).` (83자)
+   - `By Smith's WSPT rule, migration order is optimal when one stage is the bottleneck.` (82자)
    - `Anvil EVM registry audits migration and shredding at stable gas cost.` (69자)
 3. **Manuscript (`.docx`):** `paper/manuscript_CSI_r1.docx` (원본: `paper/draft_en_r1.md`)
 4. **Title Page (별도 요구 시):** 제목·저자·소속(Independent Researcher, Seoul, Republic of Korea)·ORCID·교신 이메일만 분리
@@ -30,6 +30,7 @@
 - 생성형 AI 선언에 사용 도구(Claude Code, Anthropic) 명시
 - Funding 선언 추가(특정 연구비 없음)
 - 참고문헌 [32]·[35]에 DOI 추가
+- 영문 점검 40개 반영: 제목의 HNDL 풀어 쓰기, 하이라이트·초록·서론·결론 문장 다듬기, 표 23개에 번호와 제목, 표시 숫자 반올림(원값은 산출물), re-wrap 표기 통일
 
 ## 제출 직전 확인 (저자 입력 필요)
 
