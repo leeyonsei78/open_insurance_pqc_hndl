@@ -1304,11 +1304,16 @@ paper.
 
 ## Declaration of generative AI and AI-assisted technologies in the writing process
 
-During the preparation of this work the author used AI-assisted coding and
-language-editing tools to organize reproducibility scripts, format tables,
-and polish English phrasing. After using these tools, the author reviewed and
+During the preparation of this work the author used Claude Code (Anthropic)
+in order to organize reproducibility scripts, format tables, and polish English
+phrasing. After using this tool, the author reviewed and
 verified all numerical artifacts, derivations, and manuscript text and takes full
 responsibility for the content of the published article.
+
+## Funding
+
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
 
 ## Data availability
 
