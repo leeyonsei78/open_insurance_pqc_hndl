@@ -1457,7 +1457,8 @@ Springer, Cham, 2016, https://doi.org/10.1007/978-3-319-26580-3.
 
 [32] A. Everspaugh, K. G. Paterson, T. Ristenpart, and S. Scott, “Key
 Rotation for Authenticated Encryption”, in *Advances in Cryptology – CRYPTO
-2017, Part III*, LNCS 10403, Springer, 98–129, 2017.
+2017, Part III*, LNCS 10403, Springer, 98–129, 2017,
+https://doi.org/10.1007/978-3-319-63697-9_4.
 
 [33] A. Lehmann and B. Tackmann, “Updatable Encryption with Post-Compromise
 Security”, in *Advances in Cryptology – EUROCRYPT 2018*, LNCS, Springer,
@@ -1470,7 +1471,7 @@ O. Lacombe, S. Leichenauer, J. Hidary, P. Venables, and R. Hansen,
 
 [35] D. Ott, K. Paterson, and D. Moreau, “Where Is the Research on
 Cryptographic Transition and Agility?”, *Communications of the ACM*, 66(4),
-29–32, 2023.
+29–32, 2023, https://doi.org/10.1145/3567825.
 
 [36] E. Barker, L. Chen, D. Cooper, D. Moody, A. Regenscheid, M. Souppaya,
 W. Newhouse, R. Housley, S. Turner, W. Barker, and K. Kent, *Considerations
