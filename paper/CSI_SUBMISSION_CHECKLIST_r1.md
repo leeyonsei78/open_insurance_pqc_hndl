@@ -26,6 +26,10 @@
 - 5.5절 중복 문장 삭제, 실클라우드 검증 규모 한계와 대규모 검증에 필요한 조건 추가
 - Data availability를 공개 저장소 링크로 수정(저장소 공개 전환 필요)
 - 교신 이메일을 privat@naver.com으로 변경
+- 저자 표기를 ORCID와 같은 Jongjae Lee로 통일
+- 생성형 AI 선언에 사용 도구(Claude Code, Anthropic) 명시
+- Funding 선언 추가(특정 연구비 없음)
+- 참고문헌 [32]·[35]에 DOI 추가
 
 ## 제출 직전 확인 (저자 입력 필요)
 

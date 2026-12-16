@@ -1,6 +1,6 @@
 # Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against HNDL Threats
 
-**Author:** Jong-Jae Lee (Independent Researcher, Seoul, Republic of Korea; `privat@naver.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
+**Author:** Jongjae Lee (Independent Researcher, Seoul, Republic of Korea; `privat@naver.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
 
 ## Highlights
 
@@ -1292,7 +1292,7 @@ committed artifacts:
 
 ## CRediT authorship contribution statement
 
-**Jong-Jae Lee:** Conceptualization, Methodology, Software, Validation, Formal
+**Jongjae Lee:** Conceptualization, Methodology, Software, Validation, Formal
 analysis, Investigation, Data curation, Writing -- original draft, Writing --
 review & editing, Visualization.
 
@@ -1304,11 +1304,16 @@ paper.
 
 ## Declaration of generative AI and AI-assisted technologies in the writing process
 
-During the preparation of this work the author used AI-assisted coding and
-language-editing tools to organize reproducibility scripts, format tables,
-and polish English phrasing. After using these tools, the author reviewed and
+During the preparation of this work the author used Claude Code (Anthropic)
+in order to organize reproducibility scripts, format tables, and polish English
+phrasing. After using this tool, the author reviewed and
 verified all numerical artifacts, derivations, and manuscript text and takes full
 responsibility for the content of the published article.
+
+## Funding
+
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
 
 ## Data availability
 
@@ -1457,7 +1462,8 @@ Springer, Cham, 2016, https://doi.org/10.1007/978-3-319-26580-3.
 
 [32] A. Everspaugh, K. G. Paterson, T. Ristenpart, and S. Scott, “Key
 Rotation for Authenticated Encryption”, in *Advances in Cryptology – CRYPTO
-2017, Part III*, LNCS 10403, Springer, 98–129, 2017.
+2017, Part III*, LNCS 10403, Springer, 98–129, 2017,
+https://doi.org/10.1007/978-3-319-63697-9_4.
 
 [33] A. Lehmann and B. Tackmann, “Updatable Encryption with Post-Compromise
 Security”, in *Advances in Cryptology – EUROCRYPT 2018*, LNCS, Springer,
@@ -1470,7 +1476,7 @@ O. Lacombe, S. Leichenauer, J. Hidary, P. Venables, and R. Hansen,
 
 [35] D. Ott, K. Paterson, and D. Moreau, “Where Is the Research on
 Cryptographic Transition and Agility?”, *Communications of the ACM*, 66(4),
-29–32, 2023.
+29–32, 2023, https://doi.org/10.1145/3567825.
 
 [36] E. Barker, L. Chen, D. Cooper, D. Moody, A. Regenscheid, M. Souppaya,
 W. Newhouse, R. Housley, S. Turner, W. Barker, and K. Kent, *Considerations
