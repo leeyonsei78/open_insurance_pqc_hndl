@@ -1,7 +1,7 @@
 # PLAN.md — 연구·구현 계획서
 
 > 저장소: `leeyonsei78/open_insurance_pqc_hndl` (private)
-> 저자: 이종재 (연세대 AI 핀테크 박사과정)
+> 저자: 이종재 (Independent Researcher)
 > 상태: **M4 초고·실험 보강 완료** (합성·로컬 artifacts 기준)
 > 작업 규칙: [`AGENTS.md`](AGENTS.md) · 개요: [`README.md`](README.md)
 

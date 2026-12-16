@@ -16,6 +16,6 @@ I believe this work aligns directly with *Computer Standards & Interfaces*' scop
 Sincerely,
 
 Jong-Jae Lee
-Graduate School of Information, Yonsei University, Seoul, Republic of Korea
-Email: leeyonsei78@gmail.com
+Independent Researcher, Seoul, Republic of Korea
+Email: privat@naver.com
 ORCID: https://orcid.org/0009-0001-2693-1482

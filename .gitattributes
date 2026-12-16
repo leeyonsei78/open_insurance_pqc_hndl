@@ -1,0 +1,6 @@
+# Keep checksummed research artifacts byte-exact on every OS.
+# Without this, Git on Windows (core.autocrlf=true) rewrites LF as CRLF on
+# checkout and the SHA-256 checks in paper/artifacts/SHA256SUMS_* fail.
+paper/artifacts/** -text
+# Hashed by paper/artifacts/SHA256SUMS_e2e
+crypto/aws_anvil_e2e.py -text
