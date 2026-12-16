@@ -17,5 +17,5 @@ Sincerely,
 
 Jong-Jae Lee
 Independent Researcher, Seoul, Republic of Korea
-Email: leeyonsei78@gmail.com
+Email: privat@naver.com
 ORCID: https://orcid.org/0009-0001-2693-1482

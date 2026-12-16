@@ -1,6 +1,6 @@
 # Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against HNDL Threats
 
-**Author:** Jong-Jae Lee (Independent Researcher, Seoul, Republic of Korea; `leeyonsei78@gmail.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
+**Author:** Jong-Jae Lee (Independent Researcher, Seoul, Republic of Korea; `privat@naver.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
 
 ## Highlights
 
@@ -1314,11 +1314,9 @@ responsibility for the content of the published article.
 
 All synthetic-ledger generators, scheduler code, AWS KMS/S3 benchmark
 scripts, raw measurement logs, SHA-256 checksum manifests, and the WSPT
-check are kept in the author's project repository (`paper/artifacts/`).
-No real customer or insurer data were used. The materials are available from
-the author on reasonable request. [Author to confirm before submission:
-replace this sentence with a public repository or archive link if the
-repository is made public.]
+check are publicly available at
+https://github.com/leeyonsei78/open_insurance_pqc_hndl (`paper/artifacts/`).
+No real customer or insurer data were used.
 
 ## References
 

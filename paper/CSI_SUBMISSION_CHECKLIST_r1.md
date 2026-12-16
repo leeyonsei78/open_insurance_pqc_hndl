@@ -24,12 +24,14 @@
 - 결과 4.1–4.19를 본문 4.1–4.10과 부록 A.1–A.9로 재구성(수치 변경 없음)
 - 관련 연구에 동료심사 문헌 등 10편 추가([29]–[38])
 - 5.5절 중복 문장 삭제, 실클라우드 검증 규모 한계와 대규모 검증에 필요한 조건 추가
-- Data availability를 비공개 저장소 현실에 맞게 수정(공개 시 링크로 교체 필요)
+- Data availability를 공개 저장소 링크로 수정(저장소 공개 전환 필요)
+- 교신 이메일을 privat@naver.com으로 변경
 
 ## 제출 직전 확인 (저자 입력 필요)
 
-- [ ] 저장소가 현재 비공개다. Data availability 문장을 "요청 시 제공"으로 둘지, 저장소를 공개하거나 Zenodo 등에 보관하고 링크로 바꿀지 결정
-- [ ] 교신 이메일 주소 확정
+- [ ] 저장소를 공개로 전환(원고의 Data availability가 공개 저장소 링크를 가리킴). 공개 후 비로그인 브라우저에서 링크가 열리는지 확인
+- [ ] (선택) 투고 시점 커밋을 Zenodo 등에 보관해 DOI를 받으면 Data availability에 추가
+- [x] 교신 이메일: privat@naver.com
 - [ ] `manuscript_CSI_r1.docx`를 Word에서 열어 표/수식 줄바꿈 확인
 - [ ] Editorial Manager에서 **Subscription (No APC)** 선택
 - [ ] 계약 코드의 상태 이름 `SHEDDED`(오타로 보임)를 `SHREDDED`로 바꿀지 결정. 바꾸면 `forge test`와 관련 산출물 재실행 필요
