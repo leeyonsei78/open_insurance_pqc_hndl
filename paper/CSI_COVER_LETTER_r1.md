@@ -15,7 +15,7 @@ I believe this work fits the journal's focus on the development and application 
 
 Sincerely,
 
-Jong-Jae Lee
+Jongjae Lee
 Independent Researcher, Seoul, Republic of Korea
 Email: privat@naver.com
 ORCID: https://orcid.org/0009-0001-2693-1482

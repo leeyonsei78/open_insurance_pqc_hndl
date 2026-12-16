@@ -1,6 +1,6 @@
 # Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against HNDL Threats
 
-**Author:** Jong-Jae Lee (Independent Researcher, Seoul, Republic of Korea; `privat@naver.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
+**Author:** Jongjae Lee (Independent Researcher, Seoul, Republic of Korea; `privat@naver.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
 
 ## Highlights
 
@@ -1292,7 +1292,7 @@ committed artifacts:
 
 ## CRediT authorship contribution statement
 
-**Jong-Jae Lee:** Conceptualization, Methodology, Software, Validation, Formal
+**Jongjae Lee:** Conceptualization, Methodology, Software, Validation, Formal
 analysis, Investigation, Data curation, Writing -- original draft, Writing --
 review & editing, Visualization.
 
