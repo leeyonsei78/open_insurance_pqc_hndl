@@ -3,7 +3,7 @@
 **Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against Harvest-Now-Decrypt-Later (HNDL) Threats**
 장기 보험 기록의 HNDL(수확 후 복호화) 위협에 대응하는 보존기한 우선순위 재래핑과 온체인 키 파기 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M4--draft-blue)](#8-현재-상태-status)
+[![status](https://img.shields.io/badge/status-Submitted%20to%20CSI-brightgreen)](#8-현재-상태-status)
 [![data](https://img.shields.io/badge/data-100%25%20synthetic-brightgreen)](#4-0원합성-데이터-원칙)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#4-0원합성-데이터-원칙)
 
@@ -203,6 +203,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 - [x] **M2** 합성 원장 재래핑 시뮬레이션 — `simulator/`, 반복·calibration·rho 민감도 포함
 - [x] **M3** 온체인 Crypto-Shredding — `contracts/src/EncryptedPolicyRegistry.sol`
 - [x] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
+- [x] **투고** — 2026-12-18 *Computer Standards & Interfaces* (CSI, Elsevier · Subscription $0) 투고 완료 (`CSI-D-26-02216`)
 
 M0–M4 산출물이 생성되었으며, 실험 수치는 `paper/artifacts/` 산출물과
 `run_manifest.json`에서만 인용합니다.
@@ -233,7 +234,7 @@ from a committed script run recorded in `paper/artifacts/run_manifest.json`.
 ## 10. 시리즈·라이선스·주의
 
 - 시리즈: `open_x402_insurance_guard`(보험 업무 상태 기반 x402) → `open_x402_pqc_bottleneck`(PQC 서명·가스 병목) → **본 저장소**(PQC 데이터 보존·파기)
-- 라이선스: 미정 (투고 전까지 비공개 운영, 공개 전 확정)
+- 라이선스: 미정 (공개 저장소, 라이선스 추후 확정)
 - 실제 보험사 시스템·실계정·고객 개인정보·실자금을 사용하지 않습니다. 모든 원장은 합성(synthetic)입니다.
 - PQC는 NIST 표준(FIPS 203) 참조 구현만 사용하며 자체 암호 설계를 하지 않습니다.
 - Crypto-Shredding은 **키 파기**이지 암호문 삭제가 아니며, 온체인 기록은 파기 사실의 변조 방지 감사 기록이지 수학적 삭제 증명이 아닙니다. 이 한계는 논문이 먼저 밝힙니다(`PLAN.md` §4.5).
