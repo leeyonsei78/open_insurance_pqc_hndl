@@ -2205,5 +2205,111 @@
       "runs_sha256": "0ef8111756cf5930e9c38f2b459383929a9408bb1d342a8fcb1f0e5b822656fd",
       "cells_sha256": "f9cf88bf9652c9d94bc0a6562f331dfdfb5d7a2f527179a1c8af1c89a69d9540"
     }
+  },
+  {
+    "run_id": "20261219T232630Z-jnca_e4_aws",
+    "git_commit": "2f8e2f7a27d71f65701ad20fdc7c9da1c92ce3fa",
+    "dirty": false,
+    "measurement_type": "jnca_e4_aws",
+    "preregistration": "paper/artifacts/jnca_prereg.json",
+    "started_at": "2026-12-19T22:55:17.643374Z",
+    "finished_at": "2026-12-19T23:26:30.248240Z",
+    "region": "ap-northeast-2",
+    "host": {
+      "os": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+      "cpu": "unknown",
+      "cpu_count": 4,
+      "python": "3.12.16",
+      "boto3": "1.45.0"
+    },
+    "params": {
+      "n_records": 1000,
+      "seed": 42,
+      "q_day": 2033,
+      "warmup_per_cell": 50,
+      "workers": [
+        1,
+        4,
+        16
+      ],
+      "arms": [
+        "A0",
+        "A2",
+        "B1"
+      ],
+      "sidecar_bytes": 1024,
+      "verify_per_cell": 20,
+      "baseline_p50_ms": 525.727
+    },
+    "cost_estimate": {
+      "counts": {
+        "kms_requests": 15578,
+        "s3_put_class_requests": 8234,
+        "s3_get_class_requests": 7184,
+        "kms_keys": 2,
+        "assumed_key_hours": 2.0
+      },
+      "cost": {
+        "kms_requests_usd": 0.046734,
+        "kms_keys_usd": 0.005479452054794521,
+        "s3_put_usd": 0.037052999999999996,
+        "s3_get_usd": 0.0025144,
+        "total_usd": 0.09178085205479451
+      },
+      "price_source": "AWS Price List API, ap-northeast-2: AmazonS3 offer 2026-12-14, awskms offer 2026-12-10"
+    },
+    "cleanup": {
+      "s3_bucket_deleted": true,
+      "s3_objects_deleted": 8214,
+      "kms_src_key_deletion": "scheduled_7d",
+      "kms_dst_key_deletion": "scheduled_7d"
+    },
+    "execution": {
+      "invocations": 8,
+      "budget_seconds_per_invocation": 255.0,
+      "resumed_cells": [
+        {
+          "cell": 0,
+          "workers": 1,
+          "arm": "A0",
+          "resume_count": 2,
+          "resume_gap_s": 19.559
+        },
+        {
+          "cell": 1,
+          "workers": 1,
+          "arm": "A2",
+          "resume_count": 1,
+          "resume_gap_s": 5.829
+        },
+        {
+          "cell": 2,
+          "workers": 1,
+          "arm": "B1",
+          "resume_count": 2,
+          "resume_gap_s": 12.043
+        },
+        {
+          "cell": 4,
+          "workers": 4,
+          "arm": "A2",
+          "resume_count": 1,
+          "resume_gap_s": 5.32
+        },
+        {
+          "cell": 8,
+          "workers": 16,
+          "arm": "B1",
+          "resume_count": 1,
+          "resume_gap_s": 3.998
+        }
+      ]
+    },
+    "artifacts": {
+      "runs": "paper/artifacts/jnca_e4_aws_runs.csv",
+      "cells": "paper/artifacts/jnca_e4_aws_cells.csv",
+      "runs_sha256": "823ea8dd907ee05060554eb59587ac6d97531fbb9cb0131f86bf54d59261a498",
+      "cells_sha256": "541842f44cd7b0febee9539b4a5a4051c12e74e99b8aa9b58077664954627cb5"
+    }
   }
 ]

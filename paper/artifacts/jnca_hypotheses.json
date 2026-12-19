@@ -176,7 +176,16 @@
     }
   },
   "H9": {
-    "status": "pending",
-    "reason": "E4 is run by the author on AWS; jnca_e4_aws_cells.csv not present"
+    "workers1_p50_ms": 540.476103000401,
+    "baseline_p50_ms": 525.727,
+    "throughput_scaling_efficiency": {
+      "4": 1.032268651351529,
+      "16": 1.0385936696853708
+    },
+    "decisions": {
+      "H9a": "accepted",
+      "H9b": "accepted",
+      "H9c": "accepted"
+    }
   }
 }
