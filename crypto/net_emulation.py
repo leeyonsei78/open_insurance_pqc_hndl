@@ -193,7 +193,12 @@ class EmulatedService:
                 service._count("reencrypt")
                 self._reply(200, _pad(wrapped))
 
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Server(ThreadingHTTPServer):
+            # The default listen backlog of 5 drops connections when 16 or 64
+            # workers connect at once, which stalls them for seconds.
+            request_queue_size = 256
+
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.server.daemon_threads = True
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -268,12 +273,20 @@ def _run_queue(port: int, record_ids: list[str], workers: int, seed: int) -> tup
     details: list[dict[str, Any]] = []
     lock = threading.Lock()
     start_event = threading.Event()
+    ready = threading.Barrier(workers + 1)
     t0_holder: list[float] = []
     errors: list[BaseException] = []
 
     def worker(index: int) -> None:
         rng = random.Random(seed * 1000 + index)
         conn = _NoDelayConnection("127.0.0.1", port, timeout=60)
+        try:
+            conn.connect()  # keep-alive connection set up before the clock starts
+            ready.wait()
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+            ready.abort()
+            return
         start_event.wait()
         try:
             while True:
@@ -295,6 +308,10 @@ def _run_queue(port: int, record_ids: list[str], workers: int, seed: int) -> tup
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(workers)]
     for thread in threads:
         thread.start()
+    try:
+        ready.wait()
+    except threading.BrokenBarrierError:
+        pass
     t0_holder.append(time.perf_counter())
     start_event.set()
     for thread in threads:
