@@ -2,14 +2,6 @@
 
 **Author:** Jongjae Lee (Independent Researcher, Seoul, Republic of Korea; `privat@naver.com`; ORCID: `https://orcid.org/0009-0001-2693-1482`)
 
-## Highlights
-
-- Earliest-expiry-first ordering raises HNDL exposure 59% above FIFO order.
-- Retention tiers with expiry exclusion cut weighted exposure 83% versus FIFO.
-- DEK-only ML-KEM-768 re-wrapping narrows future HNDL exposure without re-encryption.
-- One AWS KMS ReEncrypt call halves KMS latency versus two calls (124.6 vs 244.5 ms).
-- The ranking holds at ten million records and under an emulated KMS rate limit.
-
 ## Abstract
 
 Long-retention insurance records face a harvest-now-decrypt-later (HNDL)
@@ -32,9 +24,14 @@ region, a single ReEncrypt call halved KMS latency compared with Decrypt plus
 GenerateDataKey (124.61 versus 244.52 ms), and DEK-only S3 re-wrapping latency
 stayed roughly flat from 4 KiB to 4 MiB. An integrated 10-record run over AWS
 KMS/S3 and a local EVM registry took 544.19 ms per migration, 3.78% of it
-on-chain, at a mean of 52,112.8 gas. The registry stores salted commitments
-only; it does not prove that external key copies were deleted, and
-re-wrapping does not protect copies harvested earlier.
+on-chain, at a mean of 52,112.8 gas. In a pre-registered 1,000-record
+migration on the same region, 4 and 16 client workers raised throughput from
+1.76 to 7.27 and 29.25 migrations per second while the median per-migration
+latency stayed near 540 ms; expiry exclusion reduced retention-weighted
+exposure by 0.79–0.83 relative to FIFO, and earliest-expiry-first ordering
+remained 1.58–1.84 times above FIFO at every worker level. The registry
+stores salted commitments only; it does not prove that external key copies
+were deleted, and re-wrapping does not protect copies harvested earlier.
 
 **Keywords:** HNDL, post-quantum migration, ML-KEM-768, envelope encryption,
 key re-wrapping, crypto-shredding, cloud key management
@@ -80,7 +77,9 @@ This work makes three contributions, each with stated limits:
   also holds at 1,000 and 100,000 records. The cost assumptions behind them
   are checked on live AWS KMS and AWS S3 services (`ap-northeast-2`), where
   a single ReEncrypt call halves KMS latency, and in an integrated
-  off-chain/on-chain migration run.
+  off-chain/on-chain migration run. A pre-registered 1,000-record migration
+  on the same services extends this check to three levels of client
+  concurrency.
 - **Audit boundary for networked key management.** A local Anvil registry
   stores salted/HMAC-style ciphertext commitments rather than plaintext or
   keys, records migration and crypto-shredding transitions at stable,
@@ -180,26 +179,26 @@ sector materials [25], [26] provide context rather than measurements of this
 repository. None of these sources supplies the synthetic insurance ledger or
 the retention-weighted exposure metric used here.
 
-Three peer-reviewed research lines bound the design more directly. First,
-work on cryptographic transition and agility argues that migration is an
+Three peer-reviewed research lines bound the design more directly. Work on
+cryptographic transition and agility argues that migration is an
 inventory, prioritization, and engineering problem that has received little
 systematic research [34], [35]; NIST's cryptographic-agility white paper
 [36] turns this into organizational practice. This study addresses one narrow
 piece of that agenda: the order in which long-retention records are
-re-wrapped. Second, the key-rotation literature shows that the widely
+re-wrapped. The key-rotation literature shows that the widely
 deployed envelope (KEM/DEM) pattern, in which only the wrapped data key is
 re-encrypted, does not provide full key rotation, because the data key and
 payload ciphertext are unchanged [32]; updatable encryption achieves
 stronger post-compromise guarantees at the cost of transforming the
 ciphertext [33]. The DEK-only arms here intentionally accept that limitation
 for cost reasons, and the A3 arm with payload rotation serves as the
-control. Third, the hybrid-KEM literature defines when a combination of a
+control. The hybrid-KEM literature defines when a combination of a
 classical and a post-quantum KEM remains secure if either component holds
 [38]; the local hybrid used here is measured for cost only and is not
 analyzed against those notions. On the deletion side, secure-deletion
 research [37] separates logical deletion from the removal of every physical
 copy, which is the same boundary drawn for the registry in Section 2.4.
-Finally, the ordering analysis relies on classical scheduling theory: Smith's
+The ordering analysis itself relies on classical scheduling theory: Smith's
 rule [29] and the complexity of flow-shop scheduling [30], [31].
 
 The contribution claimed here is consequently systems-oriented and
@@ -818,29 +817,28 @@ run (`aws_anvil_e2e_summary.csv`).
 | Maximum | 52,120 |
 | Observed span | 24 gas (0.046% of mean) |
 
-Three observations follow. First, in this sidecar path the E2E per-record
-cost is almost entirely AWS network and service time: the two S3 round trips
-alone account for 73.29% of the total (261 ms for `PutObject` and 138
-ms for `GetObject`), and KMS `ReEncrypt` adds 22.89%, so 96.18% of a
-migration is off-chain. The registry therefore adds auditability at about
-4% of the per-record cost, and its gas is not the binding constraint at one
-worker. Second, the on-chain segment is dominated by client-side transaction
+Three features of this decomposition stand out. In this sidecar path the
+E2E per-record cost is almost entirely AWS network and service time: the two
+S3 round trips alone account for 73.29% of the total (261 ms for
+`PutObject` and 138 ms for `GetObject`), and KMS `ReEncrypt` adds 22.89%, so
+96.18% of a migration is off-chain. The registry therefore adds auditability
+at about 4% of the per-record cost, and its gas is not the binding constraint
+at one worker. The on-chain segment is dominated by client-side transaction
 construction and signing (18.858 of 20.570 ms); Anvil includes the
 transaction in the same RPC call, so confirmation itself costs 0.583 ms.
-This decomposition means the measured 3.78% share is a local-client upper
-bound for the on-chain portion rather than a chain-execution cost. Third, the
-migration gas is stable across the run: a 24-gas spread over 10
-transactions (0.046% of the mean), consistent with the 52,120 gas row of
-Section 4.7, where the small variation comes from zero-byte refunds in the
-stored commitment word.
+The measured 3.78% share is thus a local-client upper bound for the on-chain
+portion rather than a chain-execution cost. The migration gas is also stable
+across the run: a 24-gas spread over 10 transactions (0.046% of the mean),
+consistent with the 52,120 gas row of Section 4.7, where the small variation
+comes from zero-byte refunds in the stored commitment word.
 
 The composed off-chain latency agrees with the independent Section 4.6 run
 at the same payload size: 137.70 versus 141.47 ms for `GetObject`,
 124.58 versus 126.11 ms for `ReEncrypt`, and 261.13 versus 267.13 ms
 for `PutObject` (p50, 256 KiB `sidecar_dek_rewrap`), that is, within 4%
-despite a different run, bucket, and host session. This agreement is the
-strongest evidence in this study that the off-chain cost is a stable service
-property and not a measurement artifact.
+despite a different run, bucket, and host session. This agreement indicates
+that the off-chain cost is a stable service property rather than a
+measurement artefact.
 
 The claim is bounded: one run of 10 records at 256 KiB on the sidecar
 path, one host, and a single-node local chain whose blocks are mined on
@@ -866,22 +864,25 @@ performance claims. In particular, H2 and H3 are conditional on the
 synthetic ledger and policy model, H4 is local Anvil gas, and H5 uses the
 recorded native M1 rows only.
 
-The revision experiments of Section 4.10 were decided the same way, in
+The revision experiments of Section 4.10 were decided the same way in
 `jnca_hypotheses.json`. All three parts of H6 (scale) were accepted. H7a–c
 (baselines) were accepted and the exploratory H7d was rejected. H8b and H8c
 (emulated network) were accepted and the throughput claim H8a was rejected.
-The two rejections are reported with their causes in Sections 4.10.2 and
-4.10.3.
+H9 (the 1,000-record AWS migration) was accepted in all three parts: the
+per-migration median at one worker was within 25% of the 10-record baseline,
+throughput scaled near-linearly to 4 and 16 workers, and A2 reduced exposure
+by at least 0.787 while EDF stayed above FIFO in every worker cell. The two
+rejections are reported with their causes in Sections 4.10.2 and 4.10.3.
 
-### 4.10 Additional pre-registered experiments (E1–E3)
+### 4.10 Additional pre-registered experiments (E1–E4)
 
-Three further experiments were registered in `jnca_prereg.json` before any
-of them was run, with hypotheses H6–H8, and are decided from artifacts by
-`simulator/jnca_hypotheses.py` (output `jnca_hypotheses.json`). They
-address the three questions a network-operations reader is most likely to
-ask of Sections 4.2–4.8: whether the ordering effect survives at archive
-scale, whether it survives a networked, rate-limited key service, and
-whether simpler orderings would do as well.
+Four further experiments were registered in `jnca_prereg.json` before any
+of them was run, with hypotheses H6–H9, and are decided from artifacts by
+`simulator/jnca_hypotheses.py` (output `jnca_hypotheses.json`). E1–E3 test
+whether the ordering result survives archive scale, a networked and
+rate-limited key service, and simpler alternative orderings; E4 moves the
+KMS/S3 cost model from single calls to a 1,000-record migration on live AWS
+with several client workers.
 
 #### 4.10.1 Workload scale-up to ten million records (E1)
 
@@ -1011,6 +1012,81 @@ size term in W-rot cost more retention weight than it saved in rewrite time.
 The pre-registered expectation that a size-aware order would win needs a
 storage-bound configuration, which this setting is not.
 
+#### 4.10.4 AWS KMS and S3 migration at 1,000 records (E4)
+
+E4 tests whether the exposure ordering and the off-chain latencies of
+Sections 4.6 and 4.8 hold in a pre-registered migration of 1,000 synthetic
+records on live AWS KMS and S3 in `ap-northeast-2`. Two temporary symmetric
+KMS keys and one temporary S3 bucket were created for the run. Each of the
+1,000 seed-42 records, together with 50 warm-up records per cell, was stored
+as a 1 KiB sidecar holding a wrapped 32-byte DEK encrypted under the source
+key. A migration reads the sidecar (`GetObject`), calls KMS `ReEncrypt` from
+the source key to the target key, and writes the new sidecar (`PutObject`)
+under a cell-specific prefix. Source objects are not modified, so every cell
+starts from the same state. The nine cells cross client workers 1, 4 and 16
+with arms FIFO (A0, 1,000 records), expiry exclusion (A2, 238 records) and
+earliest-expiry-first (B1, 1,000 records); 50 warm-up migrations precede each
+timed window and are excluded. After each cell, 20 sampled sidecars were
+decrypted under the target key and compared with the SHA-256 digest of the
+original DEK; all 180 samples matched, and the SDK recorded no retries.
+Table 18 copies the cell results from `jnca_e4_aws_cells.csv`; the
+per-record rows are in `jnca_e4_aws_runs.csv`.
+
+**Table 18.** AWS `ap-northeast-2` migration of 1,000 records: exposure,
+makespan, throughput and per-migration latency by worker count and arm.
+
+| Workers | Arm | Migrated | E_w (s) | Makespan (s) | Throughput (/s) | p50 (ms) | p95 (ms) |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A0 FIFO | 1,000 | 279.84 | 568.1 | 1.76 | 540.5 | 566.2 |
+| 1 | A2 expiry exclusion | 238 | 46.90 | 137.1 | 1.74 | 539.6 | 558.0 |
+| 1 | B1 EDF | 1,000 | 447.52 | 564.5 | 1.77 | 542.1 | 571.3 |
+| 4 | A0 FIFO | 1,000 | 67.88 | 137.6 | 7.27 | 540.0 | 569.8 |
+| 4 | A2 expiry exclusion | 238 | 14.43 | 38.4 | 6.20 | 530.8 | 559.7 |
+| 4 | B1 EDF | 1,000 | 107.48 | 135.4 | 7.38 | 531.9 | 552.6 |
+| 16 | A0 FIFO | 1,000 | 16.97 | 34.2 | 29.25 | 536.0 | 558.6 |
+| 16 | A2 expiry exclusion | 238 | 3.11 | 8.1 | 29.25 | 537.8 | 556.2 |
+| 16 | B1 EDF | 1,000 | 31.18 | 39.2 | 25.48 | 538.8 | 565.2 |
+
+All three parts of H9 were accepted. The per-migration median at one worker
+was 540.48 ms, 2.8% above the 525.727 ms off-chain p50 of the 10-record run
+(Section 4.8) and well inside the pre-registered ±25% band (H9a). The
+per-operation medians behind it (`GetObject` 140–144 ms, `ReEncrypt`
+121–126 ms, `PutObject` 265–275 ms) reproduce the decomposition of Table 13
+within a few percent.
+
+Adding workers raised throughput without changing single-record latency.
+A0 throughput went from 1.76 migrations per second at one worker to 7.27 at
+four and 29.25 at sixteen; as a fraction of the linear projection from one
+worker, the efficiencies are 1.03 and 1.04 (H9b, threshold 0.6). The median
+stayed between 530.8 and 542.1 ms in all nine cells, so the gain comes from
+overlapping round trips, not from faster calls.
+
+The run was executed in eight invocations under a 255 s soft budget per
+invocation, set by the 300 s command limit of the execution environment.
+Five cells resumed from a checkpoint once or twice; total pause time was
+19.56 s (1 worker, A0), 5.83 s (1 worker, A2), 12.04 s (1 worker, B1),
+5.32 s (4 workers, A2) and 4.00 s (16 workers, B1), recorded in the
+`resume_count` and `resume_gap_s` columns of `jnca_e4_aws_cells.csv`. The
+pauses lie inside the makespan and completion times of those cells. Removing
+them from the affected completion times would lower the one-worker FIFO
+exposure from 279.84 s to about 269.6 s, leaving the A2 reduction between
+0.817 and 0.826 and the EDF-to-FIFO ratio between 1.58 and 1.65 in all
+worker cells; the same correction gives throughput scaling efficiencies of
+0.997 and 1.003. No H9 decision depends on the pauses.
+
+The ordering result carried over from the simulator and the emulated network
+to the AWS service. A2 reduced E_w relative to FIFO by 0.832 at one worker,
+0.787 at four and 0.817 at sixteen, and B1 stayed 1.60, 1.58 and 1.84 times
+above FIFO (H9c, thresholds 0.70 and 1.0). The A2 reduction is therefore a
+little smaller on AWS than the 0.774–0.841 range of E2, but it remains well
+above the registered threshold. A2 migrated only 238 of the 1,000 records,
+so part of its reduction comes from excluding records rather than from order
+alone, as discussed in Section 5.2. The request cost stayed within the
+pre-registered estimate of $0.0918 (upper bound before tax). The bucket was
+emptied of its 8,214 objects and deleted, and both temporary keys were
+scheduled for deletion with a 7-day window, as recorded in the `cleanup`
+field of `jnca_e4_aws_summary.json`.
+
 ### 4.11 Summary of supplementary analyses
 
 Appendix A reports nine further analyses that test how far the results above
@@ -1096,37 +1172,37 @@ snapshots, or memory captures are outside the contract's control.
 
 ### 5.5 Threats to validity
 
-First, the ledger is synthetic and the retention classes are a policy model,
-not evidence of a particular insurer's legal obligations. Second, M2 is a
+The ledger is synthetic and its retention classes are a policy model rather
+than evidence of a particular insurer's legal obligations. M2 is a
 deterministic scheduler simulation driven by an independent native re-wrap
-calibration and assumed IO rates; while Section 4.6 grounds individual KMS
-and S3 operation latencies in real AWS `ap-northeast-2` measurements, no
-multi-thousand-record fleet migration was executed on live cloud accounts.
-The AWS evidence is therefore limited to 100 calls per KMS
-operation, 20 trials per S3 mode and size, and one integrated run of 10
-records (Section 4.8). Section 4.10.2 adds an emulated networked service that
-runs the real re-wrap cryptography under a request quota with retries, but it
-is an emulation on one host, and for its first 24 minutes the E1 simulation
-was running on one of the same host's four cores. Third, the 30-seed robustness and IO sensitivity runs provide
-model robustness, not a population-level statistical guarantee. Fourth, the
-local storage calibration and scale wall times are temporary-filesystem/
-implementation measurements; the Ubuntu VM is an independent execution
-environment but not an independent physical-hardware replication, and its
-latency rows are not pooled with Windows. Fifth, the M1 native and
-pure-Python latency paths must not be interpreted as an algorithm-only
-comparison. Sixth, local Anvil gas is sensitive to compiler, optimizer, and
-execution configuration and is not a mainnet gas forecast. Seventh, the
-independent workload profiles are designed scenarios rather than empirical
-insurance-record distributions. Eighth, the integrated E2E measurement of
-Section 4.8 covers 10 records of one size (256 KiB) on the sidecar path
-in a single run: multi-node public-testnet propagation latency, block times,
-mempool queueing, and gas-price bidding remain unmeasured, and the on-chain
-share reported there includes local client-side signing rather than chain
-execution alone. Finally, the
-local hybrid combination uses X25519, ML-KEM-768, and HKDF-SHA256 as recorded
-in the repository; it is not a standardized construction and is not presented as one. Its combiner is
-not analyzed here against the hybrid-KEM security notions of Bindel et al.
-[38].
+calibration and assumed IO rates. Live AWS `ap-northeast-2` evidence now
+covers single-operation latencies (Section 4.6), a 10-record integrated
+off-chain/on-chain run (Section 4.8), and the pre-registered 1,000-record
+KMS/S3 migration with 1, 4 and 16 client workers (Section 4.10.4). The
+largest live run is still one thousand 1 KiB sidecars from one host in one
+region; sustained KMS quota pressure at fleet scale, multi-region variance,
+and runs on separate days remain unmeasured. The 30-seed robustness and IO
+sensitivity runs provide model robustness, not a population-level
+statistical guarantee. The local storage calibration and scale wall times are
+temporary-filesystem and implementation measurements; the Ubuntu VM is an
+independent execution environment but not an independent physical-hardware
+replication, and its latency rows are not pooled with Windows. The M1 native
+and pure-Python latency paths are not an algorithm-only comparison. Local
+Anvil gas is sensitive to compiler, optimizer, and execution configuration
+and is not a mainnet gas forecast. The independent workload profiles are
+designed scenarios rather than empirical insurance-record distributions. The
+integrated E2E measurement of Section 4.8 covers 10 records of one size
+(256 KiB) on the sidecar path in a single run: multi-node public-testnet
+propagation latency, block times, mempool queueing, and gas-price bidding
+remain unmeasured, and the on-chain share reported there includes local
+client-side signing rather than chain execution alone. Section 4.10.2 adds
+an emulated networked service that runs the real re-wrap cryptography under
+a request quota with retries, but it is an emulation on one host, and for
+its first 24 minutes the E1 simulation was running on one of the same host's
+four cores. Finally, the local hybrid combination uses X25519, ML-KEM-768,
+and HKDF-SHA256 as recorded in the repository; it is not a standardized
+construction and is not presented as one, and its combiner is not analyzed
+here against the hybrid-KEM security notions of Bindel et al. [38].
 
 Two further boundaries follow from the key-rotation literature. DEK-only
 re-wrapping keeps the same DEK, so it is not key rotation in the sense of
@@ -1137,29 +1213,30 @@ rotation is retained as a control, and why the exposure metric counts only
 future harvests. Updatable-encryption schemes [33] would offer stronger
 post-compromise guarantees but are outside the scope of this experiment.
 
-A larger validation would need the following, none of which was run for
-this manuscript: (i) a fleet of at least several thousand synthetic records
-in object storage, migrated with several concurrent workers under the
-account's KMS request quotas, so that the M2 queueing outputs can be
-compared with observed completion-time curves; (ii) repeated runs on
-separate days and, ideally, more than one region to separate service
-variance from host variance; (iii) a public test network or a multi-node
-private chain to measure inclusion latency and gas-price effects; and
-(iv) a written cost and clean-up plan for temporary keys and buckets,
-consistent with the synthetic-data-only rule of this study. Section 4.10.2
-covers the concurrency and quota part of (i) in emulation only.
+A larger validation would still need a fleet of several thousand synthetic
+records migrated with concurrent workers until the account's KMS quota
+becomes binding, so that the M2 queueing outputs can be compared with
+observed completion-time curves; repeated runs on separate days, and ideally
+in more than one region, to separate service variance from host variance; a
+public test network or a multi-node private chain to measure inclusion
+latency and gas-price effects; and an audited cost and clean-up record at
+fleet scale. The 1,000-record migration of Section 4.10.4 addresses the
+first item only up to its registered size and worker range; the temporary
+resources of Sections 4.8 and 4.10.4 were deleted after measurement, with
+the keys scheduled for deletion after seven days.
 
 ## 6. Conclusion
 
 The committed artifacts from M1–M3, the calibration and the repeated
-simulations support three conclusions. First, native ML-KEM-768 and the local hybrid construction can be integrated into
-an AES-GCM envelope that re-wraps the DEK without rewriting the payload.
-Second, retention-aware ordering narrows the modeled future exposure window,
-while expiry exclusion adds a larger conditional reduction only under its
-explicit policy assumption. Third, a local registry can record migration and
-controlled shredding transitions at approximately stable gas across the
-tested record levels, while preserving a commitment for audit verification.
-The supplementary analyses add five qualifications. The continuous C1
+simulations support three conclusions. Native ML-KEM-768 and the local hybrid
+construction can be integrated into an AES-GCM envelope that re-wraps the DEK
+without rewriting the payload. Retention-aware ordering narrows the modeled
+future exposure window, while expiry exclusion adds a larger conditional
+reduction only under its explicit policy assumption. A local registry can
+record migration and controlled shredding transitions at approximately stable
+gas across the tested record levels, while preserving a commitment for audit
+verification. The supplementary analyses qualify these conclusions in five
+respects. The continuous C1
 check indicates that A1 should be interpreted as a transparent policy
 heuristic, not an optimal scheduler. The workload-scale experiment preserved
 the exposure ranking from N = 1000 through N = 100000, the pre-registered
@@ -1169,7 +1246,11 @@ implementation selects the same records as the original adaptive routine. In
 an emulated rate-limited key service with real re-wrap cryptography, A2 kept
 a reduction of at least 0.774 relative to FIFO at every round-trip time and
 worker count, although retry backoff cost throughput and blurred the priority
-order when workers far exceeded the quota. The independent workload profiles
+order when workers far exceeded the quota. On live AWS KMS/S3 the same
+ordering held in a 1,000-record migration: A2 reduced E_w by 0.787 to 0.832
+across 1, 4 and 16 workers, EDF stayed 1.58 to 1.84 times above FIFO, and
+throughput rose near-linearly with workers at a stable per-migration median
+of about 540 ms. The independent workload profiles
 show that A3 is conditional: it loses to A2 when payload rotation becomes the
 dominant modeled cost. Finally, the independent Ubuntu M2 runtime reproduced
 the primary exposure ordering and deterministic policy outputs, while
@@ -1181,11 +1262,12 @@ copies, legal validity of the retention policy, or mathematical proof of
 deletion. Section 4.6 validates single-record KMS and S3 envelope latencies
 in AWS `ap-northeast-2`, Section 4.8 measures the composed off-chain and
 on-chain migration path (544.19 ms per record, 96.18% of it off-chain,
-52,112.8 gas on chain) on a local registry, and Section 3.5 applies
-Smith's rule to identify the single-bottleneck regimes in which WSPT ordering
-is optimal. Validation on a production-scale fleet, propagation latency on a multi-node
-public test network, and calibration against real insurer workloads remain
-future work.
+52,112.8 gas on chain) on a local registry, Section 4.10.4 extends the live
+AWS measurement to 1,000 records and three worker levels, and Section 3.5
+applies Smith's rule to identify the single-bottleneck regimes in which WSPT
+ordering is optimal. Validation on a production-scale fleet, propagation
+latency on a multi-node public test network, and calibration against real
+insurer workloads remain future work.
 
 ## Appendix A. Supplementary sensitivity and replication results
 
@@ -1198,10 +1280,10 @@ but none of them changes the primary exposure ordering of Section 4.2.
 The default M2 IO rate is an assumed model parameter. To test whether the
 policy ranking depended on that assumption, the same 30 seeds were evaluated
 at four IO rates while holding Q-day 2033, KMS 200 QPS, and one worker
-constant. Table 18 reports 30-seed means; the full intervals are in
+constant. Table 19 reports 30-seed means; the full intervals are in
 `m2_io_sensitivity_summary.csv`.
 
-**Table 18.** IO-rate sensitivity (30-seed means).
+**Table 19.** IO-rate sensitivity (30-seed means).
 
 | Assumed IO rate (MB/s) | A1 E_w | A2 E_w | A3 E_w | C1 E_w | A3 IO utilization (%) |
 |---:|---:|---:|---:|---:|---:|
@@ -1221,9 +1303,9 @@ a uniformly superior policy.
 The storage calibration measured actual local file operations using only
 synthetic ciphertext and wrapped-DEK bytes sized from the native M1 artifact.
 DEK-only re-wrapping updated the wrapped-DEK region in place; rotation wrote a
-complete temporary envelope and atomically replaced the original. Table 19 reports the results.
+complete temporary envelope and atomically replaced the original. Table 20 reports the results.
 
-**Table 19.** Local synthetic-envelope storage calibration.
+**Table 20.** Local synthetic-envelope storage calibration.
 
 | Operation | Logical rewrite bytes | File-write bytes | p50 (µs) | p95 (µs) | Logical throughput at p50 (MiB/s) |
 |---|---:|---:|---:|---:|---:|
@@ -1246,10 +1328,10 @@ local X25519+ML-KEM hybrid, with synthetic plaintext sizes of 4096 and
 measurements after 50 warm-ups, `fsync`, and post-run decryption
 verification.
 
-The native ML-KEM rows in Table 20 show the storage distinction directly. The
+The native ML-KEM rows in Table 21 show the storage distinction directly. The
 complete suite comparison is in `m1_storage_e2e.csv`.
 
-**Table 20.** End-to-end envelope storage benchmark, native ML-KEM-768 rows (Windows host).
+**Table 21.** End-to-end envelope storage benchmark, native ML-KEM-768 rows (Windows host).
 
 | Operation | Payload bytes | p50 (µs) | p95 (µs) | File-write bytes | Verification |
 |---|---:|---:|---:|---:|---|
@@ -1274,9 +1356,9 @@ commit `77a4f67`. The run used Python 3.12.3, four virtual CPUs, native
 `cryptography` ML-KEM-768, 50 warm-ups, 1,000 measurements per condition,
 `fsync`, and post-run decryption verification. The result is preserved
 separately in `m1_storage_e2e_linux.csv` and `m1_storage_e2e_linux.json`; all
-18 rows passed verification (Table 21).
+18 rows passed verification (Table 22).
 
-**Table 21.** End-to-end envelope storage benchmark, native ML-KEM-768 rows (Ubuntu VM).
+**Table 22.** End-to-end envelope storage benchmark, native ML-KEM-768 rows (Ubuntu VM).
 
 | Operation | Payload bytes | p50 (µs) | p95 (µs) | File-write bytes | Verification |
 |---|---:|---:|---:|---:|---|
@@ -1303,12 +1385,12 @@ Q-day, KMS rate, worker count, IO rate, timing source, exclusion set, and
 rotation flag. The oracle therefore varies order only; it is not a
 full-scale optimization or a claim about production scheduling.
 
-Table 22 reports the five-seed mean relative gap between the registered
+Table 23 reports the five-seed mean relative gap between the registered
 ordering and the best enumerated ordering at N = 8, together with the mean
 rank of the registered ordering among all permutations. Exact-oracle intervals
 and all smaller sizes are in `m2_exact_oracle_summary.csv`.
 
-**Table 22.** Small-N exact-oracle gap at N = 8 (five-seed means).
+**Table 23.** Small-N exact-oracle gap at N = 8 (five-seed means).
 
 | Arm | Relative E_w gap to exact oracle | Registered-order rank |
 |---|---:|---:|
@@ -1332,10 +1414,10 @@ The separate IO sensitivity held KMS capacity fixed, while the earlier
 bottleneck experiment did not vary both resources jointly. We therefore ran a
 factorial sensitivity over KMS 50, 200, and 1000 QPS and assumed IO
 rates 1, 5, 50, and 500 MB/s, using the same 30 seeds, Q-day 2033,
-and one worker. Table 23 reports the 30-seed mean difference
+and one worker. Table 24 reports the 30-seed mean difference
 `A3 E_w - A2 E_w` in modeled exposure-days; negative values favor A3.
 
-**Table 23.** Mean A3 E_w minus A2 E_w by KMS QPS and assumed IO rate (exposure-days).
+**Table 24.** Mean A3 E_w minus A2 E_w by KMS QPS and assumed IO rate (exposure-days).
 
 | KMS QPS \ IO (MB/s) | 1 | 5 | 50 | 500 |
 |---:|---:|---:|---:|---:|
@@ -1355,9 +1437,9 @@ full arm-by-cell means and intervals are in
 
 The primary M2 configuration uses one worker, so a separate 30-seed run
 compared one and four workers at Q-day 2033, KMS 200 QPS, and the assumed
-IO rate of 5 MB/s. Table 24 reports mean `E_w` in exposure-days.
+IO rate of 5 MB/s. Table 25 reports mean `E_w` in exposure-days.
 
-**Table 24.** Worker-parallelism sensitivity (mean E_w, exposure-days).
+**Table 25.** Worker-parallelism sensitivity (mean E_w, exposure-days).
 
 | Workers | A0 FIFO | A1 tiered | A2 expiry exclusion | A3 adaptive + rotation | C1 continuous |
 |---:|---:|---:|---:|---:|---:|
@@ -1380,9 +1462,9 @@ is an assumed simulator parameter; the full intervals are in
 To test whether the policy conclusions were tied to the primary N = 10000
 workload, we repeated the M2 simulation at N = 1000, 10000, and 100000
 with seeds 42–46, Q-day 2033, KMS 200 QPS, one worker, and the
-assumed IO rate of 5 MB/s. Table 25 reports mean `E_w` in exposure-days.
+assumed IO rate of 5 MB/s. Table 26 reports mean `E_w` in exposure-days.
 
-**Table 25.** Workload-scale sensitivity (mean E_w, exposure-days).
+**Table 26.** Workload-scale sensitivity (mean E_w, exposure-days).
 
 | N | A0 FIFO | A1 tiered | A2 expiry exclusion | A3 adaptive + rotation | C1 continuous |
 |---:|---:|---:|---:|---:|---:|
@@ -1417,9 +1499,9 @@ retention and payload generator. We therefore held N = 10000, Q-day 2033,
 KMS 200 QPS, one worker, and assumed IO 5 MB/s fixed while varying five
 synthetic workload profiles over the same 30 seeds (42–71): the default
 reference, short-retention-heavy, long-retention-heavy, payload-heavy, and
-recent-record profiles. These are assumed scenarios, not fitted insurer data. Table 26 reports the results.
+recent-record profiles. These are assumed scenarios, not fitted insurer data. Table 27 reports the results.
 
-**Table 26.** Independent workload-profile sensitivity.
+**Table 27.** Independent workload-profile sensitivity.
 
 | Workload profile | A2 `E_w` | A3 `E_w` | C1 `E_w` | A3 vs A2 | `E_w` ranking |
 |---|---:|---:|---:|---:|---|
@@ -1453,9 +1535,9 @@ timing artifact and no key material or real insurance data.
 
 For the representative scenario (`q_day=2033`, `KMS=200` QPS, one worker),
 the Linux runtime produced the same primary exposure values and ordering as
-the Windows artifact (Table 27).
+the Windows artifact (Table 28).
 
-**Table 27.** Ubuntu M2 replication of the representative scenario.
+**Table 28.** Ubuntu M2 replication of the representative scenario.
 
 | Arm | Linux `E_w` |
 |---|---:|
@@ -1513,14 +1595,16 @@ cited artifacts:
   `fig_exposure.svg`;
 - M3: `gas_table.csv`, `shred_verification.json`;
 - hypothesis decisions: `hypotheses.json`;
-- revision experiments E1–E3 (pre-registered in `jnca_prereg.json`, decided
+- revision experiments E1–E4 (pre-registered in `jnca_prereg.json`, decided
   in `jnca_hypotheses.json` by `simulator/jnca_hypotheses.py`):
   `jnca_e1_scale_runs.csv`, `jnca_e1_scale_summary.csv`,
   `jnca_e1_scale_summary.json`, `jnca_e3_baselines_runs.csv`,
   `jnca_e3_baselines_summary.csv`, `jnca_e3_baselines_summary.json`
-  (`simulator/jnca_experiments.py`), and `jnca_e2_netemu_runs.csv`,
+  (`simulator/jnca_experiments.py`), `jnca_e2_netemu_runs.csv`,
   `jnca_e2_netemu_cells.csv`, `jnca_e2_netemu_summary.json`
-  (`crypto/net_emulation.py`);
+  (`crypto/net_emulation.py`), and `jnca_e4_aws_runs.csv`,
+  `jnca_e4_aws_cells.csv`, `jnca_e4_aws_summary.json`
+  (`crypto/aws_scale_e4.py`, `tests/test_aws_scale_e4.py`);
 - execution provenance: `run_manifest.json`;
 - AWS `ap-northeast-2` benchmark: `aws_kms_latency.csv`,
   `aws_kms_raw.jsonl`, `aws_s3_migration.csv`, `aws_s3_raw.jsonl`,
@@ -1532,38 +1616,40 @@ cited artifacts:
 - restatement of Smith's WSPT rule and its enumeration check:
   `paper/THEOREM_WSPT_OPTIMALITY.md`, `tests/test_wspt_theorem.py`.
 
-## CRediT authorship contribution statement
+## Statements and declarations
 
-**Jongjae Lee:** Conceptualization, Methodology, Software, Validation, Formal
-analysis, Investigation, Data curation, Writing – original draft, Writing –
-review & editing, Visualization.
-
-## Declaration of competing interest
+### Competing interests
 
 The author declares no known competing financial interests or personal
 relationships that could have appeared to influence the work reported in this
 paper.
 
-## Declaration of generative AI and AI-assisted technologies in the writing process
-
-During the preparation of this work the author used Claude Code (Anthropic)
-in order to organize reproducibility scripts, format tables, and polish English
-phrasing. After using this tool, the author reviewed and
-verified all numerical artifacts, derivations, and manuscript text and takes full
-responsibility for the content of the published article.
-
-## Funding
+### Funding
 
 This research did not receive any specific grant from funding agencies in the
 public, commercial, or not-for-profit sectors.
 
-## Data availability
+### Author contributions
+
+**Jongjae Lee:** Conceptualization, Methodology, Software, Validation, Formal
+analysis, Investigation, Data curation, Writing – original draft, Writing –
+review & editing, Visualization.
+
+### Data availability
 
 All synthetic-ledger generators, scheduler code, AWS KMS/S3 benchmark
 scripts, raw measurement logs, SHA-256 checksum manifests, and the WSPT
 check are publicly available at
 https://github.com/leeyonsei78/open_insurance_pqc_hndl (`paper/artifacts/`).
 No real customer or insurer data were used.
+
+### Use of AI-based tools
+
+During the preparation of this work the author used Claude Code (Anthropic)
+to organize reproducibility scripts, format tables, and check English
+phrasing. After using this tool, the author reviewed and verified all
+numerical artifacts, derivations, and manuscript text, and takes full
+responsibility for the content of the published article.
 
 ## References
 
