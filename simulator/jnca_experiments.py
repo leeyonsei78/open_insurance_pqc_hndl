@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import importlib.metadata
 import json
@@ -21,6 +22,7 @@ import platform
 import random
 import statistics
 import subprocess
+import tempfile
 import time
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -45,6 +47,7 @@ Z95 = 1.96
 
 E1_PLAN = ((1_000_000, (42, 43, 44, 45, 46)), (10_000_000, (42, 43, 44)))
 E1_ARMS = ("A0", "A1", "A2", "A3", "C1", "B1")
+E1_PARALLEL_MAX_N = 1_000_000
 E3_N = 10_000
 E3_SEEDS = tuple(range(42, 72))
 E3_DEK_ARMS = ("A0", "A1", "C1", "B1", "R", "L", "S")
@@ -172,6 +175,7 @@ def _e1_job(args: tuple[int, int]) -> list[dict[str, Any]]:
         row = _simulate(records, _registered_selection(records, arm), arm, timing)
         row["seed"] = seed
         rows.append(row)
+        gc.collect()
     return rows
 
 
@@ -271,11 +275,30 @@ def run_e1(out: Path, jobs: int, allow_dirty: bool = False) -> dict[str, Any]:
     if dirty and not allow_dirty:
         raise RuntimeError("E1 requires a clean Git worktree")
     started_at = _utc_now()
-    tasks = [(n, seed) for n, seeds in E1_PLAN for seed in seeds]
+    # Each (n, seed) job is checkpointed so that a crash (e.g. an out-of-memory
+    # kill on a 10M-record ledger) does not lose finished jobs. A checkpoint is
+    # reused only when it was written from the same Git commit.
+    cache_dir = Path(tempfile.gettempdir()) / "jnca_e1_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
-    with ProcessPoolExecutor(max_workers=jobs) as pool:
-        for result in pool.map(_e1_job, tasks):
-            rows.extend(result)
+    for n, seeds in E1_PLAN:
+        # Large ledgers need ~7 GB each, so they run one at a time.
+        workers = jobs if n <= E1_PARALLEL_MAX_N else 1
+        pending = []
+        for seed in seeds:
+            cached = cache_dir / f"n{n}_s{seed}.json"
+            if cached.exists():
+                payload = json.loads(cached.read_text(encoding="utf-8"))
+                if payload.get("git_commit") == commit:
+                    rows.extend(payload["rows"])
+                    continue
+            pending.append((n, seed))
+        with ProcessPoolExecutor(max_workers=max(1, workers)) as pool:
+            for task, result in zip(pending, pool.map(_e1_job, pending)):
+                (cache_dir / f"n{task[0]}_s{task[1]}.json").write_text(
+                    json.dumps({"git_commit": commit, "rows": result}), encoding="utf-8"
+                )
+                rows.extend(result)
     rows.sort(key=lambda r: (r["n"], r["seed"], E1_ARMS.index(r["arm"])))
     for row in rows:
         row.pop("wall_seconds", None)
