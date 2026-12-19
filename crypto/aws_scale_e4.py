@@ -269,116 +269,283 @@ def _migrate_one(kms, s3, bucket: str, dst_key: str, record_id: str, prefix: str
     }
 
 
-def _run_queue(kms, s3, bucket, dst_key, record_ids, workers, prefix):
+class _QueueFailure(Exception):
+    def __init__(self, cause: BaseException, remaining: list[str]):
+        super().__init__(str(cause))
+        self.cause = cause
+        self.remaining = remaining
+
+
+def _run_queue(kms, s3, bucket, dst_key, record_ids, workers, prefix, rows_sink, start_epoch, deadline=None):
+    """Migrate ``record_ids`` with ``workers`` threads.
+
+    ``rows_sink`` receives each completed row (mutated in place so a caller can
+    keep progress if an error stops the queue). ``start_epoch`` is the wall-clock
+    start of the timed window, so completion times stay continuous when a cell
+    is resumed in a later process. If ``deadline`` (epoch seconds) passes, no
+    new record is started and the unstarted ids are returned as ``remaining``.
+    """
     work: queue.Queue[str] = queue.Queue()
     for record_id in record_ids:
         work.put(record_id)
-    rows: list[dict[str, Any]] = []
     lock = threading.Lock()
     start = threading.Event()
-    t0_holder: list[float] = []
     errors: list[BaseException] = []
+    failed: list[str] = []
 
     def worker() -> None:
         start.wait()
         try:
             while True:
+                if deadline is not None and time.time() >= deadline:
+                    return
                 try:
                     record_id = work.get_nowait()
                 except queue.Empty:
                     return
-                row = _migrate_one(kms, s3, bucket, dst_key, record_id, prefix)
-                done = time.perf_counter() - t0_holder[0]
+                try:
+                    row = _migrate_one(kms, s3, bucket, dst_key, record_id, prefix)
+                except BaseException:  # noqa: BLE001 - surfaced after join
+                    failed.append(record_id)
+                    raise
+                row["record_id"] = record_id
+                row["completion_s"] = time.time() - start_epoch
                 with lock:
-                    row["record_id"] = record_id
-                    row["completion_s"] = done
-                    rows.append(row)
+                    rows_sink.append(row)
         except BaseException as exc:  # noqa: BLE001 - surfaced after join
             errors.append(exc)
 
     threads = [threading.Thread(target=worker) for _ in range(workers)]
     for thread in threads:
         thread.start()
-    t0_holder.append(time.perf_counter())
     start.set()
     for thread in threads:
         thread.join()
-    elapsed = time.perf_counter() - t0_holder[0]
+    elapsed = time.time() - start_epoch
+    remaining = failed + list(work.queue)
     if errors:
-        raise errors[0]
-    return rows, elapsed
+        raise _QueueFailure(errors[0], remaining)
+    return elapsed, remaining
 
 
-def run(out: Path, max_usd: float, assume_yes: bool, allow_dirty: bool) -> dict[str, Any]:
+def _load_state(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _save_state(path: Path, state: dict[str, Any]) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, path)
+
+
+def run(
+    out: Path,
+    max_usd: float,
+    assume_yes: bool,
+    allow_dirty: bool,
+    state_path: Path | None = None,
+    budget_seconds: float | None = None,
+) -> dict[str, Any] | None:
+    """Run E4. Returns the summary, or ``None`` when paused at a checkpoint.
+
+    With ``state_path`` the run is resumable: temporary AWS resources and
+    per-cell progress are kept in that file (outside the repository) so an
+    execution environment with a per-command time limit can finish the run in
+    several invocations. A cell interrupted this way records the wall-clock
+    gap (``resume_gap_s``) and counts it in its makespan and completion times.
+    """
     from botocore.config import Config
 
     plan = build_plan()
     est = estimate(plan)
-    _print_estimate(plan, est)
-    if est["cost"]["total_usd"] > max_usd:
-        raise SystemExit(f"estimate ${est['cost']['total_usd']:.4f} exceeds --max-usd {max_usd}")
-    commit, dirty = _git_snapshot()
-    if dirty and not allow_dirty:
-        raise RuntimeError("E4 requires a clean Git worktree")
-    if not assume_yes:
-        answer = input("Create temporary AWS resources and run E4? Type yes to continue: ")
-        if answer.strip().lower() != "yes":
-            raise SystemExit("cancelled; nothing was created")
+    state_file = Path(state_path) if state_path else None
+    state = _load_state(state_file) if state_file and state_file.exists() else None
+    fresh = state is None
+    if fresh:
+        _print_estimate(plan, est)
+        if est["cost"]["total_usd"] > max_usd:
+            raise SystemExit(f"estimate ${est['cost']['total_usd']:.4f} exceeds --max-usd {max_usd}")
+        commit, dirty = _git_snapshot()
+        if dirty and not allow_dirty:
+            raise RuntimeError("E4 requires a clean Git worktree")
+        if not assume_yes:
+            answer = input("Create temporary AWS resources and run E4? Type yes to continue: ")
+            if answer.strip().lower() != "yes":
+                raise SystemExit("cancelled; nothing was created")
+    else:
+        if _git_snapshot()[1] and not allow_dirty:
+            raise RuntimeError("E4 requires a clean Git worktree")
+        commit, dirty = state["git_commit"], state["dirty"]
+        print(
+            f"resuming E4 checkpoint: next_cell={state['next_cell']}, "
+            f"invocation={state['invocations'] + 1}"
+        )
 
-    started_at = _utc_now()
+    started_at = _utc_now() if fresh else state["started_at"]
+    call_start = time.time()
+    deadline = call_start + budget_seconds if budget_seconds else None
+
     session = _session()
     config = Config(max_pool_connections=max(WORKERS) + 8, retries={"mode": "standard", "max_attempts": 10})
-    sts = session.client("sts")
     kms = session.client("kms", config=config)
     s3 = session.client("s3", config=config)
-    caller_arn = sts.get_caller_identity()["Arn"]
 
-    bucket = f"pqc-hndl-e4-{secrets.token_hex(6)}"
-    keys: dict[str, str] = {}
-    dek_digest: dict[str, str] = {}  # sha256 of each DEK, in memory only
-    cleanup: dict[str, Any] = {}
-    run_rows: list[dict[str, Any]] = []
-    cell_rows: list[dict[str, Any]] = []
     records = plan["records"]
     weighted_total = sum(r.remaining_years for r in records)
     weight = {r.record_id: r.remaining_years for r in records}
-    try:
+
+    if fresh:
+        sts = session.client("sts")
+        caller_arn = sts.get_caller_identity()["Arn"]
+        state = {
+            "version": 1,
+            "started_at": started_at,
+            "git_commit": commit,
+            "dirty": dirty,
+            "bucket": f"pqc-hndl-e4-{secrets.token_hex(6)}",
+            "keys": {},
+            "populated": False,
+            "dek_digest": {},
+            "next_cell": 0,
+            "completed_cells": [],
+            "run_rows": [],
+            "current": None,
+            "invocations": 0,
+            "budget_seconds": budget_seconds,
+        }
+        if state_file:
+            _save_state(state_file, state)
         policy = _key_policy(caller_arn)
         for label in ("src", "dst"):
-            keys[label] = kms.create_key(
+            state["keys"][label] = kms.create_key(
                 Description=f"Temporary E4 {label} key (pqc-hndl synthetic benchmark; scheduled for deletion)",
                 KeyUsage="ENCRYPT_DECRYPT",
                 KeySpec="SYMMETRIC_DEFAULT",
                 Policy=policy,
             )["KeyMetadata"]["KeyId"]
-        s3.create_bucket(Bucket=bucket, CreateBucketConfiguration={"LocationConstraint": REGION})
+            if state_file:
+                _save_state(state_file, state)
+        s3.create_bucket(Bucket=state["bucket"], CreateBucketConfiguration={"LocationConstraint": REGION})
+        if state_file:
+            _save_state(state_file, state)
 
+    state["invocations"] += 1
+    if state["current"] and state["current"]["stage"] == "measure" and state["current"]["start_epoch"] is not None:
+        cur0 = state["current"]
+        ordered0 = plan["orders"][cur0["arm"]]
+        if cur0["rows"] or len(cur0["measured_remaining"]) < len(ordered0):
+            gap = call_start - cur0["last_active_epoch"]
+            cur0["gaps_s"].append(gap)
+            print(f"resuming cell {cur0['cell']} after {gap:.1f} s gap")
+    if state_file:
+        _save_state(state_file, state)
+
+    bucket = state["bucket"]
+    keys = state["keys"]
+
+    if not state["populated"]:
         def populate(record_id: str) -> None:
             dek = secrets.token_bytes(32)
             wrapped = kms.encrypt(KeyId=keys["src"], Plaintext=dek)["CiphertextBlob"]
             s3.put_object(Bucket=bucket, Key=f"src/{record_id}.dek", Body=serialize_sidecar(wrapped))
-            dek_digest[record_id] = hashlib.sha256(dek).hexdigest()
+            state["dek_digest"][record_id] = hashlib.sha256(dek).hexdigest()
 
         ids = plan["warm_ids"] + [r.record_id for r in records]
         with ThreadPoolExecutor(max_workers=POPULATE_THREADS) as pool:
             list(pool.map(populate, ids))
+        state["populated"] = True
+        if state_file:
+            _save_state(state_file, state)
 
-        for cell_index, (workers, arm) in enumerate(plan["cells"]):
-            prefix = f"cell{cell_index:02d}"
-            _run_queue(kms, s3, bucket, keys["dst"], plan["warm_ids"], workers, prefix + "w")
-            ordered = plan["orders"][arm]
-            rows, elapsed = _run_queue(kms, s3, bucket, keys["dst"], ordered, workers, prefix)
-            completion = {row["record_id"]: row["completion_s"] for row in rows}
-            exposure_days = sum(weight[rid] * completion.get(rid, 0.0) / 86400.0 for rid in weight)
-            sample = ordered[:: max(1, len(ordered) // VERIFY_PER_CELL)][:VERIFY_PER_CELL]
-            verified = 0
-            for record_id in sample:
-                blob = s3.get_object(Bucket=bucket, Key=f"{prefix}/{record_id}.dek")["Body"].read()
-                dek = kms.decrypt(CiphertextBlob=parse_sidecar(blob), KeyId=keys["dst"])["Plaintext"]
-                verified += hashlib.sha256(dek).hexdigest() == dek_digest[record_id]
-            latencies = [row["migration_ms"] for row in rows]
-            cell_rows.append(
-                {
+    cells = plan["cells"]
+    try:
+        while True:
+            if state["current"] is None:
+                if state["next_cell"] >= len(cells):
+                    break
+                if deadline is not None and time.time() >= deadline:
+                    break
+                cell_index = state["next_cell"]
+                workers, arm = cells[cell_index]
+                state["current"] = {
+                    "cell": cell_index,
+                    "workers": workers,
+                    "arm": arm,
+                    "prefix": f"cell{cell_index:02d}",
+                    "stage": "warmup",
+                    "warm_remaining": list(plan["warm_ids"]),
+                    "measured_remaining": None,
+                    "start_epoch": None,
+                    "rows": [],
+                    "gaps_s": [],
+                    "last_active_epoch": time.time(),
+                }
+                if state_file:
+                    _save_state(state_file, state)
+            cur = state["current"]
+            cell_index, workers, arm = cur["cell"], cur["workers"], cur["arm"]
+            prefix = cur["prefix"]
+
+            if cur["stage"] == "warmup":
+                if deadline is not None and time.time() >= deadline:
+                    break
+                try:
+                    _, rem = _run_queue(
+                        kms, s3, bucket, keys["dst"], cur["warm_remaining"], workers,
+                        prefix + "w", [], time.time(), deadline,
+                    )
+                except _QueueFailure as exc:
+                    cur["warm_remaining"] = exc.remaining
+                    cur["last_active_epoch"] = time.time()
+                    if state_file:
+                        _save_state(state_file, state)
+                    raise exc.cause
+                cur["warm_remaining"] = rem
+                cur["last_active_epoch"] = time.time()
+                if rem:
+                    break
+                cur["stage"] = "measure"
+                cur["start_epoch"] = time.time()
+                cur["measured_remaining"] = list(plan["orders"][arm])
+                cur["rows"] = []
+                if state_file:
+                    _save_state(state_file, state)
+
+            if cur["stage"] == "measure":
+                if deadline is not None and time.time() >= deadline:
+                    break
+                try:
+                    elapsed, rem = _run_queue(
+                        kms, s3, bucket, keys["dst"], cur["measured_remaining"], workers,
+                        prefix, cur["rows"], cur["start_epoch"], deadline,
+                    )
+                except _QueueFailure as exc:
+                    cur["measured_remaining"] = exc.remaining
+                    cur["last_active_epoch"] = time.time()
+                    if state_file:
+                        _save_state(state_file, state)
+                    raise exc.cause
+                cur["measured_remaining"] = rem
+                cur["last_active_epoch"] = time.time()
+                if rem:
+                    break
+
+                rows = cur["rows"]
+                ordered = plan["orders"][arm]
+                completion = {row["record_id"]: row["completion_s"] for row in rows}
+                exposure_days = sum(weight[rid] * completion.get(rid, 0.0) / 86400.0 for rid in weight)
+                sample = ordered[:: max(1, len(ordered) // VERIFY_PER_CELL)][:VERIFY_PER_CELL]
+                verified = 0
+                for record_id in sample:
+                    blob = s3.get_object(Bucket=bucket, Key=f"{prefix}/{record_id}.dek")["Body"].read()
+                    dek = kms.decrypt(CiphertextBlob=parse_sidecar(blob), KeyId=keys["dst"])["Plaintext"]
+                    verified += hashlib.sha256(dek).hexdigest() == state["dek_digest"][record_id]
+                latencies = [row["migration_ms"] for row in rows]
+                cell_row = {
                     "cell": cell_index,
                     "workers": workers,
                     "arm": arm,
@@ -395,51 +562,97 @@ def run(out: Path, max_usd: float, assume_yes: bool, allow_dirty: bool) -> dict[
                     "kms_reencrypt_p50_ms": _quantile([r["kms_reencrypt_ms"] for r in rows], 0.50),
                     "put_p50_ms": _quantile([r["put_ms"] for r in rows], 0.50),
                     "sdk_retries": sum(r["sdk_retries"] for r in rows),
+                    "resume_count": len(cur["gaps_s"]),
+                    "resume_gap_s": round(sum(cur["gaps_s"]), 3),
+                }
+                state["completed_cells"].append(cell_row)
+                for seq, row in enumerate(sorted(rows, key=lambda r: r["completion_s"])):
+                    state["run_rows"].append(
+                        {
+                            "cell": cell_index,
+                            "workers": workers,
+                            "arm": arm,
+                            "seq": seq,
+                            "record_id": row["record_id"],
+                            "get_ms": round(row["get_ms"], 3),
+                            "kms_reencrypt_ms": round(row["kms_reencrypt_ms"], 3),
+                            "put_ms": round(row["put_ms"], 3),
+                            "migration_ms": round(row["migration_ms"], 3),
+                            "completion_s": round(row["completion_s"], 6),
+                            "sdk_retries": row["sdk_retries"],
+                        }
+                    )
+                print(
+                    f"cell {cell_index} workers={workers} arm={arm}: E_w={cell_row['E_w_seconds']:.3f} s, "
+                    f"p50={cell_row['latency_p50_ms']:.1f} ms, makespan={elapsed:.1f} s"
+                )
+                state["next_cell"] += 1
+                state["current"] = None
+                if state_file:
+                    _save_state(state_file, state)
+    except BaseException:
+        if state_file and state["current"] is not None:
+            state["current"]["last_active_epoch"] = time.time()
+            _save_state(state_file, state)
+        raise
+
+    if state["next_cell"] < len(cells) or state["current"] is not None:
+        if state_file:
+            _save_state(state_file, state)
+        print(
+            json.dumps(
+                {
+                    "status": "paused",
+                    "next_cell": state["next_cell"],
+                    "invocation": state["invocations"],
                 }
             )
-            for seq, row in enumerate(sorted(rows, key=lambda r: r["completion_s"])):
-                run_rows.append(
-                    {
-                        "cell": cell_index,
-                        "workers": workers,
-                        "arm": arm,
-                        "seq": seq,
-                        "record_id": row["record_id"],
-                        "get_ms": round(row["get_ms"], 3),
-                        "kms_reencrypt_ms": round(row["kms_reencrypt_ms"], 3),
-                        "put_ms": round(row["put_ms"], 3),
-                        "migration_ms": round(row["migration_ms"], 3),
-                        "completion_s": round(row["completion_s"], 6),
-                        "sdk_retries": row["sdk_retries"],
-                    }
-                )
-            print(
-                f"cell {cell_index} workers={workers} arm={arm}: E_w={cell_rows[-1]['E_w_seconds']:.3f} s, "
-                f"p50={cell_rows[-1]['latency_p50_ms']:.1f} ms, makespan={elapsed:.1f} s"
-            )
-    finally:
-        deleted = 0
-        try:
-            paginator = s3.get_paginator("list_objects_v2")
-            for page in paginator.paginate(Bucket=bucket):
-                batch = [{"Key": item["Key"]} for item in page.get("Contents", [])]
-                if batch:
-                    s3.delete_objects(Bucket=bucket, Delete={"Objects": batch, "Quiet": True})
-                    deleted += len(batch)
-            s3.delete_bucket(Bucket=bucket)
-            cleanup["s3_bucket_deleted"] = True
-        except Exception as exc:  # noqa: BLE001
-            cleanup["s3_bucket_deleted"] = f"error:{type(exc).__name__}"
-        cleanup["s3_objects_deleted"] = deleted
-        for label, key_id in keys.items():
-            try:
-                kms.schedule_key_deletion(KeyId=key_id, PendingWindowInDays=7)
-                cleanup[f"kms_{label}_key_deletion"] = "scheduled_7d"
-            except Exception as exc:  # noqa: BLE001
-                cleanup[f"kms_{label}_key_deletion"] = f"error:{type(exc).__name__}"
-        print("cleanup:", json.dumps(cleanup))
+        )
+        return None
 
-    return _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, started_at)
+    cleanup: dict[str, Any] = {}
+    deleted = 0
+    try:
+        paginator = s3.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=bucket):
+            batch = [{"Key": item["Key"]} for item in page.get("Contents", [])]
+            if batch:
+                s3.delete_objects(Bucket=bucket, Delete={"Objects": batch, "Quiet": True})
+                deleted += len(batch)
+        s3.delete_bucket(Bucket=bucket)
+        cleanup["s3_bucket_deleted"] = True
+    except Exception as exc:  # noqa: BLE001
+        cleanup["s3_bucket_deleted"] = f"error:{type(exc).__name__}"
+    cleanup["s3_objects_deleted"] = deleted
+    for label, key_id in keys.items():
+        try:
+            kms.schedule_key_deletion(KeyId=key_id, PendingWindowInDays=7)
+            cleanup[f"kms_{label}_key_deletion"] = "scheduled_7d"
+        except Exception as exc:  # noqa: BLE001
+            cleanup[f"kms_{label}_key_deletion"] = f"error:{type(exc).__name__}"
+    print("cleanup:", json.dumps(cleanup))
+
+    execution = {
+        "invocations": state["invocations"],
+        "budget_seconds_per_invocation": state.get("budget_seconds"),
+        "resumed_cells": [
+            {
+                "cell": c["cell"],
+                "workers": c["workers"],
+                "arm": c["arm"],
+                "resume_count": c["resume_count"],
+                "resume_gap_s": c["resume_gap_s"],
+            }
+            for c in state["completed_cells"]
+            if c["resume_count"]
+        ],
+    }
+    summary = _write_artifacts(
+        out, state["run_rows"], state["completed_cells"], cleanup, est, commit, dirty, started_at, execution
+    )
+    if state_file and state_file.exists():
+        state_file.unlink()
+    return summary
 
 
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -449,7 +662,7 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, started_at):
+def _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, started_at, execution=None):
     out.mkdir(parents=True, exist_ok=True)
     by = {(c["workers"], c["arm"]): c for c in cell_rows}
     for cell in cell_rows:
@@ -497,6 +710,7 @@ def _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, star
         },
         "cost_estimate": est,
         "cleanup": cleanup,
+        "execution": execution,
         "artifacts": {
             "runs": _rel(runs_path),
             "cells": _rel(cells_path),
@@ -524,12 +738,33 @@ def main() -> int:
     parser.add_argument("--yes", action="store_true", help="skip the confirmation prompt")
     parser.add_argument("--out", type=Path, default=ARTIFACTS)
     parser.add_argument("--allow-dirty", action="store_true")
+    parser.add_argument(
+        "--state",
+        type=Path,
+        default=None,
+        help="checkpoint file outside the repository; enables resumable runs",
+    )
+    parser.add_argument(
+        "--budget-seconds",
+        type=float,
+        default=None,
+        help="soft wall-clock budget per invocation; pause at a record boundary",
+    )
     args = parser.parse_args()
     if args.dry_run:
         plan = build_plan()
         _print_estimate(plan, estimate(plan))
         return 0
-    summary = run(args.out.resolve(), args.max_usd, args.yes, args.allow_dirty)
+    summary = run(
+        args.out.resolve(),
+        args.max_usd,
+        args.yes,
+        args.allow_dirty,
+        state_path=args.state,
+        budget_seconds=args.budget_seconds,
+    )
+    if summary is None:
+        return 3
     print(json.dumps({"run_id": summary["run_id"], "artifacts": summary["artifacts"]}, indent=2))
     return 0
 
