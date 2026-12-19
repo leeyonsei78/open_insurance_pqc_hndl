@@ -1,0 +1,56 @@
+{
+  "run_id": "20261219T120803Z-jnca_e2_netemu",
+  "git_commit": "91c8faf34eee829e1987ad7d3f9d2862f91bed88",
+  "dirty": false,
+  "measurement_type": "jnca_e2_emulated_network",
+  "preregistration": "paper/artifacts/jnca_prereg.json",
+  "started_at": "2026-12-19T11:18:41.481623Z",
+  "finished_at": "2026-12-19T12:08:03.967171Z",
+  "host": {
+    "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "cpu_count": 4,
+    "python": "3.13.18",
+    "cryptography": "50.0.1"
+  },
+  "params": {
+    "n_records": 1000,
+    "seed": 42,
+    "warmup_per_cell": 50,
+    "rtt_ms": [
+      5,
+      50,
+      150
+    ],
+    "workers": [
+      1,
+      4,
+      16,
+      64
+    ],
+    "arms": [
+      "A0",
+      "A1",
+      "A2",
+      "B1"
+    ],
+    "kms_qps_limit": 200,
+    "bucket_capacity": 20,
+    "backoff": {
+      "base_s": 0.01,
+      "cap_s": 1.0,
+      "jitter": "full"
+    },
+    "legacy_wrap": "rsa-3072-oaep",
+    "target_wrap": "ml-kem-768-native",
+    "sidecar_bytes": 2048,
+    "deviation_from_prereg": "sidecar enlarged from 1 KiB to 2 KiB because the ML-KEM-768 wrapped DEK is 1148 bytes",
+    "status": "emulation calibrated to AWS measurements; not an AWS measurement"
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/jnca_e2_netemu_runs.csv",
+    "cells": "paper/artifacts/jnca_e2_netemu_cells.csv",
+    "runs_sha256": "0ef8111756cf5930e9c38f2b459383929a9408bb1d342a8fcb1f0e5b822656fd",
+    "cells_sha256": "f9cf88bf9652c9d94bc0a6562f331dfdfb5d7a2f527179a1c8af1c89a69d9540"
+  }
+}
