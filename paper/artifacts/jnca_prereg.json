@@ -1,0 +1,63 @@
+{
+  "title": "JNCA revision experiments E1-E4: pre-registration",
+  "registered_at_utc": "2026-12-19T11:00:00Z",
+  "status": "registered before any E1-E4 run; outcomes go to paper/artifacts/jnca_hypotheses.json",
+  "scope_note": "Synthetic ledger only (simulator/ledger.py). No production data, keys, funds, mainnet or testnet. E1-E3 run locally at zero cost. E4 uses temporary AWS KMS keys and a temporary S3 bucket with synthetic 1 KiB sidecars and is run by the author.",
+  "common": {
+    "q_day": 2033,
+    "metric": "E_w_days = sum_i r_i * t_i / sum_i r_i (excluded records t_i = 0), as in simulator/metrics.py",
+    "arms": {
+      "A0": "FIFO over shuffled ledger",
+      "A1": "P30, P10, P5 tiers, earliest expiry within tier",
+      "A2": "A1 after excluding records expiring on or before Q-day",
+      "A3": "adaptive risk per rewrite byte among A2-eligible records, with payload rotation",
+      "B1": "earliest-expiry-first over all records",
+      "C1": "descending continuous remaining retention"
+    }
+  },
+  "experiments": [
+    {
+      "id": "E1",
+      "name": "workload scale-up",
+      "design": "simulator, N in {1000000 (seeds 42-46), 10000000 (seeds 42-44)}, KMS 200 QPS, one worker, IO 5 MB/s, arms A0 A1 A2 A3 C1 B1; A3 uses the O(n log n) order already checked against the registered selector",
+      "hypothesis_H6": {
+        "a": "mean E_w ranking at each N is A3 < A2 < C1 < A1 < A0 < B1",
+        "b": "E_w(A2)/E_w(A0) differs from its N=10000 five-seed value (0.1716) by at most 0.02",
+        "c": "for each arm, E_w(N)/E_w(N=10000) is within 5% of N/10000"
+      }
+    },
+    {
+      "id": "E3",
+      "name": "additional ordering baselines",
+      "design": "simulator, N=10000, seeds 42-71 (30 seeds), KMS 200 QPS, one worker, IO 5 MB/s. DEK-only regime over all records: R (seeded random permutation, seed offset +1000), L (largest payload first), S (smallest payload first), compared with A0, A1, C1, B1. Rotation regime over all records (payload rewritten): R-rot, L-rot, S-rot, C1-rot, W-rot (remaining_years / (1 + payload/median payload)).",
+      "hypothesis_H7": {
+        "a": "DEK-only: |E_w(X)/E_w(A0) - 1| <= 0.05 for X in {R, L, S}, because per-record service time does not depend on payload size in this regime",
+        "b": "DEK-only: E_w(X) > E_w(A1) for X in {R, L, S}",
+        "c": "rotation regime: E_w(S-rot) < E_w(R-rot) < E_w(L-rot)",
+        "d": "rotation regime (exploratory, mixed bottleneck): W-rot has the lowest E_w of the five rotation orderings"
+      }
+    },
+    {
+      "id": "E2",
+      "name": "emulated networked KMS and object store",
+      "design": "local HTTP service (Python stdlib, real TCP sockets) exposing GetObject, ReEncrypt and PutObject for 1 KiB sidecars. ReEncrypt performs real RSA-3072-OAEP unwrap and native ML-KEM-768 re-wrap server-side. A token bucket limits ReEncrypt to 200 requests/s and returns HTTP 429 when empty; the client retries with exponential backoff and full jitter (base 10 ms, cap 1 s). One-way delay RTT/2 is injected on each request and response, RTT in {5, 50, 150} ms. Client workers in {1, 4, 16, 64}. N=1000 synthetic records (seed 42), arms A0 A1 A2 B1, 50 warm-up migrations per cell excluded. Completion time t_i is wall-clock from the first measured request.",
+      "hypothesis_H8": {
+        "a": "at RTT=5 ms and workers >= 16, ReEncrypt goodput is within 10% of 200/s and at least one 429 is observed",
+        "b": "in every (RTT, workers) cell, the A2 E_w reduction relative to A0 is at least 0.70",
+        "c": "in every (RTT, workers) cell, E_w(B1) > E_w(A0)"
+      },
+      "limits": "emulation calibrated to the AWS measurements in Sections 4.6 and 4.8, not a measurement of AWS"
+    },
+    {
+      "id": "E4",
+      "name": "AWS KMS/S3 migration at 1,000 records with concurrency",
+      "design": "region ap-northeast-2, temporary symmetric KMS keys (source, target) and temporary S3 bucket; N=1000 synthetic 1 KiB sidecars (seed 42); per record GetObject + KMS ReEncrypt + PutObject; workers in {1, 4, 16}; arms A0 and A2 and B1; 50 warm-up migrations per cell excluded; resources deleted (keys scheduled for deletion, 7 days) after the run.",
+      "hypothesis_H9": {
+        "a": "at workers=1 the per-migration p50 is within 25% of the existing 10-record off-chain p50 (525.727 ms, aws_anvil_e2e_summary.csv)",
+        "b": "for workers in {4, 16}, throughput is at least 0.6 x workers x the workers=1 throughput",
+        "c": "in every workers cell, the A2 E_w reduction relative to A0 is at least 0.70 and E_w(B1) > E_w(A0)"
+      }
+    }
+  ],
+  "reporting_rule": "Every hypothesis is reported as accepted or rejected in jnca_hypotheses.json and the manuscript, including rejections. Runs from a dirty worktree are not used."
+}
