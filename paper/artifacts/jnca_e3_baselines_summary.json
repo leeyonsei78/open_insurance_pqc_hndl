@@ -1,0 +1,54 @@
+{
+  "run_id": "20261219T104552Z-jnca_e3_baselines",
+  "git_commit": "d54aad3d08b9d969ff31ba6d59cb2c8195f68664",
+  "dirty": false,
+  "measurement_type": "jnca_e3_baselines",
+  "preregistration": "paper/artifacts/jnca_prereg.json",
+  "started_at": "2026-12-19T10:45:48.011095Z",
+  "finished_at": "2026-12-19T10:45:52.306895Z",
+  "host": {
+    "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "cpu_count": 4,
+    "python": "3.13.18",
+    "cryptography": "50.0.1"
+  },
+  "params": {
+    "n": 10000,
+    "seeds": [
+      42,
+      71
+    ],
+    "dek_only_arms": [
+      "A0",
+      "A1",
+      "C1",
+      "B1",
+      "R",
+      "L",
+      "S"
+    ],
+    "rotation_arms": [
+      "R-rot",
+      "L-rot",
+      "S-rot",
+      "C1-rot",
+      "W-rot"
+    ],
+    "random_seed_offset": 1000,
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9"
+  },
+  "artifacts": {
+    "runs": "paper/artifacts/jnca_e3_baselines_runs.csv",
+    "summary": "paper/artifacts/jnca_e3_baselines_summary.csv",
+    "runs_sha256": "c356f80492a5dc96d1129204abaab91ccd624ad9df7855c5aafe69fdb306ce41",
+    "summary_sha256": "5da89bea125a34b15355c42265055aa542a98fee9fee1475c6cb5cc53ed3fcf5"
+  }
+}
