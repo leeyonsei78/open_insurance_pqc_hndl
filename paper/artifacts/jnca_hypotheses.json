@@ -1,0 +1,182 @@
+{
+  "preregistration": "paper/artifacts/jnca_prereg.json",
+  "rule": "decisions are computed from artifacts only; rejected hypotheses are reported",
+  "H6": {
+    "reference_n10000_five_seed_E_w_days": {
+      "A0": 0.0005995880047237432,
+      "A1": 0.0003312187126188771,
+      "A2": 0.00010291275535068542,
+      "A3": 9.153272493178611e-05,
+      "B1": 0.0009540183561140567,
+      "C1": 0.00024521613867720305
+    },
+    "reference_A2_over_A0": 0.17163911642645668,
+    "per_n": {
+      "1000000": {
+        "seeds": 5,
+        "mean_E_w_days": {
+          "A0": 0.05996081033722411,
+          "A1": 0.0331959011555125,
+          "A2": 0.010300392000206177,
+          "A3": 0.009125768986865632,
+          "C1": 0.02458441993688587,
+          "B1": 0.09532715830852949
+        },
+        "observed_ranking": [
+          "A3",
+          "A2",
+          "C1",
+          "A1",
+          "A0",
+          "B1"
+        ],
+        "ranking_matches": true,
+        "A2_over_A0": 0.17178540353734376,
+        "A2_over_A0_abs_diff_from_0.1716": 0.00018540353734375348,
+        "scale_factor_over_linear": {
+          "A0": 1.0000335207648245,
+          "A1": 1.0022350758216363,
+          "A2": 1.0008858440439738,
+          "A3": 0.996995226971176,
+          "C1": 1.002561253492709,
+          "B1": 0.9992172341087822
+        },
+        "max_abs_scale_deviation": 0.0030047730288239594
+      },
+      "10000000": {
+        "seeds": 3,
+        "mean_E_w_days": {
+          "A0": 0.5995326163152087,
+          "A1": 0.3319015481584117,
+          "A2": 0.10301061143033312,
+          "A3": 0.0913014119521967,
+          "C1": 0.24581927436306084,
+          "B1": 0.9532954291147563
+        },
+        "observed_ranking": [
+          "A3",
+          "A2",
+          "C1",
+          "A1",
+          "A0",
+          "B1"
+        ],
+        "ranking_matches": true,
+        "A2_over_A0": 0.1718181940849979,
+        "A2_over_A0_abs_diff_from_0.1716": 0.0002181940849979025,
+        "scale_factor_over_linear": {
+          "A0": 0.9999076225539902,
+          "A1": 1.00206158502983,
+          "A2": 1.0009508644415772,
+          "A3": 0.9974728931126895,
+          "C1": 1.002459608446293,
+          "B1": 0.9992422294658511
+        },
+        "max_abs_scale_deviation": 0.002527106887310504
+      }
+    },
+    "decisions": {
+      "H6a": "accepted",
+      "H6b": "accepted",
+      "H6c": "accepted"
+    }
+  },
+  "H7": {
+    "mean_E_w_days": {
+      "A0": 0.0005994410126541649,
+      "A1": 0.000331854372659717,
+      "C1": 0.000245880038056895,
+      "B1": 0.0009533544567343652,
+      "R": 0.0005989578003280593,
+      "L": 0.000599631526101949,
+      "S": 0.0005995919566212784,
+      "R-rot": 0.0006766100289352429,
+      "L-rot": 0.0007170960341095114,
+      "S-rot": 0.0006377010486279865,
+      "C1-rot": 0.0002777450247853285,
+      "W-rot": 0.0002899562542747752
+    },
+    "dek_only_ratio_to_A0": {
+      "R": 0.9991938951191109,
+      "L": 1.00031781850718,
+      "S": 1.0002518078742146
+    },
+    "rotation_lowest": "C1-rot",
+    "decisions": {
+      "H7a": "accepted",
+      "H7b": "accepted",
+      "H7c": "accepted",
+      "H7d": "rejected"
+    },
+    "note": "H7d was registered as exploratory."
+  },
+  "H8": {
+    "H8a_rows": [
+      {
+        "arm": "A0",
+        "workers": 16,
+        "goodput_per_s": 181.13377640671698,
+        "throttled_429": 1254
+      },
+      {
+        "arm": "A1",
+        "workers": 16,
+        "goodput_per_s": 177.01675771797034,
+        "throttled_429": 1186
+      },
+      {
+        "arm": "A2",
+        "workers": 16,
+        "goodput_per_s": 137.22130379147455,
+        "throttled_429": 281
+      },
+      {
+        "arm": "B1",
+        "workers": 16,
+        "goodput_per_s": 173.53482149788462,
+        "throttled_429": 1114
+      },
+      {
+        "arm": "A0",
+        "workers": 64,
+        "goodput_per_s": 186.68791726765775,
+        "throttled_429": 2691
+      },
+      {
+        "arm": "A1",
+        "workers": 64,
+        "goodput_per_s": 181.6680711425274,
+        "throttled_429": 2535
+      },
+      {
+        "arm": "A2",
+        "workers": 64,
+        "goodput_per_s": 135.2613312999515,
+        "throttled_429": 685
+      },
+      {
+        "arm": "B1",
+        "workers": 64,
+        "goodput_per_s": 183.84335113829675,
+        "throttled_429": 2657
+      }
+    ],
+    "A2_reduction_range": [
+      0.7744353531177344,
+      0.8405432434646299
+    ],
+    "B1_over_A0_range": [
+      1.5476452968959626,
+      1.621044281541232
+    ],
+    "decisions": {
+      "H8a": "rejected",
+      "H8b": "accepted",
+      "H8c": "accepted"
+    }
+  },
+  "H9": {
+    "status": "pending",
+    "reason": "E4 is run by the author on AWS; jnca_e4_aws_cells.csv not present"
+  }
+}
