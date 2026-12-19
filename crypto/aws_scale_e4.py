@@ -236,6 +236,7 @@ def _key_policy(caller_arn: str) -> str:
                         "kms:Decrypt",
                         "kms:ReEncrypt*",
                         "kms:ScheduleKeyDeletion",
+                        "kms:PutKeyPolicy",
                     ],
                     "Resource": "*",
                 },
