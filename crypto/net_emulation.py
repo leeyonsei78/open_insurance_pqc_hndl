@@ -39,6 +39,7 @@ import os
 import platform
 import queue
 import random
+import socket
 import statistics
 import subprocess
 import threading
@@ -141,6 +142,9 @@ class EmulatedService:
 
         class Handler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
+            # Without TCP_NODELAY, Nagle's algorithm and delayed ACK add about
+            # 40 ms to every request that carries a body on loopback.
+            disable_nagle_algorithm = True
 
             def log_message(self, *args: Any) -> None:  # silence
                 return
@@ -221,6 +225,14 @@ class EmulatedService:
         self.server.server_close()
 
 
+class _NoDelayConnection(http.client.HTTPConnection):
+    """Client connection with TCP_NODELAY (see the server handler)."""
+
+    def connect(self) -> None:
+        super().connect()
+        self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
+
 def _migrate(conn: http.client.HTTPConnection, record_id: str, rng: random.Random) -> dict[str, Any]:
     conn.request("GET", f"/obj/{record_id}")
     response = conn.getresponse()
@@ -261,7 +273,7 @@ def _run_queue(port: int, record_ids: list[str], workers: int, seed: int) -> tup
 
     def worker(index: int) -> None:
         rng = random.Random(seed * 1000 + index)
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+        conn = _NoDelayConnection("127.0.0.1", port, timeout=60)
         start_event.wait()
         try:
             while True:
