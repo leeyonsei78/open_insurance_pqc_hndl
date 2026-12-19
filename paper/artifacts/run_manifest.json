@@ -2089,5 +2089,65 @@
       "runs_sha256": "c356f80492a5dc96d1129204abaab91ccd624ad9df7855c5aafe69fdb306ce41",
       "summary_sha256": "5da89bea125a34b15355c42265055aa542a98fee9fee1475c6cb5cc53ed3fcf5"
     }
+  },
+  {
+    "run_id": "20261219T114240Z-jnca_e1_scale",
+    "git_commit": "a5007d24e5929e2e47d1d76971e2cce82ca8336a",
+    "dirty": false,
+    "measurement_type": "jnca_e1_scale",
+    "preregistration": "paper/artifacts/jnca_prereg.json",
+    "started_at": "2026-12-19T10:50:33.702597Z",
+    "finished_at": "2026-12-19T11:42:40.080437Z",
+    "host": {
+      "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+      "cpu": "x86_64",
+      "cpu_count": 4,
+      "python": "3.13.18",
+      "cryptography": "50.0.1"
+    },
+    "params": {
+      "plan": [
+        {
+          "n": 1000000,
+          "seeds": [
+            42,
+            43,
+            44,
+            45,
+            46
+          ]
+        },
+        {
+          "n": 10000000,
+          "seeds": [
+            42,
+            43,
+            44
+          ]
+        }
+      ],
+      "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "C1",
+        "B1"
+      ],
+      "q_day": 2033,
+      "kms_qps": 200,
+      "workers": 1,
+      "io_bytes_per_second": 5000000
+    },
+    "m1_source": {
+      "path": "paper/artifacts/microbench.csv",
+      "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9"
+    },
+    "artifacts": {
+      "runs": "paper/artifacts/jnca_e1_scale_runs.csv",
+      "summary": "paper/artifacts/jnca_e1_scale_summary.csv",
+      "runs_sha256": "839a32f50b1bd5e873a00667b5e86131cc755b2a616510bb6c2d6333c6531213",
+      "summary_sha256": "ec6232e7f5bd80015a64babdf66c0df0477b0128e34571a527edea1faa6fa48e"
+    }
   }
 ]
