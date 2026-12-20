@@ -29,7 +29,11 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+# r1 was removed from the working tree (it carried earlier-journal filenames);
+# it is still in git history at this commit and is read from there for the
+# numeric regression check.
 R1 = REPO / "paper" / "draft_en_jnsm_r1.md"
+R1_COMMIT = "572ed9f"
 R2 = REPO / "paper" / "draft_en_jnsm_r2.md"
 DOCX = REPO / "paper" / "manuscript_JNSM_r2.docx"
 COVER = REPO / "paper" / "JNSM_COVER_LETTER_r2.md"
@@ -58,7 +62,13 @@ def normalize_for_block_compare(text: str) -> str:
 def main() -> int:
     text = R2.read_text(encoding="utf-8")
     body, refs = split_refs(text)
-    r1_text = R1.read_text(encoding="utf-8")
+    if R1.exists():
+        r1_text = R1.read_text(encoding="utf-8")
+    else:
+        import subprocess
+        r1_text = subprocess.run(
+            ["git", "-C", str(REPO), "show", f"{R1_COMMIT}:paper/draft_en_jnsm_r1.md"],
+            capture_output=True, text=True, check=True).stdout
     r1_body, _ = split_refs(r1_text)
 
     # ---------------------------------------------------------------- 1 abstract/keywords
