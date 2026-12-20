@@ -1,4 +1,4 @@
-"""Build `paper/CSI_COVER_LETTER_r1.docx` from `paper/CSI_COVER_LETTER_r1.md`.
+"""Build a cover-letter .docx from its Markdown source.
 
 The Markdown file stays the source. The letter is rendered as a plain business
 letter: Times New Roman 11 pt, US Letter, 1 in margins, no Markdown symbols.
@@ -22,8 +22,8 @@ from docx import Document
 from docx.shared import Inches, Pt
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SRC = REPO_ROOT / "paper" / "CSI_COVER_LETTER_r1.md"
-DEFAULT_OUT = REPO_ROOT / "paper" / "CSI_COVER_LETTER_r1.docx"
+DEFAULT_SRC = REPO_ROOT / "paper" / "JNSM_COVER_LETTER_r2.md"
+DEFAULT_OUT = REPO_ROOT / "paper" / "JNSM_COVER_LETTER_r2.docx"
 
 INLINE_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)")
 ORDERED_RE = re.compile(r"^(\d+)\.\s+")

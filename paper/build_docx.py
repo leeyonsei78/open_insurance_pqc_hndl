@@ -1,9 +1,10 @@
-"""Build `paper/manuscript_CSI_v1.docx` from `paper/draft_en.md`.
+"""Build the submission manuscript .docx from a Markdown draft.
 
 The manuscript is a plain Markdown draft; this converter keeps the print
-formatting agreed for the Computer Standards & Interfaces submission:
+formatting agreed for the submission:
 
-- Times New Roman 11 pt body, US Letter, 1 in margins;
+- Times New Roman 11 pt body, US Letter, 1 in margins; automatic page numbers
+  in the footer (a Word `PAGE` field);
 - `#` -> Title, `##` -> Heading 1, `###` -> Heading 2, `####` -> Heading 3;
 - `-` bullets -> List Bullet, `1.` items -> List Number;
 - pipe tables -> Table Grid, bold 9.5 pt header row, 9 pt body cells;
@@ -11,7 +12,7 @@ formatting agreed for the Computer Standards & Interfaces submission:
 - `$...$` math is emitted verbatim, as in the draft.
 
 Usage:
-    python3 paper/build_docx.py [--src paper/draft_en.md] [--out paper/manuscript_CSI_v1.docx]
+    python3 paper/build_docx.py [--src paper/draft_en_jnsm_r2.md] [--out paper/manuscript_JNSM_r2.docx]
 """
 
 from __future__ import annotations
@@ -21,11 +22,14 @@ import re
 from pathlib import Path
 
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SRC = REPO_ROOT / "paper" / "draft_en.md"
-DEFAULT_OUT = REPO_ROOT / "paper" / "manuscript_CSI_v1.docx"
+DEFAULT_SRC = REPO_ROOT / "paper" / "draft_en_jnsm_r2.md"
+DEFAULT_OUT = REPO_ROOT / "paper" / "manuscript_JNSM_r2.docx"
 
 INLINE_RE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)")
 ORDERED_RE = re.compile(r"^\d+\.\s+")
@@ -58,6 +62,27 @@ def _split_row(line: str) -> list[str]:
     return cells
 
 
+def _add_page_number_footer(section) -> None:
+    """Insert an automatic Word PAGE field in the section footer."""
+
+    paragraph = section.footer.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = paragraph.add_run()
+    for tag, attrs, text in (
+        ("w:fldChar", {"w:fldCharType": "begin"}, None),
+        ("w:instrText", {"xml:space": "preserve"}, "PAGE"),
+        ("w:fldChar", {"w:fldCharType": "separate"}, None),
+        ("w:t", {}, "1"),
+        ("w:fldChar", {"w:fldCharType": "end"}, None),
+    ):
+        element = OxmlElement(tag)
+        for key, value in attrs.items():
+            element.set(qn(key), value)
+        if text is not None:
+            element.text = text
+        run._r.append(element)
+
+
 def build(src: Path = DEFAULT_SRC, out: Path = DEFAULT_OUT) -> Path:
     lines = src.read_text(encoding="utf-8").split("\n")
 
@@ -68,6 +93,7 @@ def build(src: Path = DEFAULT_SRC, out: Path = DEFAULT_OUT) -> Path:
     for section in document.sections:
         section.left_margin = section.right_margin = Cm(2.54)
         section.top_margin = section.bottom_margin = Cm(2.54)
+        _add_page_number_footer(section)
 
     index = 0
     total = len(lines)
@@ -158,7 +184,7 @@ def build(src: Path = DEFAULT_SRC, out: Path = DEFAULT_OUT) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build the CSI manuscript .docx from draft_en.md")
+    parser = argparse.ArgumentParser(description="Build the manuscript .docx from the Markdown draft")
     parser.add_argument("--src", type=Path, default=DEFAULT_SRC)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
