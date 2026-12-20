@@ -1,0 +1,140 @@
+{
+  "run_id": "20261220T010510Z-jnsm_v2_counterfactual",
+  "git_commit": "ce9c9167ba980510ce24ce4089b346179a5519b7",
+  "dirty": false,
+  "measurement_type": "jnsm_v2_counterfactual",
+  "description": "Counterfactual decomposition of the A2 expiry-exclusion benefit on the registered synthetic ledger: A1-class-only, FIFO-over-eligible and WSPT-over-eligible next to the registered A0, A1 and A2 anchors.",
+  "started_at": "2026-12-20T01:05:08.434797Z",
+  "finished_at": "2026-12-20T01:05:10.244224Z",
+  "host": {
+    "os": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+    "cpu": "unknown",
+    "cpu_count": 4,
+    "python": "3.12.16",
+    "cryptography": "50.0.2"
+  },
+  "params": {
+    "n": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "q_day": 2033,
+    "kms_qps": 200,
+    "workers": 1,
+    "io_bytes_per_second": 5000000,
+    "arms": [
+      "A0",
+      "A1",
+      "A1-class-only",
+      "A2",
+      "FIFO-over-eligible",
+      "WSPT-over-eligible"
+    ]
+  },
+  "m1_source": {
+    "path": "paper/artifacts/microbench.csv",
+    "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9"
+  },
+  "summary": {
+    "A0": {
+      "definition": "FIFO in deterministic shuffled ledger order",
+      "five_seed_mean_E_w_days": 0.0005995880047237432,
+      "stddev_E_w_days": 2.9461589304031336e-06,
+      "ci95_low": 0.0005970055825605105,
+      "ci95_high": 0.0006021704268869758,
+      "mean_eligible_records": 10000.0,
+      "mean_exclusion_rate": 0.0,
+      "mean_eligible_weight_share": 1.0,
+      "mean_makespan_days": 0.0011991145833326424,
+      "reduction_vs_A0": 0.0,
+      "ratio_vs_A2": 5.826177743279612,
+      "A2_above_arm_pct": -82.83608835735433
+    },
+    "A1": {
+      "definition": "P30 then P10 then P5; each class by earliest expiry",
+      "five_seed_mean_E_w_days": 0.0003312187126188771,
+      "stddev_E_w_days": 1.5216426053034424e-06,
+      "ci95_low": 0.0003298849340681331,
+      "ci95_high": 0.0003325524911696211,
+      "mean_eligible_records": 10000.0,
+      "mean_exclusion_rate": 0.0,
+      "mean_eligible_weight_share": 1.0,
+      "mean_makespan_days": 0.0011991145833326424,
+      "reduction_vs_A0": 0.44758949477068966,
+      "ratio_vs_A2": 3.2184417907208536,
+      "A2_above_arm_pct": -68.92906365797518
+    },
+    "A1-class-only": {
+      "definition": "P30 then P10 then P5 with record-id order inside each class (A1 without the expiry key)",
+      "five_seed_mean_E_w_days": 0.0002923859848363084,
+      "stddev_E_w_days": 9.095382360972276e-07,
+      "ci95_low": 0.0002915887394212813,
+      "ci95_high": 0.0002931832302513355,
+      "mean_eligible_records": 10000.0,
+      "mean_exclusion_rate": 0.0,
+      "mean_eligible_weight_share": 1.0,
+      "mean_makespan_days": 0.0011991145833326424,
+      "reduction_vs_A0": 0.5123551796687067,
+      "ratio_vs_A2": 2.8411053988397663,
+      "A2_above_arm_pct": -64.80243216572063
+    },
+    "A2": {
+      "definition": "A1 after excluding records expiring on or before Q-day",
+      "five_seed_mean_E_w_days": 0.00010291275535068542,
+      "stddev_E_w_days": 4.478578331431749e-07,
+      "ci95_low": 0.00010252019065149317,
+      "ci95_high": 0.00010330532004987767,
+      "mean_eligible_records": 2376.2,
+      "mean_exclusion_rate": 0.7623800000000001,
+      "mean_eligible_weight_share": 0.7074303457731836,
+      "mean_makespan_days": 0.0002849336072916812,
+      "reduction_vs_A0": 0.8283608835735432,
+      "ratio_vs_A2": 1.0,
+      "A2_above_arm_pct": 0.0
+    },
+    "FIFO-over-eligible": {
+      "definition": "A2 eligible set in ledger (FIFO) order, no tiering or within-set ordering",
+      "five_seed_mean_E_w_days": 0.00010071577683871875,
+      "stddev_E_w_days": 6.420384215961133e-07,
+      "ci95_low": 0.00010015300534921536,
+      "ci95_high": 0.00010127854832822213,
+      "mean_eligible_records": 2376.2,
+      "mean_exclusion_rate": 0.7623800000000001,
+      "mean_eligible_weight_share": 0.7074303457731836,
+      "mean_makespan_days": 0.0002849336072916812,
+      "reduction_vs_A0": 0.8320250304454925,
+      "ratio_vs_A2": 0.9786520290465428,
+      "A2_above_arm_pct": 2.1813648079037407
+    },
+    "WSPT-over-eligible": {
+      "definition": "A2 eligible set ordered by descending continuous remaining retention (WSPT)",
+      "five_seed_mean_E_w_days": 7.812289379205244e-05,
+      "stddev_E_w_days": 5.363836117926551e-07,
+      "ci95_low": 7.765273282660222e-05,
+      "ci95_high": 7.859305475750265e-05,
+      "mean_eligible_records": 2376.2,
+      "mean_exclusion_rate": 0.7623800000000001,
+      "mean_eligible_weight_share": 0.7074303457731836,
+      "mean_makespan_days": 0.0002849336072916812,
+      "reduction_vs_A0": 0.8697057092927549,
+      "ratio_vs_A2": 0.7591176965949549,
+      "A2_above_arm_pct": 31.731878269408
+    }
+  },
+  "comparisons": {
+    "A2_vs_FIFO_over_eligible_pct": 2.1813648079037407,
+    "FIFO_over_eligible_vs_A2_pct": -2.1347970953457196,
+    "A2_vs_WSPT_over_eligible_pct": 31.731878269408,
+    "WSPT_over_eligible_vs_A2_pct": -24.088230340504513,
+    "A1_vs_A1_class_only_pct": 13.281323249576783,
+    "A1_class_only_vs_A1_pct": -11.724195011666582
+  },
+  "artifacts": {
+    "rows_csv": "paper/artifacts/jnsm_v2_counterfactual.csv",
+    "rows_sha256": "7dc77859438b9dacfef38ef0f5559005c83f4e43e5816b144c9a38d678dd57e7"
+  }
+}
