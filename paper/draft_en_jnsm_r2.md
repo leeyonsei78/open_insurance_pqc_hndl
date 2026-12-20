@@ -1717,11 +1717,11 @@ responsibility for the content of the published article.
 
 [14] van der Hooft, J., Claeys, M., Bouten, N., Wauters, T., Schönwälder, J., Pras, A., Stiller, B., Charalambides, M., Badonnel, R., Serrat, J., dos Santos, C.R.P., De Turck, F.: Updated taxonomy for the network and service management research field. J. Netw. Syst. Manage. 26(3), 790–808 (2018). https://doi.org/10.1007/s10922-017-9443-y
 
-[15] Seok, Y., Kim, J.-B., Han, Y.-H., Lim, H.-K., Lee, C., Lee, W.: Deep reinforcement learning-driven optimization of end-to-end key provision in QKD systems. J. Netw. Syst. Manage. 33(2) (2025). https://doi.org/10.1007/s10922-025-09902-7
+[15] Seok, Y., Kim, J.-B., Han, Y.-H., Lim, H.-K., Lee, C., Lee, W.: Deep reinforcement learning-driven optimization of end-to-end key provision in QKD systems. J. Netw. Syst. Manage. 33(2), 30 (2025). https://doi.org/10.1007/s10922-025-09902-7
 
-[16] Oulaaffart, M., Badonnel, R., Festor, O.: C3S-TTP: a trusted third party for configuration security in TOSCA-based cloud services. J. Netw. Syst. Manage. 32(1) (2024). https://doi.org/10.1007/s10922-023-09792-7
+[16] Oulaaffart, M., Badonnel, R., Festor, O.: C3S-TTP: a trusted third party for configuration security in TOSCA-based cloud services. J. Netw. Syst. Manage. 32(1), 21 (2024). https://doi.org/10.1007/s10922-023-09792-7
 
-[17] Kotulski, Z., Nowak, T., Sepczuk, M., Bocianiak, K., Pawlikowski, T., Podlasek, A., Wary, J.-P.: Keeping verticals’ sovereignty during application migration in continuum. J. Netw. Syst. Manage. 32(4) (2024). https://doi.org/10.1007/s10922-024-09843-7
+[17] Kotulski, Z., Nowak, T., Sepczuk, M., Bocianiak, K., Pawlikowski, T., Podlasek, A., Wary, J.-P.: Keeping verticals’ sovereignty during application migration in continuum. J. Netw. Syst. Manage. 32(4), 67 (2024). https://doi.org/10.1007/s10922-024-09843-7
 
 [18] Liu, S., Yu, J., Chen, L., Chai, B.: Blockchain-assisted comprehensive key management in CP-ABE for cloud-stored data. IEEE Trans. Netw. Serv. Manage. 20(2), 1745–1758 (2023). https://doi.org/10.1109/TNSM.2022.3185237
 

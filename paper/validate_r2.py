@@ -175,10 +175,10 @@ def main() -> int:
         record("reference note citations valid", note_nums <= set(nums), f"{sorted(note_nums)}")
 
     # ---------------------------------------------------------------- 6 forbidden strings
-    forbidden_ci = ["jnca", "jisa", "computer standards", "journal of information security"]
-    forbidden_exact = ["CSI", "JNCA", "JISA", "revision experiment", "non-obvious", "withdrawn",
-                        "resubmission", "resubmit", "re-submission", "desk reject", "previous submission",
-                        "prior submission", "withdraw"]
+    forbidden_ci = ["jnca", "jisa", "computer standards", "journal of information security",
+                    "revision experiment", "non-obvious", "resubmission", "re-submission",
+                    "withdrawn", "desk reject", "previous submission", "prior submission"]
+    forbidden_exact = ["CSI", "JNCA", "JISA", "withdraw", "resubmit"]
     def scan(text_: str, label: str, docx_xml: bool = False) -> list[str]:
         hits = []
         low = text_.lower()
@@ -194,8 +194,8 @@ def main() -> int:
                     hits.append(f"{s}")
         return hits
 
-    draft_hits = scan(body, "body")
-    record("r2 draft body: legacy/over-claim terms 0", not draft_hits, f"{draft_hits}")
+    draft_hits = scan(text, "body")
+    record("r2 draft (body+refs): legacy/over-claim terms 0", not draft_hits, f"{draft_hits}")
     with zipfile.ZipFile(DOCX) as z:
         doc_xml = z.read("word/document.xml").decode("utf-8")
         footers = "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.startswith("word/footer"))
@@ -204,7 +204,11 @@ def main() -> int:
     record("r2 docx XML: legacy/over-claim terms 0", not docx_hits, f"{docx_hits}")
     cover_text = COVER.read_text(encoding="utf-8")
     cover_hits = scan(cover_text, "cover")
-    record("r2 cover letter: legacy/over-claim terms 0", not cover_hits, f"{cover_hits}")
+    record("r2 cover letter md: legacy/over-claim terms 0", not cover_hits, f"{cover_hits}")
+    with zipfile.ZipFile(REPO / "paper" / "JNSM_COVER_LETTER_r2.docx") as zc:
+        cover_xml = zc.read("word/document.xml").decode("utf-8")
+    cover_docx_hits = scan(cover_xml, "cover_docx", docx_xml=True)
+    record("r2 cover letter docx XML: legacy/over-claim terms 0", not cover_docx_hits, f"{cover_docx_hits}")
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     readme_hits = scan(readme, "readme")
     record("README: legacy terms 0", not readme_hits, f"{readme_hits}")
