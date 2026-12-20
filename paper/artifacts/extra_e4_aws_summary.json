@@ -1,9 +1,9 @@
 {
-  "run_id": "20261219T232630Z-jnca_e4_aws",
+  "run_id": "20261219T232630Z-extra_e4_aws",
   "git_commit": "2f8e2f7a27d71f65701ad20fdc7c9da1c92ce3fa",
   "dirty": false,
-  "measurement_type": "jnca_e4_aws",
-  "preregistration": "paper/artifacts/jnca_prereg.json",
+  "measurement_type": "extra_e4_aws",
+  "preregistration": "paper/artifacts/extra_prereg.json",
   "started_at": "2026-12-19T22:55:17.643374Z",
   "finished_at": "2026-12-19T23:26:30.248240Z",
   "region": "ap-northeast-2",
@@ -98,8 +98,8 @@
     ]
   },
   "artifacts": {
-    "runs": "paper/artifacts/jnca_e4_aws_runs.csv",
-    "cells": "paper/artifacts/jnca_e4_aws_cells.csv",
+    "runs": "paper/artifacts/extra_e4_aws_runs.csv",
+    "cells": "paper/artifacts/extra_e4_aws_cells.csv",
     "runs_sha256": "823ea8dd907ee05060554eb59587ac6d97531fbb9cb0131f86bf54d59261a498",
     "cells_sha256": "541842f44cd7b0febee9539b4a5a4051c12e74e99b8aa9b58077664954627cb5"
   }

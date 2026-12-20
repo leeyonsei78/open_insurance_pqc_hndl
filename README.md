@@ -3,7 +3,6 @@
 **Policy-Aware Tiered Re-wrapping and On-Chain Crypto-Shredding for Long-Term Insurance Records against Harvest-Now-Decrypt-Later (HNDL) Threats**
 장기 보험 기록의 HNDL(수확 후 복호화) 위협에 대응하는 보존기한 우선순위 재래핑과 온체인 키 파기 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-Submitted%20to%20CSI-brightgreen)](#8-현재-상태-status)
 [![data](https://img.shields.io/badge/data-100%25%20synthetic-brightgreen)](#4-0원합성-데이터-원칙)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#4-0원합성-데이터-원칙)
 
@@ -203,7 +202,7 @@ M0 범위만 진행한다: crypto/env_check.py 를 만들어
 - [x] **M2** 합성 원장 재래핑 시뮬레이션 — `simulator/`, 반복·calibration·rho 민감도 포함
 - [x] **M3** 온체인 Crypto-Shredding — `contracts/src/EncryptedPolicyRegistry.sol`
 - [x] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
-- [x] **투고** — 2026-12-18 *Computer Standards & Interfaces* (CSI, Elsevier · Subscription $0) 투고 완료 (`CSI-D-26-02216`)
+- [x] **원고** — 영문 원고 `paper/draft_en.md`와 제출용 `.docx` 빌드 스크립트(`paper/build_docx.py`, `paper/build_cover_letter_docx.py`) 갱신
 
 M0–M4 산출물이 생성되었으며, 실험 수치는 `paper/artifacts/` 산출물과
 `run_manifest.json`에서만 인용합니다.

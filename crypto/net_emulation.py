@@ -1,6 +1,6 @@
 """E2: emulated networked KMS and object store for DEK-only re-wrapping.
 
-Pre-registered in ``paper/artifacts/jnca_prereg.json`` (experiment E2).
+Pre-registered in ``paper/artifacts/extra_prereg.json`` (experiment E2).
 
 A local HTTP service (Python standard library, real TCP sockets on 127.0.0.1)
 exposes three operations on 2 KiB sidecar envelopes (the pre-registered
@@ -406,7 +406,7 @@ def run(out: Path, quick: bool = False, allow_dirty: bool = False) -> dict[str, 
                 "B1_over_A0": values["B1"] / values["A0"],
             }
         )
-    name = "jnca_e2_netemu_quick" if quick else "jnca_e2_netemu"
+    name = "extra_e2_netemu_quick" if quick else "extra_e2_netemu"
     out.mkdir(parents=True, exist_ok=True)
     runs_path = out / f"{name}_runs.csv"
     cells_path = out / f"{name}_cells.csv"
@@ -419,8 +419,8 @@ def run(out: Path, quick: bool = False, allow_dirty: bool = False) -> dict[str, 
         "run_id": f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{name}",
         "git_commit": commit,
         "dirty": dirty,
-        "measurement_type": "jnca_e2_emulated_network",
-        "preregistration": "paper/artifacts/jnca_prereg.json",
+        "measurement_type": "extra_e2_emulated_network",
+        "preregistration": "paper/artifacts/extra_prereg.json",
         "started_at": started_at,
         "finished_at": _utc_now(),
         "host": {

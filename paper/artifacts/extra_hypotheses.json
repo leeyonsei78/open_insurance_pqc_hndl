@@ -1,5 +1,5 @@
 {
-  "preregistration": "paper/artifacts/jnca_prereg.json",
+  "preregistration": "paper/artifacts/extra_prereg.json",
   "rule": "decisions are computed from artifacts only; rejected hypotheses are reported",
   "H6": {
     "reference_n10000_five_seed_E_w_days": {

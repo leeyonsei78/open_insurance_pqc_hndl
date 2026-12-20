@@ -1,6 +1,6 @@
-"""JNCA revision experiment E4: AWS KMS/S3 migration at 1,000 records.
+"""Additional pre-registered experiment E4: AWS KMS/S3 migration at 1,000 records.
 
-Pre-registered in ``paper/artifacts/jnca_prereg.json`` (experiment E4, H9).
+Pre-registered in ``paper/artifacts/extra_prereg.json`` (experiment E4, H9).
 
 For each cell (client workers x arm) the script migrates the synthetic sidecars
 of one ordering: S3 ``GetObject`` of the source sidecar, KMS ``ReEncrypt`` of
@@ -677,16 +677,16 @@ def _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, star
             if a0 and (cell["workers"], "B1") in by and a0["E_w_seconds"]
             else ""
         )
-    runs_path = out / "jnca_e4_aws_runs.csv"
-    cells_path = out / "jnca_e4_aws_cells.csv"
+    runs_path = out / "extra_e4_aws_runs.csv"
+    cells_path = out / "extra_e4_aws_cells.csv"
     _write_csv(runs_path, run_rows)
     _write_csv(cells_path, cell_rows)
     summary = {
-        "run_id": f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-jnca_e4_aws",
+        "run_id": f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-extra_e4_aws",
         "git_commit": commit,
         "dirty": dirty,
-        "measurement_type": "jnca_e4_aws",
-        "preregistration": "paper/artifacts/jnca_prereg.json",
+        "measurement_type": "extra_e4_aws",
+        "preregistration": "paper/artifacts/extra_prereg.json",
         "started_at": started_at,
         "finished_at": _utc_now(),
         "region": REGION,
@@ -718,7 +718,7 @@ def _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, star
             "cells_sha256": hashlib.sha256(cells_path.read_bytes()).hexdigest(),
         },
     }
-    (out / "jnca_e4_aws_summary.json").write_text(
+    (out / "extra_e4_aws_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     manifest_path = out / "run_manifest.json"
@@ -732,7 +732,7 @@ def _write_artifacts(out, run_rows, cell_rows, cleanup, est, commit, dirty, star
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="JNCA E4: AWS KMS/S3 migration at 1,000 records")
+    parser = argparse.ArgumentParser(description="Additional pre-registered E4: AWS KMS/S3 migration at 1,000 records")
     parser.add_argument("--dry-run", action="store_true", help="print request counts and cost estimate only")
     parser.add_argument("--max-usd", type=float, default=DEFAULT_MAX_USD)
     parser.add_argument("--yes", action="store_true", help="skip the confirmation prompt")

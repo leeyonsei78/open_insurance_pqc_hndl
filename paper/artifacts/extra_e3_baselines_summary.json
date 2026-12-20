@@ -1,9 +1,9 @@
 {
-  "run_id": "20261219T104552Z-jnca_e3_baselines",
+  "run_id": "20261219T104552Z-extra_e3_baselines",
   "git_commit": "d54aad3d08b9d969ff31ba6d59cb2c8195f68664",
   "dirty": false,
-  "measurement_type": "jnca_e3_baselines",
-  "preregistration": "paper/artifacts/jnca_prereg.json",
+  "measurement_type": "extra_e3_baselines",
+  "preregistration": "paper/artifacts/extra_prereg.json",
   "started_at": "2026-12-19T10:45:48.011095Z",
   "finished_at": "2026-12-19T10:45:52.306895Z",
   "host": {
@@ -46,8 +46,8 @@
     "sha256": "4456852b22238e3e82fac2f9b2dbe9608b0ad11eea3faae616e7e125d00c19e9"
   },
   "artifacts": {
-    "runs": "paper/artifacts/jnca_e3_baselines_runs.csv",
-    "summary": "paper/artifacts/jnca_e3_baselines_summary.csv",
+    "runs": "paper/artifacts/extra_e3_baselines_runs.csv",
+    "summary": "paper/artifacts/extra_e3_baselines_summary.csv",
     "runs_sha256": "c356f80492a5dc96d1129204abaab91ccd624ad9df7855c5aafe69fdb306ce41",
     "summary_sha256": "5da89bea125a34b15355c42265055aa542a98fee9fee1475c6cb5cc53ed3fcf5"
   }

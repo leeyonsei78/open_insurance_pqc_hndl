@@ -1,11 +1,11 @@
-"""Decide the pre-registered JNCA hypotheses H6-H9 from recorded artifacts.
+"""Decide the pre-registered additional hypotheses H6-H9 from recorded artifacts.
 
 Reads only files in ``paper/artifacts`` and writes
-``paper/artifacts/jnca_hypotheses.json``. A hypothesis whose artifact does
+``paper/artifacts/extra_hypotheses.json``. A hypothesis whose artifact does
 not exist yet is reported as ``pending``; no value is invented.
 
 Usage:
-    python -m simulator.jnca_hypotheses
+    python -m simulator.extra_hypotheses
 """
 
 from __future__ import annotations
@@ -45,9 +45,9 @@ def _reference_ew() -> dict[str, float]:
 
 
 def h6() -> dict[str, Any]:
-    rows = _rows("jnca_e1_scale_runs.csv")
+    rows = _rows("extra_e1_scale_runs.csv")
     if rows is None:
-        return {"status": "pending", "reason": "jnca_e1_scale_runs.csv not present"}
+        return {"status": "pending", "reason": "extra_e1_scale_runs.csv not present"}
     by: dict[int, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for row in rows:
         by[int(row["n"])][row["arm"]].append(float(row["E_w_days"]))
@@ -85,9 +85,9 @@ def h6() -> dict[str, Any]:
 
 
 def h7() -> dict[str, Any]:
-    rows = _rows("jnca_e3_baselines_summary.csv")
+    rows = _rows("extra_e3_baselines_summary.csv")
     if rows is None:
-        return {"status": "pending", "reason": "jnca_e3_baselines_summary.csv not present"}
+        return {"status": "pending", "reason": "extra_e3_baselines_summary.csv not present"}
     ew = {r["arm"]: float(r["mean"]) for r in rows if r["metric"] == "E_w_days"}
     ratios = {x: ew[x] / ew["A0"] for x in ("R", "L", "S")}
     rot = ("R-rot", "L-rot", "S-rot", "C1-rot", "W-rot")
@@ -107,10 +107,10 @@ def h7() -> dict[str, Any]:
 
 
 def h8() -> dict[str, Any]:
-    cells = _rows("jnca_e2_netemu_cells.csv")
-    runs = _rows("jnca_e2_netemu_runs.csv")
+    cells = _rows("extra_e2_netemu_cells.csv")
+    runs = _rows("extra_e2_netemu_runs.csv")
     if cells is None or runs is None:
-        return {"status": "pending", "reason": "jnca_e2_netemu_cells.csv or _runs.csv not present"}
+        return {"status": "pending", "reason": "extra_e2_netemu_cells.csv or _runs.csv not present"}
     # H8a is checked for every arm in the RTT=5 ms, workers>=16 cells.
     a_rows = [r for r in runs if float(r["rtt_ms"]) == 5 and int(r["workers"]) >= 16]
     a_ok = bool(a_rows) and all(
@@ -141,9 +141,9 @@ def h8() -> dict[str, Any]:
 
 
 def h9() -> dict[str, Any]:
-    rows = _rows("jnca_e4_aws_cells.csv")
+    rows = _rows("extra_e4_aws_cells.csv")
     if rows is None:
-        return {"status": "pending", "reason": "E4 is run by the author on AWS; jnca_e4_aws_cells.csv not present"}
+        return {"status": "pending", "reason": "E4 is run by the author on AWS; extra_e4_aws_cells.csv not present"}
     by = {(int(r["workers"]), r["arm"]): r for r in rows}
     w1 = by[(1, "A0")]
     p50 = float(w1["latency_p50_ms"])
@@ -166,14 +166,14 @@ def h9() -> dict[str, Any]:
 
 def main() -> int:
     result = {
-        "preregistration": "paper/artifacts/jnca_prereg.json",
+        "preregistration": "paper/artifacts/extra_prereg.json",
         "rule": "decisions are computed from artifacts only; rejected hypotheses are reported",
         "H6": h6(),
         "H7": h7(),
         "H8": h8(),
         "H9": h9(),
     }
-    path = ARTIFACTS / "jnca_hypotheses.json"
+    path = ARTIFACTS / "extra_hypotheses.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for key in ("H6", "H7", "H8", "H9"):
         print(key, result[key].get("decisions", result[key].get("status")))

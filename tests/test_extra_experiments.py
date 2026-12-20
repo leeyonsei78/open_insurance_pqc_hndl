@@ -1,4 +1,4 @@
-from simulator.jnca_experiments import baseline_selection
+from simulator.extra_experiments import baseline_selection
 from simulator.ledger import generate_ledger
 
 

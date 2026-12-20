@@ -1,12 +1,12 @@
-"""JNCA revision experiments E1 (workload scale-up) and E3 (extra baselines).
+"""Additional pre-registered experiments E1 (workload scale-up) and E3 (extra baselines).
 
-Both experiments are pre-registered in ``paper/artifacts/jnca_prereg.json``.
+Both experiments are pre-registered in ``paper/artifacts/extra_prereg.json``.
 They reuse the registered M2 ledger, scheduler and metric; only the workload
 size (E1) or the ordering (E3) changes.
 
 Usage:
-    python -m simulator.jnca_experiments e1 [--out paper/artifacts] [--jobs 3]
-    python -m simulator.jnca_experiments e3 [--out paper/artifacts]
+    python -m simulator.extra_experiments e1 [--out paper/artifacts] [--jobs 3]
+    python -m simulator.extra_experiments e3 [--out paper/artifacts]
 """
 
 from __future__ import annotations
@@ -236,7 +236,7 @@ def _finish(out: Path, name: str, run_rows, summary_rows, params, commit, dirty,
         "git_commit": commit,
         "dirty": dirty,
         "measurement_type": name,
-        "preregistration": "paper/artifacts/jnca_prereg.json",
+        "preregistration": "paper/artifacts/extra_prereg.json",
         "started_at": started_at,
         "finished_at": _utc_now(),
         "host": {
@@ -278,7 +278,7 @@ def run_e1(out: Path, jobs: int, allow_dirty: bool = False) -> dict[str, Any]:
     # Each (n, seed) job is checkpointed so that a crash (e.g. an out-of-memory
     # kill on a 10M-record ledger) does not lose finished jobs. A checkpoint is
     # reused only when it was written from the same Git commit.
-    cache_dir = Path(tempfile.gettempdir()) / "jnca_e1_cache"
+    cache_dir = Path(tempfile.gettempdir()) / "extra_e1_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
     for n, seeds in E1_PLAN:
@@ -311,7 +311,7 @@ def run_e1(out: Path, jobs: int, allow_dirty: bool = False) -> dict[str, Any]:
         "workers": WORKERS,
         "io_bytes_per_second": IO_BYTES_PER_SECOND,
     }
-    return _finish(out, "jnca_e1_scale", rows, summary_rows, params, commit, dirty, started_at)
+    return _finish(out, "extra_e1_scale", rows, summary_rows, params, commit, dirty, started_at)
 
 
 def run_e3(out: Path, jobs: int, allow_dirty: bool = False) -> dict[str, Any]:
@@ -339,11 +339,11 @@ def run_e3(out: Path, jobs: int, allow_dirty: bool = False) -> dict[str, Any]:
         "workers": WORKERS,
         "io_bytes_per_second": IO_BYTES_PER_SECOND,
     }
-    return _finish(out, "jnca_e3_baselines", rows, summary_rows, params, commit, dirty, started_at)
+    return _finish(out, "extra_e3_baselines", rows, summary_rows, params, commit, dirty, started_at)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="JNCA E1/E3 simulator experiments")
+    parser = argparse.ArgumentParser(description="Additional pre-registered E1/E3 simulator experiments")
     parser.add_argument("experiment", choices=("e1", "e3"))
     parser.add_argument("--out", type=Path, default=ARTIFACTS)
     parser.add_argument("--jobs", type=int, default=3)

@@ -1,7 +1,7 @@
 {
-  "title": "JNCA revision experiments E1-E4: pre-registration",
+  "title": "Additional pre-registered experiments E1-E4: pre-registration",
   "registered_at_utc": "2026-12-19T11:00:00Z",
-  "status": "registered before any E1-E4 run; outcomes go to paper/artifacts/jnca_hypotheses.json",
+  "status": "registered before any E1-E4 run; outcomes go to paper/artifacts/extra_hypotheses.json",
   "scope_note": "Synthetic ledger only (simulator/ledger.py). No production data, keys, funds, mainnet or testnet. E1-E3 run locally at zero cost. E4 uses temporary AWS KMS keys and a temporary S3 bucket with synthetic 1 KiB sidecars and is run by the author.",
   "common": {
     "q_day": 2033,
@@ -59,5 +59,5 @@
       }
     }
   ],
-  "reporting_rule": "Every hypothesis is reported as accepted or rejected in jnca_hypotheses.json and the manuscript, including rejections. Runs from a dirty worktree are not used."
+  "reporting_rule": "Every hypothesis is reported as accepted or rejected in extra_hypotheses.json and the manuscript, including rejections. Runs from a dirty worktree are not used."
 }
